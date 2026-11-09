@@ -41,6 +41,27 @@ shown as their cached text. They are not editable in place, which is why
 they appear shaded. Delete one as a whole or leave it for Word to
 refresh.
 
+## Fonts
+
+A document names fonts; it does not carry them. If the machine does not
+have one, the browser substitutes silently and the page looks nothing
+like Word with no indication why. So the app measures which of the
+fonts a document asks for are actually present, gives each a considered
+fallback chain rather than a bare `sans-serif`, and tells you what it
+substituted: a notice on open, and a `Not on this machine` row in the
+File panel.
+
+This matters most for **Aptos**, the Microsoft 365 default since 2024.
+It ships with Office rather than with Windows, so a browser usually
+cannot use it and every document written in current Word is affected.
+Install Aptos system-wide if you want exact fidelity.
+
+Substitution is display only. Both save modes still write the original
+font name, so a document that says Aptos still says Aptos after a round
+trip and renders correctly when it gets back to Word. Fonts the machine
+lacks stay selectable in the ribbon, marked `not installed`, for the
+same reason.
+
 ## Limits worth knowing
 
 - Layout is a single continuous column at the real page width and

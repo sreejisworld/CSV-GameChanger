@@ -850,6 +850,7 @@ const PKG = {
   sect: null,
   name: 'Untitled.docx',
   bytes: null,       // pristine bytes, so Faithful can reload
+  missingFonts: new Set(),
 };
 
 const MIME = {
@@ -869,6 +870,7 @@ async function loadPackage(buf, name) {
     entries: [], byName: new Map(), styles: new Map(), nums: new Map(),
     rels: new Map(), media: new Map(), urls: [], defP: null, defR: null, sect: null,
     themeFonts: { major: 'Calibri Light', minor: 'Calibri' },
+    missingFonts: new Set(),
   });
 
   PKG.bytes = new Uint8Array(buf).slice();
@@ -1154,10 +1156,57 @@ const GENERIC = {
   'courier new': 'monospace', 'consolas': 'monospace', 'cascadia mono': 'monospace',
   'wingdings': 'cursive', 'symbol': 'serif',
 };
+/* Word documents name fonts that may not exist on this machine. The
+   browser then silently substitutes, so measure what is really there
+   and give each font a considered chain rather than a bare generic. */
+const SUBS = {
+  'aptos': ['Helvetica Neue', 'Arial', 'Segoe UI'],
+  'aptos display': ['Helvetica Neue', 'Arial', 'Segoe UI'],
+  'aptos narrow': ['Arial Narrow', 'Helvetica Neue', 'Arial'],
+  'aptos serif': ['Georgia', 'Cambria', 'Times New Roman'],
+  'calibri': ['Carlito', 'Segoe UI', 'Helvetica Neue', 'Arial'],
+  'calibri light': ['Carlito', 'Segoe UI Light', 'Segoe UI', 'Helvetica Neue'],
+  'cambria': ['Caladea', 'Georgia', 'Times New Roman'],
+  'constantia': ['Georgia', 'Palatino Linotype'],
+  'corbel': ['Candara', 'Segoe UI', 'Arial'],
+  'candara': ['Corbel', 'Segoe UI', 'Arial'],
+  'times new roman': ['Tinos', 'Liberation Serif', 'Georgia'],
+  'arial': ['Arimo', 'Liberation Sans', 'Helvetica'],
+  'courier new': ['Cousine', 'Liberation Mono', 'Consolas'],
+  'segoe ui': ['Selawik', 'Calibri', 'Helvetica Neue', 'Arial'],
+  'wingdings': ['Segoe UI Symbol', 'Symbola'],
+  'wingdings 2': ['Segoe UI Symbol', 'Symbola'],
+  'symbol': ['Segoe UI Symbol', 'Symbola'],
+};
+
+const FONT_SEEN = new Map();
+function fontAvailable(name) {
+  if (!name) return true;
+  if (FONT_SEEN.has(name)) return FONT_SEEN.get(name);
+  const probe = 'mmmmmmmmmmlli0O8WW';
+  const c = fontAvailable._c ||
+    (fontAvailable._c = document.createElement('canvas').getContext('2d'));
+  const clean = name.replace(/["']/g, '');
+  let ok = false;
+  for (const g of ['monospace', 'serif', 'sans-serif']) {
+    c.font = '72px ' + g;
+    const base = c.measureText(probe).width;
+    c.font = '72px "' + clean + '",' + g;
+    if (c.measureText(probe).width !== base) { ok = true; break; }
+  }
+  FONT_SEEN.set(name, ok);
+  return ok;
+}
+
+let _recordFonts = true;
 function fontStack(name) {
   if (!name) return '';
-  const g = GENERIC[name.toLowerCase()] || 'sans-serif';
-  return '"' + name.replace(/"/g, '') + '",' + g;
+  const key = name.toLowerCase();
+  if (_recordFonts && PKG.missingFonts && !fontAvailable(name)) PKG.missingFonts.add(name);
+  const out = ['"' + name.replace(/["']/g, '') + '"'];
+  for (const sub of (SUBS[key] || [])) out.push('"' + sub + '"');
+  out.push(GENERIC[key] || 'sans-serif');
+  return out.join(',');
 }
 const ROMAN = [[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],
                [50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']];
@@ -2712,11 +2761,11 @@ function runCommand(ov) {
     const target = mid || startSpan;
     splitSpan(target, eo - so);
     mergeOv(target, ov);
-    const t = target.firstChild || target;
     const sel = document.createRange();
     sel.selectNodeContents(target);
     window.getSelection().removeAllRanges();
     window.getSelection().addRange(sel);
+    setDirty(true);
     afterChange();
     return;
   }
@@ -2730,6 +2779,7 @@ function runCommand(ov) {
   for (const sp of list) mergeOv(sp, ov);
   window.getSelection().removeAllRanges();
   window.getSelection().addRange(fresh);
+  setDirty(true);
   afterChange();
 }
 
@@ -2851,6 +2901,7 @@ function paraCommand(kind, value) {
     }
   }
   renumberVisible();
+  setDirty(true);
   afterChange();
 }
 
@@ -3013,6 +3064,8 @@ function buildInfo() {
     ['Relationships', String(PKG.rels.size)],
     ['Images', String(PKG.media.size)],
     ['Body fonts', PKG.themeFonts.minor + ' / ' + PKG.themeFonts.major],
+    ['Not on this machine', PKG.missingFonts.size
+      ? [...PKG.missingFonts].join(', ') : 'none'],
   ];
   dl.innerHTML = rows.map(([k, v]) =>
     '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
@@ -3371,6 +3424,18 @@ async function openBytes(buf, name) {
   buildInfo();
   afterChange();
   applyZoom();
+
+  // start with a caret in the document so the ribbon shows real values
+  const firstP = editor().querySelector('.w-p');
+  if (firstP) {
+    const t = document.createTreeWalker(firstP, NodeFilter.SHOW_TEXT).nextNode();
+    if (t) putCaret(t, 0); else putCaret(firstP, 0);
+    syncRibbon();
+  }
+  if (PKG.missingFonts.size) {
+    toast('Substituted: ' + [...PKG.missingFonts].join(', ') +
+      ' not installed here. See the File panel.', true);
+  }
 }
 
 async function openFile(f) {
@@ -3482,15 +3547,18 @@ function fillStyleList() {
     '<option value="' + esc(id) + '">' + esc(n) + '</option>').join('');
 }
 function fillFontLists() {
+  _recordFonts = false;                 // the picker is not the document
   const fonts = new Set(FONTS);
   fonts.add(PKG.themeFonts.minor);
   fonts.add(PKG.themeFonts.major);
   $('#rFont').innerHTML = '<option value="">(mixed)</option>' +
     [...fonts].filter(Boolean).sort().map((f) =>
       '<option value="' + esc(f) + '" style="font-family:' + esc(fontStack(f)) + '">' +
-      esc(f) + '</option>').join('');
+      esc(f) + (fontAvailable(f) ? '' : '  \u00b7 not installed') +
+      '</option>').join('');
   $('#rSize').innerHTML = SIZES.map((s) =>
     '<option value="' + s + '">' + s + '</option>').join('');
+  _recordFonts = true;
 }
 
 function applyZoom() {
