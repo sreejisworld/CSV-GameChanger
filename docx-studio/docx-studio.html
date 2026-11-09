@@ -325,7 +325,13 @@ kbd{font:500 11px/1 var(--mono); background:var(--chrome2); border:1px solid var
 .w-img{display:inline-block; max-width:100%; height:auto; vertical-align:bottom}
 .w-sdt{position:relative}
 #editor a{color:#0563c1; text-decoration:underline}
-.w-del{display:none}
+.w-del{
+  white-space:pre-wrap; text-decoration:line-through; color:#9b2c2c;
+  background:#fdeaea; border-radius:2px; cursor:default;
+}
+/* runs carry an inline text-decoration, so mark insertions with a
+   border the inline style cannot override */
+.w-ins-mark{border-bottom:1.5px solid #2f7d4f; background:#eef7f1}
 .findhit{background:#ffe27a; box-shadow:0 0 0 1px #d8a800}
 .findhit.on{background:#ff9f43; color:#000}
 </style>
@@ -1300,8 +1306,21 @@ function numberParagraphs(root) {
     const def = PKG.nums.get(ep.numId);
     if (!def) continue;
     const ilvl = ep.ilvl || 0;
-    const lvl = def.lvls.get(ilvl);
-    if (!lvl) continue;
+    let lvl = def.lvls.get(ilvl);
+    let synth = false;
+    if (!lvl) {
+      // Numbering parts often define level 0 only. Word still shows a
+      // marker for deeper levels, so synthesise one rather than none.
+      const base = def.lvls.get(0);
+      if (!base) continue;
+      synth = true;
+      lvl = base.fmt === 'bullet'
+        ? { fmt: 'bullet', text: ['\u2022', '\u25E6', '\u25AA'][ilvl % 3],
+            start: 1, just: 'left', left: 36 * (ilvl + 1), hang: 18 }
+        : { fmt: ['decimal', 'lowerLetter', 'lowerRoman'][ilvl % 3],
+            text: '%' + (ilvl + 1) + '.', start: 1, just: 'left',
+            left: 36 * (ilvl + 1), hang: 18 };
+    }
     if (!counters.has(ep.numId)) counters.set(ep.numId, []);
     const c = counters.get(ep.numId);
     c[ilvl] = (c[ilvl] == null ? (lvl.start || 1) : c[ilvl] + 1);
@@ -1313,7 +1332,7 @@ function numberParagraphs(root) {
     } else {
       label = (lvl.text || '%1.').replace(/%([1-9])/g, (_, d) => {
         const li = +d - 1;
-        const ld = def.lvls.get(li);
+        const ld = (synth && li === ilvl) ? lvl : def.lvls.get(li);
         const n = c[li] != null ? c[li] : (ld ? ld.start || 1 : 1);
         return fmtNum(n, ld ? ld.fmt : 'decimal');
       });
@@ -1333,8 +1352,24 @@ function renderInline(host, pEl, pStyleId, ro) {
     if (n === 'bookmarkStart' || n === 'bookmarkEnd' || n === 'proofErr' ||
         n === 'commentRangeStart' || n === 'commentRangeEnd' || n === 'permStart' ||
         n === 'permEnd' || n === 'lastRenderedPageBreak') { stash.push(c); continue; }
-    if (n === 'del') continue;                       // rejected text stays hidden
-    if (n === 'ins' || n === 'smartTag') { renderInline(host, c, pStyleId, ro); continue; }
+    if (n === 'del') {                 // a tracked deletion, kept whole
+      host.appendChild(delChip(c, pStyleId));
+      continue;
+    }
+    if (n === 'ins') {                 // tag the content so save can re-wrap it
+      const idx = R.xref.push(c) - 1;
+      const from = host.childNodes.length;
+      renderInline(host, c, pStyleId, ro);
+      for (let i = from; i < host.childNodes.length; i++) {
+        const nd = host.childNodes[i];
+        if (nd.nodeType === 1 && nd.dataset) {
+          nd.dataset.ins = String(idx);
+          nd.classList.add('w-ins-mark');
+        }
+      }
+      continue;
+    }
+    if (n === 'smartTag') { renderInline(host, c, pStyleId, ro); continue; }
     if (n === 'hyperlink') {
       const a = document.createElement('a');
       const rid = c.getAttributeNS(NS.r, 'id');
@@ -1365,6 +1400,25 @@ function textOf(e) {
   let s = '';
   for (const t of deep(e, NS.w, 't')) s += t.textContent;
   return s;
+}
+
+function delTextOf(e) {
+  let out = '';
+  for (const t of deep(e, NS.w, 'delText')) out += t.textContent;
+  for (const t of deep(e, NS.w, 't')) out += t.textContent;
+  return out;
+}
+
+function delChip(xmlEl, pStyleId) {
+  const sp = document.createElement('span');
+  sp.className = 'w-del';
+  sp.contentEditable = 'false';
+  sp.dataset.xref = String(R.xref.push(xmlEl) - 1);
+  sp.textContent = delTextOf(xmlEl) || '\u2009';
+  const who = xmlEl.getAttributeNS(NS.w, 'author') || 'someone';
+  sp.title = 'Deleted by ' + who + ', tracked. Kept in the file. ' +
+    'Accept or reject it in Word.';
+  return sp;
 }
 
 function fieldChip(xmlEl, pStyleId, label) {
@@ -1891,10 +1945,20 @@ function rebuildInline(doc, pEl, dom) {
   if (stash) for (const s of stash) pEl.appendChild(s);
 
   let lastDonor = null;
+  const insOf = (node) => {
+    const e = node.nodeType === 3 ? node.parentElement : node;
+    const holder = e && e.closest ? e.closest('[data-ins]') : null;
+    return holder ? holder.dataset.ins : null;
+  };
+  const add = (host, xml, node) => {
+    const id = insOf(node);
+    if (id != null) xml._ins = id;
+    host.appendChild(xml);
+  };
   const emit = (host, node) => {
     if (node.nodeType === 3) {
       if (!node.nodeValue) return;
-      host.appendChild(runFrom(doc, node.parentElement, node.nodeValue, lastDonor));
+      add(host, runFrom(doc, node.parentElement, node.nodeValue, lastDonor), node);
       return;
     }
     if (node.nodeType !== 1) return;
@@ -1905,12 +1969,12 @@ function rebuildInline(doc, pEl, dom) {
       const br = el(doc, 'br');
       if (e.dataset.page || e.classList.contains('w-pbreak')) setw(br, 'type', 'page');
       r.appendChild(br);
-      host.appendChild(r);
+      add(host, r, e);
       return;
     }
     if (e.dataset && e.dataset.xref != null) {
       const keep = R.xref[+e.dataset.xref];
-      if (keep) host.appendChild(keep.cloneNode(true));
+      if (keep) add(host, keep.cloneNode(true), e);
       return;
     }
     if (e.tagName === 'A') {
@@ -1923,13 +1987,14 @@ function rebuildInline(doc, pEl, dom) {
         const rid = addHyperlinkRel(e.getAttribute('href') || '');
         if (rid) link.setAttributeNS(NS.r, 'r:id', rid);
       }
-      host.appendChild(link);
+      add(host, link, e);
       for (const c of Array.from(e.childNodes)) emit(link, c);
       return;
     }
     if (e.classList && e.classList.contains('w-r')) {
       if (e.dataset.src != null) lastDonor = +e.dataset.src;
-      host.appendChild(runFrom(doc, e, e.textContent, e.dataset.src != null ? +e.dataset.src : lastDonor));
+      add(host, runFrom(doc, e, e.textContent,
+        e.dataset.src != null ? +e.dataset.src : lastDonor), e);
       return;
     }
     // any other wrapper the browser produced: walk into it
@@ -1937,7 +2002,28 @@ function rebuildInline(doc, pEl, dom) {
   };
 
   for (const c of Array.from(dom.childNodes)) emit(pEl, c);
+  regroupIns(pEl);
   return pEl;
+}
+
+/* Runs that came out of one w:ins go back inside a clone of it. */
+function regroupIns(pEl) {
+  let c = pEl.firstElementChild;
+  while (c) {
+    const id = c._ins;
+    if (id == null) { c = c.nextElementSibling; continue; }
+    const src = R.xref[+id];
+    if (!src) { c = c.nextElementSibling; continue; }
+    const wrap = src.cloneNode(false);
+    pEl.insertBefore(wrap, c);
+    let node = c;
+    while (node && node._ins === id) {
+      const next = node.nextElementSibling;
+      wrap.appendChild(node);
+      node = next;
+    }
+    c = wrap.nextElementSibling;
+  }
 }
 
 /* new relationship for a link the user added in Faithful mode */
@@ -2277,6 +2363,10 @@ function inlineFree(node, out, media) {
       const m = addMedia(c, media);
       if (m) out.push(drawingXml(c, m, media.indexOf(m) + 1));
       continue;
+    }
+    if (c.classList && c.classList.contains('w-field') &&
+        !c.textContent.replace(/[\s\u2009\u200b]/g, '')) {
+      continue;                        // a field marker with nothing to show
     }
     if (c.tagName === 'A') {
       const href = c.getAttribute('href') || '';

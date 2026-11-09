@@ -62,6 +62,19 @@ trip and renders correctly when it gets back to Word. Fonts the machine
 lacks stay selectable in the ribbon, marked `not installed`, for the
 same reason.
 
+## Tracked changes
+
+A document under revision carries its history in the file. Faithful mode
+keeps it: insertions stay wrapped in `w:ins` with their original author,
+date and id, and deletions stay as `w:del` with the deleted text. The
+editor shows them the way Word's markup view does, insertions marked and
+deletions struck through, and both are read-only so an edit cannot half
+accept one. Accept or reject them in Word.
+
+Free mode rebuilds the document from what is on screen, so it writes the
+text as it stands and the revision marks do not survive. Use Faithful
+mode on anything still under review.
+
 ## Limits worth knowing
 
 - Layout is a single continuous column at the real page width and
@@ -78,6 +91,8 @@ same reason.
 - `.doc` (Word 97-2003) is a different, binary format. Open it in Word
   and save as `.docx` first.
 - Pasting inserts plain text, so nothing unexpected arrives with it.
+- Where a numbering part defines only its first level, deeper levels get
+  a synthesised marker (1. / a. / i.) rather than none.
 
 ## How it works
 
