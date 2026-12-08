@@ -57,6 +57,25 @@ def gather() -> Dict[str, Any]:
             "content": content, "movie": movie}
 
 
+def log_drafts(day: str | None = None) -> Dict[str, Any]:
+    """Log the posts the morning run wrote into the brief.
+
+    Runs after the brief is written, so the 21-day no-repeat rule
+    counts what the agent drafted and not only what Sree published
+    by hand. Safe to run more than once a day.
+
+    :param day: ISO date to log. Defaults to today.
+    :return: The logging summary from content.log_drafted_posts.
+    :requirement: URS-54.6 - Log what the morning run drafted.
+    """
+    sys.path.insert(0, str(ROOT / "business"))
+    from content import log_drafted_posts  # noqa: E402
+    from seed import open_store  # noqa: E402
+
+    store = open_store()
+    return log_drafted_posts(store, day)
+
+
 def main() -> None:
     """Entry point."""
     parser = argparse.ArgumentParser(prog="daily-brief")
@@ -64,9 +83,19 @@ def main() -> None:
                         help="Overwrite today's brief even if the "
                              "file on disk is richer than the "
                              "baseline.")
-    parser.add_argument("mode", choices=["collect", "render"],
+    parser.add_argument("--day", default="",
+                        help="ISO date to log drafts for. Defaults "
+                             "to today. Only used by log-drafts.")
+    parser.add_argument("mode",
+                        choices=["collect", "render", "log-drafts"],
                         nargs="?", default="collect")
     args = parser.parse_args()
+
+    # Logging drafts reads the brief on disk, not state, so it does
+    # not need the collect pass.
+    if args.mode == "log-drafts":
+        print(json.dumps(log_drafts(args.day or None), indent=2))
+        return
 
     data = gather()
     if args.mode == "collect":

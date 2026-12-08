@@ -168,37 +168,17 @@ def md_safe(text: str) -> str:
 
 
 def posts_from_brief() -> dict:
-    """Pull today's written LinkedIn drafts out of the brief file.
+    """Today's written LinkedIn drafts, keyed by lowercased pillar.
 
-    The dashboard's LinkedIn tab shows the planner's slot, which is
-    three lines. The actual draft lives in the morning brief under a
-    "### Post N - ..." heading. Without this, the only way to reach a
-    draft is to go digging in email.
-
-    Drafts are keyed by PILLAR, not by slot number. The planner tilts
-    slot order toward whichever accounts are hot right now, so by the
-    afternoon slot 3 may hold a different pillar than it did at 06:07.
-    Keying by number would caption a draft with the wrong pillar.
+    Thin wrapper over content.drafts_from_brief so the dashboard and
+    the morning run's logging read the brief the same way.
 
     :return: Lowercased pillar name to draft text. Empty if no brief.
-    :requirement: URS-54.4 - Surface the written post, not just the plan.
+    :requirement: URS-54.4 - Surface the written post, not just the
+                  plan.
     """
-    path = BRIEF_DIR / f"{today()}.md"
-    if not path.exists():
-        return {}
-    text = path.read_text(encoding="utf-8")
-    found = {}
-    # "### Post 4 - Data integrity and Part 11 (CSV head, webinar)"
-    # captures the pillar, dropping the bracketed buyer and ask.
-    pattern = r"^### Post \d+ - ([^(\n]+?)\s*(?:\([^)]*\))?\s*$"
-    parts = re.split(pattern, text, flags=re.M)
-    # parts = [preamble, pillar, body, pillar, body, ...]
-    for i in range(1, len(parts) - 1, 2):
-        pillar = parts[i].strip().lower()
-        body = parts[i + 1].split("\n## ")[0].strip()
-        if pillar and body:
-            found[pillar] = body
-    return found
+    from content import drafts_from_brief
+    return drafts_from_brief()
 
 
 def target_urls_known(plan: dict) -> bool:
@@ -438,17 +418,43 @@ with tabs[2]:
 
 with tabs[3]:
     st.subheader("Today's ten post briefs")
-    from content import log_post, plan_posts
+    from content import (
+        log_drafted_posts, mark_posted, plan_posts
+    )
     plan = plan_posts(store, 10)
-    posted = {
-        p.get("hook") for p in store.log("content")
-        if p.get("date") == today()
-    }
+    logged_today = [
+        p for p in store.log("content") if p.get("date") == today()
+    ]
+    published = [
+        p for p in logged_today if p.get("status") == "posted"
+    ]
     st.caption(
-        f"{len(posted)} logged today. Pillar and buyer pairs do not "
-        "repeat inside 21 days."
+        f"{len(logged_today)} logged today, {len(published)} "
+        "published. Pillar and buyer pairs do not repeat inside "
+        "21 days."
     )
     drafts = posts_from_brief()
+
+    # The morning run logs its drafts itself. If that step was
+    # missed, the rotation rule cannot see them, so a pillar
+    # drafted today could come back tomorrow. Offer the catch-up.
+    pairs_today = {
+        (p.get("pillar"), p.get("buyer")) for p in logged_today
+    }
+    unlogged = [
+        s2 for s2 in plan["slots"]
+        if s2["pillar_name"].strip().lower() in drafts
+        and (s2["pillar"], s2["buyer"]) not in pairs_today
+    ]
+    if unlogged:
+        st.warning(
+            f"{len(unlogged)} draft(s) in today's brief are not in "
+            "the log yet, so the 21-day rule cannot see them."
+        )
+        if st.button("Log them as drafted", key="gd_log_drafts"):
+            result = log_drafted_posts(store)
+            toast(f"Logged {result['logged']} draft(s).")
+            st.rerun()
     for slot in plan["slots"]:
         with st.container(border=True):
             left, right = st.columns([4, 1])
@@ -474,8 +480,9 @@ with tabs[3]:
             if right.button("Log", key=f"gd_post_{slot['slot']}",
                             width="stretch"):
                 if hook.strip():
-                    log_post(store, slot["pillar"], slot["buyer"],
-                             hook.strip(), slot["cta"], "posted")
+                    mark_posted(store, slot["pillar"],
+                                slot["buyer"], hook.strip(),
+                                slot["cta"])
                     store.save()
                     toast(f"Post {slot['slot']} logged.")
                 else:

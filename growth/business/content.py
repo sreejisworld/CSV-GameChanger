@@ -12,6 +12,7 @@ pair inside the rotation window.
 from __future__ import annotations
 
 import hashlib
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -19,7 +20,11 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from core.store import days_since, today  # noqa: E402
+from core.store import (  # noqa: E402
+    BRIEF_DIR,
+    days_since,
+    today,
+)
 
 # Do not reuse a pillar/buyer pair inside this many days.
 ROTATION_DAYS = 21
@@ -326,3 +331,230 @@ def log_post(
     }
     store.log("content").append(entry)
     return entry
+
+
+# Matches "### Post 4 - Data integrity and Part 11 (CSV head, ...)"
+# and captures the pillar name, dropping the bracketed buyer and ask.
+_POST_HEADING = r"^### Post \d+ - ([^(\n]+?)\s*(?:\([^)]*\))?\s*$"
+
+
+def drafts_from_brief(day: Optional[str] = None) -> Dict[str, str]:
+    """Pull the written LinkedIn drafts out of a morning brief.
+
+    Drafts are keyed by PILLAR NAME, lowercased, not by slot number.
+    The planner tilts slot order toward whichever accounts are hot,
+    so by the afternoon slot 3 may hold a different pillar than it
+    did at 06:07. Keying by number would pair a draft with the wrong
+    pillar.
+
+    :param day: ISO date of the brief. Defaults to today.
+    :return: Lowercased pillar name to draft text. Empty if no brief.
+    :requirement: URS-54.4 - Surface the written post, not just the
+                  plan.
+    """
+    path = BRIEF_DIR / f"{day or today()}.md"
+    if not path.exists():
+        return {}
+    text = path.read_text(encoding="utf-8")
+    found: Dict[str, str] = {}
+    parts = re.split(_POST_HEADING, text, flags=re.M)
+    # parts = [preamble, pillar, body, pillar, body, ...]
+    for i in range(1, len(parts) - 1, 2):
+        pillar = parts[i].strip().lower()
+        body = parts[i + 1].split("\n## ")[0].strip()
+        if pillar and body:
+            found[pillar] = body
+    return found
+
+
+# Openers of the format lines the brief restates above a draft,
+# e.g. "Carousel outline, 6 slides." over a slide-by-slide post.
+# Built from FORMATS so a new format needs no change here.
+def _opener(text: str) -> str:
+    """The first two words of a line, lowercased, punctuation off."""
+    words = text.lower().replace(",", " ").replace(":", " ").split()
+    return " ".join(words[:2]).strip(".")
+
+
+# The brief restates the slot's format verbatim above a draft, so
+# an exact match is enough and cannot swallow a real sentence.
+_FORMAT_LINES = {f.lower().strip(" .") for f in FORMATS}
+
+# Short declarations the brief writes instead of the exact format.
+# Kept to a 40-character line so a real hook opening with these
+# words is never mistaken for scaffolding.
+_SCAFFOLD_OPENERS = {
+    "carousel outline", "carousel", "video script", "script",
+    "post copy", "text post", "image post",
+}
+
+# "Slide 1:", "Scene 2:", "Frame 3:", "Panel 1:", "Hook:" - the
+# label on a section, not part of the sentence.
+_SECTION_LABEL = re.compile(
+    r"^(slide|scene|frame|panel|step|part|hook|opening)"
+    r"\s*\d*\s*[:.–-]\s*",
+    re.I,
+)
+
+# A note written to Sree, not copy: "[Check this is true for you.]"
+_EDITORIAL_NOTE = re.compile(r"^\[.*\]$")
+
+
+def draft_hook(body: str) -> str:
+    """The opening line of a draft, as the rotation rule records it.
+
+    A draft in the brief is not always prose from its first line. It
+    may open with a note to Sree in square brackets, or restate the
+    format ("Carousel outline, 6 slides.") before the copy starts,
+    and a carousel labels its sections ("Slide 1: ..."). Taking the
+    literal first line logs the scaffolding instead of the post.
+
+    So: skip bracketed notes and format restatements, strip a
+    section label, and return the first real sentence.
+
+    :param body: The draft text from the brief.
+    :return: The hook, or an empty string if the draft has no prose.
+    :requirement: URS-54.6 - Log what the morning run drafted.
+    """
+    for line in body.splitlines():
+        text = line.strip().lstrip("*_>-# ").strip()
+        if not text or text.startswith(("|", "```")):
+            continue
+        if _EDITORIAL_NOTE.match(text):
+            continue
+        if text.lower().startswith(("format:", "ask:", "buyer:",
+                                    "angle:", "pillar:")):
+            continue
+        # A restated format line, e.g. "Carousel outline, 6 slides."
+        bare = text.lower().strip(" .")
+        if bare in _FORMAT_LINES:
+            continue
+        if len(text) <= 40 and _opener(text) in _SCAFFOLD_OPENERS:
+            continue
+        text = _SECTION_LABEL.sub("", text).strip()
+        if text:
+            return text
+    return ""
+
+
+def _entry_for(store, day: str, pillar: str, buyer: str) -> Optional[
+        Dict[str, Any]]:
+    """Find an existing log entry for one pillar/buyer pair on a day."""
+    for post in store.log("content"):
+        if (post.get("date") == day
+                and post.get("pillar") == pillar
+                and post.get("buyer") == buyer):
+            return post
+    return None
+
+
+def log_drafted_posts(
+    store,
+    day: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Log the posts the morning run wrote into today's brief.
+
+    The run writes ten drafts into the brief but used to log none of
+    them, so the 21-day no-repeat rule only counted the posts Sree
+    logged by hand. A pillar the agent drafted on Monday could come
+    back on Tuesday.
+
+    Idempotent: a pair already logged for that day is left alone, so
+    running this twice, or after Sree has marked a post published,
+    changes nothing. Drafts whose heading matches no planned slot are
+    reported as unmatched rather than guessed at.
+
+    :param store: The business store.
+    :param day: ISO date to log. Defaults to today.
+    :return: Counts plus the pillars logged, skipped and unmatched.
+    :requirement: URS-54.6 - Log what the morning run drafted.
+    """
+    day = day or today()
+    drafts = drafts_from_brief(day)
+    plan = store.table("content_plans").get(day)
+    if not drafts or not plan:
+        return {
+            "date": day,
+            "logged": 0,
+            "skipped": 0,
+            "drafts_found": len(drafts),
+            "reason": "no drafts in the brief" if not drafts
+                      else "no stored plan for that day",
+            "pillars_logged": [],
+            "unmatched": sorted(drafts),
+        }
+
+    by_name = {
+        s["pillar_name"].strip().lower(): s for s in plan["slots"]
+    }
+    logged: List[str] = []
+    skipped: List[str] = []
+    unmatched: List[str] = []
+
+    for name, body in drafts.items():
+        slot = by_name.get(name)
+        if slot is None:
+            unmatched.append(name)
+            continue
+        if _entry_for(store, day, slot["pillar"], slot["buyer"]):
+            skipped.append(slot["pillar_name"])
+            continue
+        entry = log_post(
+            store,
+            slot["pillar"],
+            slot["buyer"],
+            draft_hook(body),
+            slot["cta"],
+            status="drafted",
+        )
+        entry["date"] = day
+        logged.append(slot["pillar_name"])
+
+    if logged:
+        store.save()
+    return {
+        "date": day,
+        "logged": len(logged),
+        "skipped": len(skipped),
+        "drafts_found": len(drafts),
+        "pillars_logged": sorted(logged),
+        "pillars_skipped": sorted(skipped),
+        "unmatched": sorted(unmatched),
+    }
+
+
+def mark_posted(
+    store,
+    pillar: str,
+    buyer: str,
+    hook: str,
+    cta: str = "",
+    url: str = "",
+) -> Dict[str, Any]:
+    """Record that a post went out, promoting today's draft entry.
+
+    The morning run logs each slot as "drafted". When Sree publishes
+    one, that same entry becomes "posted" and takes the hook he
+    actually used. Appending a second entry instead would double the
+    day's count and leave two hooks for one post.
+
+    :param store: The business store.
+    :param pillar: Pillar id from the plan slot.
+    :param buyer: Buyer id from the plan slot.
+    :param hook: The opening line as published.
+    :param cta: Call-to-action id from the plan slot.
+    :param url: Link to the published post, when known.
+    :return: The entry as it now stands.
+    :requirement: URS-54.7 - One log entry per post, drafted to
+                  published.
+    """
+    day = today()
+    existing = _entry_for(store, day, pillar, buyer)
+    if existing is not None:
+        existing["status"] = "posted"
+        if hook:
+            existing["hook"] = hook[:200]
+        if url:
+            existing["url"] = url
+        return existing
+    return log_post(store, pillar, buyer, hook, cta, "posted", url)
