@@ -9,7 +9,11 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from .store import today
+from .store import (
+    DASHBOARD_URL,
+    lan_dashboard_url,
+    today,
+)
 
 
 def _money(value: Any) -> str:
@@ -39,7 +43,8 @@ def _business_section(data: Dict[str, Any]) -> List[str]:
         out += ["### Overdue follow-ups - do these first", ""]
         for row in overdue:
             out.append(
-                f"- **{row['account']}** - {row.get('next_step') or 'follow up'}"
+                f"- **{row['account']}** - "
+                f"{row.get('next_step') or 'follow up'}"
                 f" (due {row.get('next_step_due')})"
             )
         out.append("")
@@ -166,6 +171,34 @@ def _movie_section(data: Dict[str, Any]) -> List[str]:
     return out
 
 
+def _dashboard_section() -> List[str]:
+    """The live links, so the brief is a place to act from.
+
+    The brief is mostly read in email, where every row is static
+    text. The dashboard holds the buttons that write state: touched,
+    replied, not a fit, log a post, log a comment. Linking it here
+    turns the email into a front door rather than a report.
+
+    The 06:07 run starts the dashboard before it writes the brief,
+    so by the time this lands the app is already up.
+
+    :return: Markdown lines for the links block.
+    :requirement: URS-54.8 - Reach the dashboard from the brief.
+    """
+    out = [
+        f"**Act on this in the dashboard:** {DASHBOARD_URL}",
+        "",
+    ]
+    lan = lan_dashboard_url()
+    if lan:
+        out += [
+            f"On your phone, same wifi: {lan} - the link above only "
+            "opens on the machine that wrote this brief.",
+            "",
+        ]
+    return out
+
+
 def render(
     business: Dict[str, Any],
     content: Dict[str, Any],
@@ -181,6 +214,7 @@ def render(
         "comes from stored state, so it carries over from yesterday.",
         "",
     ]
+    out += _dashboard_section()
     targets = business.get("targets", {})
     if targets:
         out += [

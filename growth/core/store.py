@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import socket
 import tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -19,6 +20,40 @@ from typing import Any, Dict, List, Optional
 GROWTH_ROOT = Path(__file__).resolve().parent.parent
 STATE_DIR = GROWTH_ROOT / "state"
 BRIEF_DIR = GROWTH_ROOT / "briefs"
+
+# The dashboard the morning run starts. Keep in step with
+# growth/start_dashboard.ps1, which binds the same port.
+DASHBOARD_PORT = 8513
+DASHBOARD_URL = f"http://localhost:{DASHBOARD_PORT}/"
+
+
+def lan_dashboard_url() -> str:
+    """The dashboard's address on the local network, or "".
+
+    The brief is read on a phone as often as on the machine that
+    wrote it, and a localhost link is dead everywhere but here. The
+    dashboard binds every interface, so the same app answers on this
+    machine's LAN address.
+
+    Finds the address by opening a UDP socket toward a public IP and
+    reading back which interface the kernel chose. No packet leaves
+    the machine and no name is looked up, so this works offline and
+    costs nothing.
+
+    :return: A LAN URL, or an empty string if there is no route out.
+    :requirement: URS-54.8 - Reach the dashboard from the brief.
+    """
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.connect(("8.8.8.8", 80))
+        host = sock.getsockname()[0]
+    except OSError:
+        return ""
+    finally:
+        sock.close()
+    if not host or host.startswith("127."):
+        return ""
+    return f"http://{host}:{DASHBOARD_PORT}/"
 
 
 def today() -> str:
