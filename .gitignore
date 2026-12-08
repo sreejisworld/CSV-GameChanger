@@ -53,15 +53,21 @@ selector*.json
 *_port_fix.json
 *_final.json
 port_patch.json
-
 # Growth agents: state and briefs hold personal contact data
 # (LinkedIn exports, prospect names, pipeline). Code is tracked,
 # data never is.
 growth/state/
 growth/briefs/
+
+# Client-confidential intake (BCT/Legend etc.) - never commit
 _intake/
 
 # Personal creative tools and film work. 556 MB, includes ffmpeg
 # binaries and node_modules. Never goes to git: only EVOLV platform
 # code does.
 tools/
+
+website/assets/_review_*
+
+# skills installed via npx skills add (package dir, not source)
+.agents/

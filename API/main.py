@@ -36,6 +36,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from API.agent_controller import AgentController
 from API.middleware import TenantDictionaryMiddleware
 from API.sandbox import AuditGuard, get_sandbox_mode
+from API.security import (
+    get_cors_origins,
+    require_platform_key,
+    warn_if_auth_disabled,
+)
 from API.key_store import (
     ScopedAPIKey,
     KeyStore,
@@ -67,6 +72,16 @@ from API.routers.exports          import router as exports_router
 from API.routers.plan             import router as plan_router
 from API.routers.audit            import router as audit_router
 from API.routers.governance       import router as governance_router
+from API.routers.test_authoring   import router as test_authoring_router
+from API.routers.traceability     import router as traceability_router
+from API.routers.agents           import router as agents_router
+from API.routers.evals            import router as evals_router
+from API.routers.versions         import router as versions_router
+from API.routers.change_control   import router as change_control_router
+from API.routers.validated_state  import router as validated_state_router
+from API.routers.regulatory_drift import router as regulatory_drift_router
+from API.routers.trustworthiness  import router as trustworthiness_router
+from API.routers.bap              import router as bap_router
 
 
 def _validate_env() -> None:
@@ -161,7 +176,32 @@ app = FastAPI(
     openapi_url=(
         "/openapi.json" if _env != "production" else None
     ),
+    # Global optional API-key gate (2026-07-11 security audit).
+    # When EVOLV_API_KEY is set, every path operation requires a
+    # matching X-API-Key header; when unset (dev), requests pass
+    # through and a startup warning is logged.
+    dependencies=[Depends(require_platform_key)],
 )
+
+# Emit a loud warning when running with authentication disabled.
+warn_if_auth_disabled()
+
+# Verify the audit-trail chain at startup (Sprint 52). The platform
+# must not silently run on a disabled/truncated/tampered trail (FDA
+# 21 CFR 211.68(b)). In enforce mode (EVOLV_TRAIL_ENFORCE) a broken
+# chain refuses startup; otherwise it is logged as a critical alarm.
+try:
+    from Agents.integrity_manager import (
+        verify_trail_on_startup,
+        TrailIntegrityError,
+    )
+    verify_trail_on_startup()
+except TrailIntegrityError:
+    raise  # enforce mode — refuse to serve on a broken trail
+except Exception:  # noqa: BLE001 — never block dev boot on a check bug
+    logging.getLogger("evolv.api").exception(
+        "Audit-trail startup verification error (continuing)."
+    )
 
 # TenantDictionaryMiddleware — rewrites JSON response labels
 # to match the active tenant nomenclature map.
@@ -177,22 +217,33 @@ app.include_router(exports_router)
 app.include_router(plan_router)
 app.include_router(audit_router)
 app.include_router(governance_router)
+app.include_router(test_authoring_router, prefix="/test-authoring")
+app.include_router(traceability_router)
+app.include_router(agents_router)
+app.include_router(evals_router)
+app.include_router(versions_router)
+app.include_router(change_control_router)
+app.include_router(validated_state_router)
+app.include_router(regulatory_drift_router)
+app.include_router(trustworthiness_router)
+app.include_router(bap_router)
 
-# CORSMiddleware — allow React (port 5173), legacy React
-# (port 3000), and Streamlit (port 8501).
+# CORSMiddleware — restricted to known dev origins (React on
+# 5173/5174, legacy React on 3000).  Additional origins (extra
+# worktree ports, Streamlit on 8501, or production frontends)
+# must be supplied via the EVOLV_CORS_ORIGINS env var
+# (comma-separated).  Wildcard origins are never permitted.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:3000",
-        "http://localhost:8501",
-        "http://127.0.0.1:3000",
-        "http://127.0.0.1:8501",
-    ],
+    allow_origins=get_cors_origins(),
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "X-API-Key", "Authorization", "Accept"],
+    allow_headers=[
+        "Content-Type",
+        "X-API-Key",
+        "Authorization",
+        "Accept",
+    ],
 )
 
 
@@ -220,7 +271,7 @@ audit_logger.addHandler(_log_handler)
 # -----------------------------------------------------------------
 
 class CSVEngineError(Exception):
-    """Base exception for CSV Engine errors."""
+    """Base exception for EVOLV platform errors."""
 
 
 class ValidationError(CSVEngineError):
@@ -634,11 +685,13 @@ async def receive_servicenow_change(
         )
 
     except AuditLogError as exc:
+        # Details stay server-side (audit log); client gets a
+        # generic message + error code only.
         raise HTTPException(
             status_code=500,
             detail=(
-                f"[{exc.error_code}] Audit logging failed: "
-                f"{exc}"
+                f"[{exc.error_code}] Audit logging failed. "
+                "See server audit log for details."
             ),
         ) from exc
     except Exception as exc:
@@ -658,7 +711,8 @@ async def receive_servicenow_change(
             status_code=500,
             detail=(
                 f"[{ProcessingError.error_code}] "
-                f"Processing failed: {exc}"
+                "Change request processing failed. "
+                "See server audit log for details."
             ),
         ) from exc
 
@@ -815,7 +869,8 @@ async def trigger_sentinel_scan(
             status_code=500,
             detail=(
                 f"[{ProcessingError.error_code}] "
-                f"Sentinel scan failed: {exc}"
+                "Sentinel scan failed. "
+                "See server audit log for details."
             ),
         ) from exc
 
@@ -1079,6 +1134,7 @@ async def create_api_key(
     response_model=ScopedAPIKeyOut,
     tags=["Admin"],
     summary="Retrieve API key metadata",
+    dependencies=[Depends(require_api_key)],
 )
 async def get_api_key(
     key_id: str,

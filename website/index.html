@@ -1,1066 +1,595 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>EVOLV | The Validation Factory</title>
-<meta name="description" content="The first AI-native CSV platform built for GAMP 5, 21 CFR Part 11, and FDA QMSR. Generate compliant validation documentation in minutes, not months." />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVOLV | The Validation Factory — AI-assisted Computer System Validation</title>
+<meta name="description" content="EVOLV runs the full GAMP 5 lifecycle: AI drafts requirements, risk, and tests; an independent agent verifies each against the regulatory corpus; every output is human-signed and re-derivable in an inspection. Screen your AI use case in 30 seconds.">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23161618'/><text x='16' y='22' font-size='17' font-family='monospace' font-weight='bold' fill='%230E9F6E' text-anchor='middle'>E</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* Force scroll when embedded in Durable / iframe containers */
-  html, body {
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    height: auto !important;
-    min-height: 100% !important;
+  :root{
+    --paper:#F4F4F0; --paper2:#FBFBF9; --card:#FFFFFF;
+    --ink:#161618; --ink2:#3C3C40; --muted:#6E6E68; --faint:#94948C;
+    --line:#E4E4DE; --line2:#D6D6CE;
+    --accent:#0E9F6E; --accent-dk:#0A7D57; --signal:#3B5BFF; --red:#DC2626;
+    --disp:'Space Grotesk',system-ui,sans-serif;
+    --sans:'Inter',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',monospace;
   }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  ::selection{background:rgba(14,159,110,.22);}
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+  .mono{font-family:var(--mono);}
+  .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--faint);}
 
-  :root {
-    --blue:    #007FFF;
-    --lime:    #32CD32;
-    --amber:   #f59e0b;
-    --red:     #ef4444;
-    --bg:      #000000;
-    --bg2:     #0a0a0f;
-    --card:    #0f0f1a;
-    --border:  rgba(255,255,255,0.08);
-    --border2: rgba(255,255,255,0.14);
-    --muted:   #64748b;
-    --sub:     #94a3b8;
-    --text:    #f1f5f9;
-  }
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(244,244,240,.82);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+  .nav-in{display:flex;align-items:center;gap:24px;max-width:1120px;
+    margin:0 auto;padding:15px 28px;}
+  .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);}
+  .brand b{font-family:var(--disp);font-size:21px;font-weight:700;letter-spacing:.01em;}
+  .brand span{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--faint);}
+  .nav-links{display:flex;gap:22px;margin-left:auto;align-items:center;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;}
+  .nav-links a:hover{color:var(--ink);}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;
+    border-radius:8px;font-size:14.5px;font-weight:600;text-decoration:none;
+    cursor:pointer;border:none;font-family:var(--sans);transition:all .16s;}
+  .btn-ink{background:var(--ink);color:#fff;}
+  .btn-ink:hover{background:#000;transform:translateY(-1px);box-shadow:0 6px 20px rgba(22,22,24,.22);}
+  .btn-line{background:transparent;color:var(--ink);border:1px solid var(--line2);}
+  .btn-line:hover{border-color:var(--ink);}
+  .btn-accent{background:var(--accent);color:#fff;}
+  .btn-accent:hover{background:var(--accent-dk);transform:translateY(-1px);}
+  .btn-sm{padding:8px 15px;font-size:13.5px;}
 
-  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  /* hero */
+  .hero{padding:74px 0 20px;}
+  .hero-spec{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:26px;}
+  .hero-spec span{position:relative;padding-left:14px;}
+  .hero-spec span::before{content:"";position:absolute;left:0;top:50%;
+    width:5px;height:5px;background:var(--accent);border-radius:50%;transform:translateY(-50%);}
+  h1{font-family:var(--disp);font-weight:600;font-size:clamp(38px,5.6vw,62px);
+    line-height:1.04;letter-spacing:-.02em;max-width:880px;}
+  h1 .g{color:var(--accent);}
+  .hero-sub{margin-top:24px;font-size:19px;line-height:1.55;color:var(--ink2);max-width:640px;}
+  .hero-cta{display:flex;gap:13px;margin-top:32px;flex-wrap:wrap;align-items:center;}
+  .hero-note{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:16px;}
 
-  html {
-    /* scroll-behavior: smooth; — handled via JS to avoid Next.js router conflict */
-    -webkit-font-smoothing: antialiased;
-  }
+  /* numbers band */
+  .band{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    margin-top:56px;background:var(--paper2);}
+  .band-in{display:grid;grid-template-columns:repeat(4,1fr);}
+  .stat{padding:30px 26px;border-right:1px solid var(--line);}
+  .stat:last-child{border-right:none;}
+  .stat .n{font-family:var(--disp);font-size:44px;font-weight:600;line-height:1;letter-spacing:-.02em;}
+  .stat .n em{font-style:normal;color:var(--accent);}
+  .stat .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);margin-top:10px;line-height:1.5;}
 
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    overflow-x: hidden;
-  }
+  /* sections */
+  section{padding:78px 0;}
+  .seclbl{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .seclbl .num{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;}
+  .seclbl .t{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);}
+  h2{font-family:var(--disp);font-weight:600;font-size:clamp(28px,3.6vw,40px);
+    line-height:1.1;letter-spacing:-.015em;max-width:760px;}
+  .lead{margin-top:16px;font-size:18px;color:var(--ink2);max-width:640px;}
 
-  /* ── Utility ─────────────────────────────────────────────── */
-  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
-  .grad-text {
-    background: linear-gradient(135deg, var(--blue) 0%, var(--lime) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
+  /* evidence dark band */
+  #evidence{background:var(--ink);color:#EDEDE9;}
+  #evidence .seclbl .t{color:rgba(255,255,255,.5);}
+  #evidence h2{color:#fff;}
+  .quote{font-family:var(--disp);font-size:clamp(22px,2.6vw,30px);font-weight:500;
+    line-height:1.28;letter-spacing:-.01em;max-width:840px;margin-top:8px;}
+  .quote em{font-style:normal;color:var(--accent);}
+  .ev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;margin-top:44px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);}
+  .ev{background:var(--ink);padding:28px;}
+  .ev .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+  .ev h3{font-family:var(--disp);font-size:19px;font-weight:600;margin-bottom:8px;color:#fff;}
+  .ev p{font-size:14.5px;color:rgba(237,237,233,.66);line-height:1.55;}
 
-  /* fade-up animation */
-  .fade-up {
-    opacity: 0;
-    transform: translateY(32px);
-    transition: opacity 0.65s ease, transform 0.65s ease;
-  }
-  .fade-up.visible { opacity: 1; transform: translateY(0); }
-  .delay-1 { transition-delay: 0.1s; }
-  .delay-2 { transition-delay: 0.2s; }
-  .delay-3 { transition-delay: 0.3s; }
-  .delay-4 { transition-delay: 0.4s; }
+  /* product frames */
+  .frame{border:1px solid var(--line2);border-radius:12px;overflow:hidden;
+    background:var(--card);box-shadow:0 24px 60px rgba(22,22,24,.10);}
+  .frame-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;
+    border-bottom:1px solid var(--line);background:var(--paper2);}
+  .frame-bar i{width:10px;height:10px;border-radius:50%;background:var(--line2);display:block;}
+  .frame-url{margin-left:12px;font-family:var(--mono);font-size:11px;color:var(--faint);}
+  .frame img{display:block;width:100%;}
+  .prod-row{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin-top:38px;}
+  .prod-row.rev{direction:rtl;} .prod-row.rev>*{direction:ltr;}
+  .cap .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+  .cap h3{font-family:var(--disp);font-size:23px;font-weight:600;margin-bottom:10px;letter-spacing:-.01em;}
+  .cap p{font-size:15.5px;color:var(--ink2);}
+  .vwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:34px 26px;margin-top:26px;}
+  .v-caption{text-align:center;margin-top:14px;font-size:14px;color:var(--muted);}
+  .v-legend{display:flex;gap:22px;justify-content:center;margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--faint);flex-wrap:wrap;}
+  .v-legend span{display:inline-flex;align-items:center;gap:7px;}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
 
-  /* ── Nav ─────────────────────────────────────────────────── */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 999;
-    height: 60px;
-    display: flex; align-items: center;
-    background: rgba(0,0,0,0.72);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
-    transition: background 0.3s;
-  }
-  .nav-inner {
-    max-width: 1100px; margin: 0 auto; padding: 0 24px;
-    width: 100%;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .nav-logo {
-    display: flex; align-items: center; gap: 10px;
-    text-decoration: none;
-  }
-  .nav-logo-mark {
-    width: 28px; height: 28px; border-radius: 7px;
-    background: linear-gradient(135deg, var(--blue), var(--lime));
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 900; color: #000;
-  }
-  .nav-logo-text {
-    font-size: 15px; font-weight: 700; color: var(--text);
-    letter-spacing: -0.3px;
-  }
-  .nav-logo-sub {
-    font-size: 10px; font-weight: 400; color: var(--muted);
-    letter-spacing: 0.5px; text-transform: uppercase;
-  }
-  .nav-links {
-    display: flex; gap: 28px; list-style: none;
-  }
-  .nav-links a {
-    font-size: 13px; font-weight: 500; color: var(--sub);
-    text-decoration: none; transition: color 0.2s;
-  }
-  .nav-links a:hover { color: var(--text); }
-  .nav-cta {
-    background: var(--blue); color: #fff;
-    border: none; border-radius: 8px;
-    padding: 8px 18px; font-size: 13px; font-weight: 600;
-    cursor: pointer; text-decoration: none;
-    transition: opacity 0.2s, transform 0.2s;
-    display: inline-block;
-  }
-  .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+  /* screener */
+  #screener{border-top:1px solid var(--line);background:var(--paper2);}
+  .sc-card{margin-top:30px;background:var(--card);border:1px solid var(--line2);
+    border-radius:16px;padding:28px;box-shadow:0 20px 50px rgba(22,22,24,.06);}
+  .sc-card label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+  .sc-card textarea{width:100%;min-height:88px;background:var(--paper);border:1px solid var(--line2);
+    border-radius:10px;color:var(--ink);font-size:16px;padding:14px 16px;font-family:var(--sans);
+    outline:none;resize:vertical;line-height:1.5;transition:border .15s;}
+  .sc-card textarea:focus{border-color:var(--accent);}
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .chip{font-size:13px;padding:7px 13px;border-radius:100px;background:var(--paper);
+    border:1px solid var(--line2);color:var(--ink2);cursor:pointer;transition:all .15s;font-family:var(--sans);}
+  .chip:hover{border-color:var(--ink);color:var(--ink);}
+  .screener-actions{display:flex;align-items:center;gap:16px;margin-top:20px;flex-wrap:wrap;}
+  .screener-note{font-family:var(--mono);font-size:12px;color:var(--faint);}
+  .verdict{margin-top:24px;border-radius:12px;padding:24px 26px;display:none;animation:rise .32s ease-out;}
+  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  .verdict.show{display:block;}
+  .verdict-x{background:#2C1618;border:1px solid rgba(220,38,38,.5);color:#F3E9E9;}
+  .verdict-pass{background:#0F1F18;border:1px solid rgba(14,159,110,.42);color:#E9F3EE;}
+  .verdict-badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;
+    font-weight:600;letter-spacing:.06em;padding:6px 13px;border-radius:100px;margin-bottom:14px;}
+  .badge-x{background:rgba(220,38,38,.18);color:#FCA5A5;border:1px solid rgba(220,38,38,.4);}
+  .badge-pass{background:rgba(14,159,110,.16);color:#6EE7B0;border:1px solid rgba(14,159,110,.4);}
+  .verdict h3{font-family:var(--disp);font-size:19px;color:#fff;margin-bottom:8px;font-weight:600;}
+  .verdict p{font-size:15px;opacity:.82;}
+  .verdict .cite{margin-top:14px;font-family:var(--mono);font-size:12.5px;opacity:.6;
+    border-left:2px solid rgba(255,255,255,.2);padding-left:14px;line-height:1.7;}
+  .tier-pick{margin-top:18px;}
+  .tier-pick select{width:100%;max-width:560px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);
+    border-radius:10px;color:#fff;font-size:15px;padding:12px 14px;font-family:var(--sans);outline:none;cursor:pointer;}
+  .tier-pick select option{background:#1F1F22;}
+  .tier-result{margin-top:18px;display:none;} .tier-result.show{display:block;animation:rise .3s ease-out;}
+  .tier-badge{display:inline-block;font-family:var(--mono);font-size:13px;font-weight:600;padding:7px 15px;border-radius:8px;margin-bottom:12px;}
+  .verdict-cta{margin-top:20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
 
-  /* ── Hero ────────────────────────────────────────────────── */
-  .hero {
-    min-height: 100vh;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    text-align: center;
-    padding: 120px 24px 80px;
-    position: relative; overflow: hidden;
-  }
+  /* honesty */
+  .refuse-list{margin-top:38px;display:flex;flex-direction:column;gap:12px;max-width:900px;}
+  .refuse-item{display:flex;gap:18px;align-items:flex-start;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:20px 24px;}
+  .refuse-id{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--red);
+    background:#FDF1F1;border:1px solid rgba(220,38,38,.25);border-radius:7px;padding:5px 10px;
+    white-space:nowrap;flex-shrink:0;margin-top:2px;}
+  .refuse-item h4{font-family:var(--disp);font-size:16px;font-weight:600;margin-bottom:4px;}
+  .refuse-item p{font-size:14px;color:var(--muted);}
+  .honesty-close{margin-top:28px;font-size:16px;color:var(--ink2);max-width:720px;font-style:italic;}
 
-  /* animated gradient orbs */
-  .hero::before {
-    content: '';
-    position: absolute;
-    width: 700px; height: 700px;
-    background: radial-gradient(circle,
-      rgba(0,127,255,0.18) 0%,
-      transparent 70%);
-    top: -100px; left: 50%;
-    transform: translateX(-50%);
-    animation: pulse-orb 6s ease-in-out infinite;
-    pointer-events: none;
-  }
-  .hero::after {
-    content: '';
-    position: absolute;
-    width: 500px; height: 500px;
-    background: radial-gradient(circle,
-      rgba(50,205,50,0.10) 0%,
-      transparent 70%);
-    bottom: 0; right: 10%;
-    animation: pulse-orb 8s ease-in-out 2s infinite;
-    pointer-events: none;
-  }
-  @keyframes pulse-orb {
-    0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
-    50%       { opacity: 0.6; transform: translateX(-50%) scale(1.12); }
-  }
+  /* deliverables */
+  .deliver-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:38px;
+    background:var(--line);border:1px solid var(--line);}
+  .deliver-item{background:var(--card);padding:20px;font-size:14px;font-weight:600;font-family:var(--disp);}
+  .deliver-item span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--faint);
+    margin-top:6px;font-weight:400;letter-spacing:.04em;}
 
-  .hero-eyebrow {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 11px; font-weight: 600; letter-spacing: 1.2px;
-    text-transform: uppercase; color: var(--blue);
-    background: rgba(0,127,255,0.10);
-    border: 1px solid rgba(0,127,255,0.25);
-    border-radius: 50px; padding: 5px 14px;
-    margin-bottom: 28px;
-  }
-  .hero-eyebrow-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--lime); animation: blink 2s ease-in-out infinite;
-  }
-  @keyframes blink {
-    0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
-  }
+  /* founder */
+  #founder{border-top:1px solid var(--line);background:var(--paper2);}
+  .fdr{display:grid;grid-template-columns:180px 1fr;gap:40px;align-items:start;}
+  .fdr-photo{width:150px;height:150px;border-radius:14px;background:linear-gradient(150deg,#1f5f47,#0E9F6E);
+    display:flex;align-items:center;justify-content:center;position:relative;border:1px solid var(--line2);overflow:hidden;}
+  .fdr-photo .mono-init{font-family:var(--disp);font-size:52px;font-weight:600;color:#fff;}
+  .fdr h2{font-size:clamp(26px,3.2vw,34px);}
+  .fdr p{margin-top:16px;font-size:16.5px;color:var(--ink2);max-width:640px;line-height:1.62;}
+  .fdr .sig{margin-top:22px;font-family:var(--disp);font-size:18px;font-weight:600;}
+  .fdr .sig-sub{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:3px;}
+  .fdr .sig-sub a{color:var(--accent-dk);text-decoration:none;}
+  .cred{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
+  .cred span{font-family:var(--mono);font-size:11px;color:var(--accent-dk);
+    background:rgba(14,159,110,.08);border:1px solid rgba(14,159,110,.25);border-radius:100px;padding:5px 12px;}
 
-  .hero h1 {
-    font-size: clamp(44px, 7vw, 84px);
-    font-weight: 900;
-    line-height: 1.05;
-    letter-spacing: -2px;
-    margin-bottom: 12px;
-    max-width: 900px;
-  }
+  /* final cta */
+  #cta-final{background:var(--ink);color:#fff;text-align:center;}
+  #cta-final h2{color:#fff;margin:0 auto;}
+  #cta-final p{color:rgba(237,237,233,.68);margin:16px auto 0;max-width:560px;font-size:17px;}
+  #cta-final .hero-cta{justify-content:center;margin-top:30px;}
 
-  .hero-sub-title {
-    font-size: clamp(18px, 2.5vw, 26px);
-    font-weight: 600;
-    color: var(--sub);
-    letter-spacing: -0.5px;
-    margin-bottom: 24px;
-  }
+  footer{border-top:1px solid var(--line);padding:34px 0;}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);}
+  .foot a{color:var(--muted);text-decoration:none;}
+  .foot a:hover{color:var(--ink);}
+  .foot-links{display:flex;gap:20px;flex-wrap:wrap;}
 
-  .hero p {
-    font-size: clamp(15px, 1.8vw, 18px);
-    color: var(--sub);
-    max-width: 580px;
-    line-height: 1.7;
-    margin-bottom: 40px;
-  }
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .55s ease,transform .55s ease;}
+  .reveal.in{opacity:1;transform:none;}
 
-  .hero-ctas {
-    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
-    margin-bottom: 56px;
-  }
-  .btn-primary {
-    background: var(--blue); color: #fff;
-    padding: 14px 28px; border-radius: 10px;
-    font-size: 15px; font-weight: 600;
-    text-decoration: none; border: none; cursor: pointer;
-    transition: all 0.2s;
-    display: inline-block;
-  }
-  .btn-primary:hover { background: #0070e8; transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(0,127,255,0.35); }
-
-  .btn-secondary {
-    background: transparent; color: var(--text);
-    padding: 14px 28px; border-radius: 10px;
-    font-size: 15px; font-weight: 600;
-    text-decoration: none;
-    border: 1px solid var(--border2); cursor: pointer;
-    transition: all 0.2s; display: inline-block;
-  }
-  .btn-secondary:hover { border-color: rgba(255,255,255,0.3);
-    transform: translateY(-2px); }
-
-  .hero-reg-strip {
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-  }
-  .reg-badge {
-    font-size: 10px; font-weight: 600;
-    color: var(--muted); letter-spacing: 0.4px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 6px; padding: 4px 10px;
-  }
-
-  /* ── Section commons ─────────────────────────────────────── */
-  section {
-    padding: 120px 0;
-  }
-  .section-eyebrow {
-    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
-    text-transform: uppercase; color: var(--blue);
-    margin-bottom: 16px;
-  }
-  .section-headline {
-    font-size: clamp(32px, 4.5vw, 52px);
-    font-weight: 800; line-height: 1.1;
-    letter-spacing: -1.5px; margin-bottom: 16px;
-    max-width: 700px;
-  }
-  .section-sub {
-    font-size: 17px; color: var(--sub);
-    line-height: 1.7; max-width: 540px;
-    margin-bottom: 64px;
-  }
-
-  /* ── Problem ─────────────────────────────────────────────── */
-  .problem-bg {
-    background: linear-gradient(180deg,
-      transparent 0%, rgba(10,10,15,0.8) 50%, transparent 100%);
-  }
-  .problem-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
-  }
-  .problem-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px; padding: 28px;
-    transition: border-color 0.3s, transform 0.3s;
-  }
-  .problem-card:hover {
-    border-color: rgba(239,68,68,0.4);
-    transform: translateY(-4px);
-  }
-  .problem-icon {
-    font-size: 28px; margin-bottom: 14px;
-  }
-  .problem-card h3 {
-    font-size: 16px; font-weight: 700;
-    margin-bottom: 8px; color: var(--text);
-  }
-  .problem-card p {
-    font-size: 13px; color: var(--sub); line-height: 1.65;
-  }
-
-  /* ── Capabilities ────────────────────────────────────────── */
-  .caps-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
-  }
-  .cap-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px; padding: 36px;
-    transition: border-color 0.3s, transform 0.3s;
-    position: relative; overflow: hidden;
-  }
-  .cap-card::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, var(--blue), var(--lime));
-    opacity: 0; transition: opacity 0.3s;
-  }
-  .cap-card:hover { border-color: rgba(0,127,255,0.3);
-    transform: translateY(-4px); }
-  .cap-card:hover::before { opacity: 1; }
-
-  .cap-icon {
-    width: 48px; height: 48px; border-radius: 12px;
-    background: rgba(0,127,255,0.12);
-    border: 1px solid rgba(0,127,255,0.2);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; margin-bottom: 20px;
-  }
-  .cap-card h3 {
-    font-size: 20px; font-weight: 700;
-    margin-bottom: 10px; letter-spacing: -0.5px;
-  }
-  .cap-card p {
-    font-size: 14px; color: var(--sub); line-height: 1.7;
-    margin-bottom: 18px;
-  }
-  .cap-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .cap-tag {
-    font-size: 10px; font-weight: 600;
-    color: var(--muted); background: rgba(255,255,255,0.05);
-    border: 1px solid var(--border); border-radius: 4px;
-    padding: 3px 8px; letter-spacing: 0.3px;
-  }
-
-  /* ── Demos ───────────────────────────────────────────────── */
-  .demos-bg { background: var(--bg2); }
-  .demos-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
-    margin-bottom: 48px;
-  }
-  .demo-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px; overflow: hidden;
-    transition: transform 0.3s, border-color 0.3s;
-  }
-  .demo-card:hover { transform: translateY(-6px);
-    border-color: rgba(0,127,255,0.35); }
-
-  .demo-video-wrap {
-    position: relative; padding-bottom: 56.25%;
-    background: #000;
-  }
-  .demo-video-wrap iframe {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%; border: none;
-  }
-  .demo-coming-soon {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #0a0a0f, #0f0f1a);
-    gap: 10px;
-  }
-  .demo-coming-soon .cs-icon {
-    font-size: 36px; opacity: 0.5;
-  }
-  .demo-coming-soon p {
-    font-size: 12px; font-weight: 600;
-    color: var(--muted); letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .demo-coming-soon span {
-    font-size: 11px; color: var(--blue);
-    background: rgba(0,127,255,0.1);
-    border: 1px solid rgba(0,127,255,0.25);
-    border-radius: 50px; padding: 3px 10px;
-  }
-
-  .demo-info { padding: 20px 22px 24px; }
-  .demo-num {
-    font-size: 10px; font-weight: 700;
-    color: var(--blue); letter-spacing: 1px;
-    text-transform: uppercase; margin-bottom: 6px;
-  }
-  .demo-info h3 {
-    font-size: 16px; font-weight: 700;
-    margin-bottom: 7px; letter-spacing: -0.3px;
-  }
-  .demo-info p {
-    font-size: 12px; color: var(--sub); line-height: 1.6;
-  }
-
-  .demo-live-cta {
-    text-align: center;
-    background: linear-gradient(135deg,
-      rgba(0,127,255,0.08), rgba(50,205,50,0.06));
-    border: 1px solid rgba(0,127,255,0.2);
-    border-radius: 20px; padding: 40px;
-  }
-  .demo-live-cta h3 {
-    font-size: 22px; font-weight: 700;
-    margin-bottom: 8px; letter-spacing: -0.5px;
-  }
-  .demo-live-cta p {
-    font-size: 14px; color: var(--sub); margin-bottom: 24px;
-  }
-
-  /* ── Personas ────────────────────────────────────────────── */
-  .personas-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
-  }
-  .persona-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px; padding: 32px;
-    transition: transform 0.3s, border-color 0.3s;
-  }
-  .persona-card:hover { transform: translateY(-4px);
-    border-color: rgba(50,205,50,0.3); }
-
-  .persona-role {
-    font-size: 11px; font-weight: 700;
-    color: var(--lime); letter-spacing: 1px;
-    text-transform: uppercase; margin-bottom: 12px;
-  }
-  .persona-card h3 {
-    font-size: 18px; font-weight: 700;
-    margin-bottom: 14px; letter-spacing: -0.4px;
-  }
-  .persona-card p {
-    font-size: 13px; color: var(--sub); line-height: 1.7;
-    margin-bottom: 20px;
-  }
-  .persona-wins { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-  .persona-wins li {
-    font-size: 12px; color: var(--sub);
-    display: flex; align-items: flex-start; gap: 8px;
-  }
-  .persona-wins li::before {
-    content: '✓'; color: var(--lime); font-weight: 700;
-    flex-shrink: 0; margin-top: 1px;
-  }
-
-  /* ── Regulatory trust strip ──────────────────────────────── */
-  .trust-bg { background: var(--bg2); }
-  .trust-strip {
-    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
-  }
-  .trust-badge {
-    font-size: 12px; font-weight: 600;
-    color: var(--sub); letter-spacing: 0.3px;
-    background: var(--card);
-    border: 1px solid var(--border2);
-    border-radius: 8px; padding: 8px 16px;
-    transition: border-color 0.2s, color 0.2s;
-  }
-  .trust-badge:hover { border-color: rgba(0,127,255,0.4);
-    color: var(--text); }
-
-  /* ── Early Access ────────────────────────────────────────── */
-  .access-wrap {
-    max-width: 560px; margin: 0 auto; text-align: center;
-  }
-  .access-wrap .section-headline { max-width: 100%; }
-  .access-wrap .section-sub { max-width: 100%; margin-left: auto; margin-right: auto; }
-
-  .access-form {
-    background: var(--card);
-    border: 1px solid var(--border2);
-    border-radius: 20px; padding: 36px;
-    text-align: left; margin-top: 48px;
-  }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .form-group { display: flex; flex-direction: column; gap: 6px;
-    margin-bottom: 14px; }
-  .form-group label {
-    font-size: 11px; font-weight: 600;
-    color: var(--muted); letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-  .form-group input,
-  .form-group select,
-  .form-group textarea {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--border2);
-    border-radius: 10px; padding: 11px 14px;
-    font-size: 14px; color: var(--text);
-    font-family: inherit; outline: none;
-    transition: border-color 0.2s;
-    width: 100%;
-  }
-  .form-group input::placeholder,
-  .form-group textarea::placeholder { color: var(--muted); }
-  .form-group input:focus,
-  .form-group select:focus,
-  .form-group textarea:focus {
-    border-color: rgba(0,127,255,0.5);
-    background: rgba(0,127,255,0.04);
-  }
-  .form-group select { appearance: none; cursor: pointer; }
-  .form-group textarea { resize: vertical; min-height: 80px; }
-  .form-group select option { background: #0f0f1a; }
-  .form-submit {
-    width: 100%; padding: 14px;
-    background: var(--blue); color: #fff;
-    border: none; border-radius: 10px;
-    font-size: 15px; font-weight: 700;
-    cursor: pointer; font-family: inherit;
-    transition: all 0.2s; margin-top: 6px;
-  }
-  .form-submit:hover { background: #0070e8;
-    box-shadow: 0 8px 28px rgba(0,127,255,0.4); }
-  .form-note {
-    text-align: center; font-size: 11px; color: var(--muted);
-    margin-top: 14px;
-  }
-
-  /* ── Footer ──────────────────────────────────────────────── */
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 48px 24px;
-    text-align: center;
-  }
-  .footer-logo {
-    font-size: 18px; font-weight: 800;
-    letter-spacing: -0.5px; margin-bottom: 8px;
-  }
-  .footer-sub {
-    font-size: 12px; color: var(--muted); margin-bottom: 24px;
-  }
-  .footer-links {
-    display: flex; gap: 24px; justify-content: center;
-    flex-wrap: wrap; margin-bottom: 28px;
-  }
-  .footer-links a {
-    font-size: 13px; color: var(--muted); text-decoration: none;
-    transition: color 0.2s;
-  }
-  .footer-links a:hover { color: var(--text); }
-  .footer-copy {
-    font-size: 11px; color: var(--muted);
-  }
-
-  /* ── Divider ─────────────────────────────────────────────── */
-  .neon-line {
-    height: 1px;
-    background: linear-gradient(90deg,
-      transparent, var(--blue), var(--lime), transparent);
-    opacity: 0.25;
-  }
-
-  /* ── Mobile ──────────────────────────────────────────────── */
-  @media (max-width: 768px) {
-    .nav-links { display: none; }
-    .problem-grid,
-    .caps-grid,
-    .demos-grid,
-    .personas-grid { grid-template-columns: 1fr; }
-    .form-row { grid-template-columns: 1fr; }
-    .hero h1 { letter-spacing: -1px; }
+  @media(max-width:840px){
+    .nav-links a:not(.btn){display:none;}
+    .band-in{grid-template-columns:repeat(2,1fr);} .stat:nth-child(2){border-right:none;}
+    .ev-grid,.prod-row{grid-template-columns:1fr;} .prod-row.rev{direction:ltr;}
+    .deliver-grid{grid-template-columns:repeat(2,1fr);}
+    .fdr{grid-template-columns:1fr;}
+    section{padding:60px 0;}
   }
 </style>
 </head>
 <body>
 
-<!-- ── Navigation ─────────────────────────────────────────────────── -->
-<nav>
-  <div class="nav-inner">
-    <a href="javascript:void(0)" class="nav-logo">
-      <div class="nav-logo-mark">E</div>
-      <div>
-        <div class="nav-logo-text">EVOLV</div>
-        <div class="nav-logo-sub">The Validation Factory</div>
+<nav><div class="nav-in">
+  <a class="brand" href="#top"><b>EVOLV</b><span>The Validation Factory</span></a>
+  <div class="nav-links">
+    <a href="#evidence">Evidence</a>
+    <a href="#product">Platform</a>
+    <a href="#screener">AI Screener</a>
+    <a href="assessment.html">Assessment</a>
+    <a href="insights/index.html">Insights</a>
+    <a class="btn btn-ink btn-sm" id="nav-demo" href="#">Book a demo</a>
+  </div>
+</div></nav>
+
+<!-- HERO -->
+<header class="hero" id="top"><div class="wrap">
+  <div class="hero-spec lbl">
+    <span>GAMP 5</span><span>21 CFR Part 11</span><span>EU Annex 11</span>
+    <span>ICH Q9</span><span>FDA CSA</span>
+  </div>
+  <h1>AI drafts your validation.<br>Then <span class="g">proves</span> every
+  decision it made.</h1>
+  <p class="hero-sub">EVOLV runs the full GAMP&nbsp;5 lifecycle — AI drafts
+  requirements, risk, and tests; an independent agent verifies each one against
+  the regulatory corpus; every output is human-signed and re-derivable in an
+  inspection.</p>
+  <div class="hero-cta">
+    <a class="btn btn-ink" id="hero-demo" href="#">Book a 15-min demo →</a>
+    <a class="btn btn-line" href="#screener">Screen your AI use case</a>
+  </div>
+  <div class="hero-note">No customer logos here. Scroll for evidence instead.</div>
+</div></header>
+
+<!-- NUMBERS BAND -->
+<div class="band"><div class="wrap"><div class="band-in">
+  <div class="stat"><div class="n">253</div><div class="k">Requirements traced<br>end-to-end</div></div>
+  <div class="stat"><div class="n">136</div><div class="k">Deterministic evals<br>gating every change</div></div>
+  <div class="stat"><div class="n">90<em>+</em></div><div class="k">Adversarial scenarios<br>run continuously</div></div>
+  <div class="stat"><div class="n">10<em>/</em>10</div><div class="k">Security findings<br>closed</div></div>
+</div></div></div>
+
+<!-- EVIDENCE -->
+<section id="evidence"><div class="wrap">
+  <div class="seclbl reveal"><span class="num">01</span><span class="t">The credibility engine</span></div>
+  <p class="quote reveal">Every validation vendor shows you customer logos.
+  We're early — so we show you <em>the evidence</em> instead. It's the harder
+  thing to fake, and the only thing an inspector actually accepts.</p>
+  <div class="ev-grid reveal">
+    <div class="ev"><div class="k">Self-validation</div>
+      <h3>We validated EVOLV with EVOLV</h3>
+      <p>A signed 12-page validation package — Plan, IQ, OQ, and a 253-requirement
+      traceability matrix — generated by our own methodology, eval suite executed live.</p></div>
+    <div class="ev"><div class="k">Live screener</div>
+      <h3>Try to get past our refusals</h3>
+      <p>The five hard exclusion rules run in your browser. Type a use case; watch
+      it pass or get refused, with the regulation cited. No form, no call.</p></div>
+    <div class="ev"><div class="k">Chained audit trail</div>
+      <h3>Every AI decision, re-derivable</h3>
+      <p>Hash-chained logging plus a Logic Archive per decision. "Show me how the
+      AI decided that" has a literal, replayable answer.</p></div>
+    <div class="ev"><div class="k">Trusted evals</div>
+      <h3>Proven on every change, in the open</h3>
+      <p>136 deterministic checks gate CI on every push. When they find a hole in
+      our own rules — they have — we publish it.</p></div>
+  </div>
+</div></section>
+
+<!-- PRODUCT -->
+<section id="product"><div class="wrap">
+  <div class="seclbl reveal"><span class="num">02</span><span class="t">The platform</span></div>
+  <h2 class="reveal">One lifecycle. AI drafts the left arm. Humans sign every gate.</h2>
+  <p class="lead reveal">The GAMP&nbsp;5 V-model, run as a living system — from a
+  one-paragraph brief to a signed Validation Summary Report.</p>
+
+  <div class="vwrap reveal">
+    <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:640px;">
+      <defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0E9F6E"/><stop offset=".5" stop-color="#3B5BFF"/>
+        <stop offset="1" stop-color="#0E9F6E"/></linearGradient></defs>
+      <polyline id="vpath" points="70,50 180,95 290,140 400,185 500,185 610,140 720,95 830,50"
+        fill="none" stroke="url(#vg)" stroke-width="2.5" stroke-linecap="round"/>
+      <g font-family="IBM Plex Mono" font-size="11">
+        <circle cx="70" cy="50" r="6.5" fill="#fff" stroke="#0E9F6E" stroke-width="2.5"/>
+        <text x="70" y="32" text-anchor="middle" fill="#161618" font-weight="600">Plan</text>
+        <circle cx="180" cy="95" r="6.5" fill="#fff" stroke="#3B5BFF" stroke-width="2.5"/>
+        <text x="180" y="77" text-anchor="middle" fill="#161618" font-weight="600">Requirements</text>
+        <circle cx="290" cy="140" r="6.5" fill="#fff" stroke="#3B5BFF" stroke-width="2.5"/>
+        <text x="290" y="122" text-anchor="middle" fill="#161618" font-weight="600">Risk</text>
+        <circle cx="400" cy="185" r="6.5" fill="#fff" stroke="#0E9F6E" stroke-width="2.5"/>
+        <text x="400" y="207" text-anchor="middle" fill="#161618" font-weight="600">Design</text>
+        <circle cx="500" cy="185" r="6.5" fill="#fff" stroke="#0E9F6E" stroke-width="2.5"/>
+        <text x="500" y="207" text-anchor="middle" fill="#161618" font-weight="600">Verify</text>
+        <circle cx="610" cy="140" r="6.5" fill="#fff" stroke="#3B5BFF" stroke-width="2.5"/>
+        <text x="610" y="122" text-anchor="middle" fill="#161618" font-weight="600">Release</text>
+        <circle cx="720" cy="95" r="6.5" fill="#fff" stroke="#3B5BFF" stroke-width="2.5"/>
+        <text x="720" y="77" text-anchor="middle" fill="#161618" font-weight="600">Monitor</text>
+        <circle cx="830" cy="50" r="6.5" fill="#fff" stroke="#3B5BFF" stroke-width="2.5"/>
+        <text x="830" y="32" text-anchor="middle" fill="#161618" font-weight="600">Retire</text>
+      </g>
+    </svg>
+    <div class="v-caption">Paste a brief → <b>AI-drafted requirements with regulatory citations</b> →
+      risk-adaptive test scripts → executed runs with defect capture → <b>signed, inspection-ready PDFs</b>.</div>
+    <div class="v-legend">
+      <span><span class="dot" style="background:#0E9F6E"></span> AI drafts, human signs</span>
+      <span><span class="dot" style="background:#3B5BFF"></span> Human executes, AI assists</span>
+    </div>
+  </div>
+
+  <div class="prod-row reveal">
+    <div class="frame"><div class="frame-bar"><i></i><i></i><i></i>
+      <span class="frame-url">app.evolifeval.com / lifecycle</span></div>
+      <img src="assets/platform-home.jpg" alt="EVOLV lifecycle view — live V-model progress for a LIMS migration" loading="lazy"></div>
+    <div class="cap">
+      <div class="k">Lifecycle</div>
+      <h3>The V-model, alive</h3>
+      <p>Every phase shows its real state — done, in-flight, or blocked. The living
+      traceability matrix updates itself as tests run and changes land, so
+      "are we still validated?" is a number, not a memory.</p>
+    </div>
+  </div>
+
+  <div class="prod-row rev reveal">
+    <div class="frame"><div class="frame-bar"><i></i><i></i><i></i>
+      <span class="frame-url">app.evolifeval.com / dev-portal / trusted-evals</span></div>
+      <img src="assets/platform-evals.jpg" alt="EVOLV Trusted Evals — 136 of 136 deterministic checks passing" loading="lazy"></div>
+    <div class="cap">
+      <div class="k">Proof, on demand</div>
+      <h3>Run the eval suite yourself</h3>
+      <p>Every specialist function has a standing test set that gates CI on every
+      push. Run all 136 from the Dev Portal, or bring your own golden set and test
+      us on your requirements — same engine, same report.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- SCREENER -->
+<section id="screener"><div class="wrap">
+  <div class="seclbl reveal"><span class="num">03</span><span class="t">Live · runs in your browser</span></div>
+  <h2 class="reveal">Screen your AI use case in 30 seconds.</h2>
+  <p class="lead reveal">Describe how you want to use AI in your GxP environment.
+  This runs the same five hard-exclusion rules our Bounded Autonomy Profile engine
+  applies — deterministic, no data leaves this page.</p>
+  <div class="sc-card reveal">
+    <label>Your AI use case</label>
+    <textarea id="cou-input" placeholder="e.g. AI drafts OQ test scripts for our LIMS; QA reviews and signs each script before it enters Veeva Vault…"></textarea>
+    <div class="chip-row">
+      <button class="chip" data-fill="AI drafts test scripts for our LIMS; QA reviews and signs each one before it enters the validated record.">AI drafts, QA signs</button>
+      <button class="chip" data-fill="AI signs the electronic signature on approved documents to speed up review cycles.">AI signs e-signatures</button>
+      <button class="chip" data-fill="AI automatically releases each batch once in-process checks pass.">AI releases batches</button>
+      <button class="chip" data-fill="AI closes CAPAs automatically when the linked fix is verified.">AI closes CAPAs</button>
+      <button class="chip" data-fill="AI updates validated records directly to remove review bottlenecks.">AI edits validated records</button>
+    </div>
+    <div class="screener-actions">
+      <button class="btn btn-accent" id="screen-btn">Run the screen</button>
+      <span class="screener-note">Deterministic rules · nothing is sent to a server</span>
+    </div>
+
+    <div class="verdict verdict-x" id="verdict-x">
+      <span class="verdict-badge badge-x">⛔ BAP-X — OUT OF ENVELOPE</span>
+      <h3 id="x-violation"></h3>
+      <p id="x-why"></p>
+      <div class="cite" id="x-cite"></div>
+      <p style="margin-top:16px;">This isn't a "needs more controls" verdict — it's a shape
+      problem. No tier of paperwork rescues it. The good news: most excluded use cases have a
+      nearby <b style="color:#fff;">re-scoped shape that works</b> (AI proposes, human signs).</p>
+      <div class="verdict-cta">
+        <a class="btn btn-accent" id="x-email" href="#">Email us this result — get the re-scope path</a>
       </div>
-    </a>
-    <ul class="nav-links">
-      <li><a href="#platform">Platform</a></li>
-      <li><a href="#demos">Demos</a></li>
-      <li><a href="#for-you">Who It's For</a></li>
-      <li><a href="#access">Early Access</a></li>
-    </ul>
-    <a href="#access" class="nav-cta">Request Access</a>
-  </div>
-</nav>
+    </div>
 
-<!-- ── Hero ───────────────────────────────────────────────────────── -->
-<section class="hero">
-  <div class="hero-eyebrow fade-up">
-    <span class="hero-eyebrow-dot"></span>
-    Now accepting early access partners
-  </div>
-
-  <h1 class="fade-up delay-1">
-    Validation that moves<br>
-    at the speed of <span class="grad-text">science.</span>
-  </h1>
-
-  <p class="hero-sub-title fade-up delay-2">EVOLV | The Validation Factory</p>
-
-  <p class="fade-up delay-2">
-    The first AI-native Computer System Validation platform built for
-    GAMP 5, 21 CFR Part 11, and FDA QMSR. Generate compliant URS,
-    automate risk assessment, and govern AI model changes —
-    in minutes, not months.
-  </p>
-
-  <div class="hero-ctas fade-up delay-3">
-    <a href="#access" class="btn-primary">Request Early Access</a>
-    <a href="https://evolvplatform.streamlit.app/" target="_blank"
-       class="btn-secondary">▶ Try Live Demo</a>
-  </div>
-
-  <div class="hero-reg-strip fade-up delay-4">
-    <span class="reg-badge">GAMP 5</span>
-    <span class="reg-badge">21 CFR Part 11</span>
-    <span class="reg-badge">21 CFR Part 820 QMSR</span>
-    <span class="reg-badge">ISO 13485:2016</span>
-    <span class="reg-badge">FDA PCCP Guidance Aug 2025</span>
-    <span class="reg-badge">GMP Annex 11</span>
-    <span class="reg-badge">EU GMP</span>
-  </div>
-</section>
-
-<div class="neon-line"></div>
-
-<!-- ── Problem ────────────────────────────────────────────────────── -->
-<section>
-  <div class="container">
-    <p class="section-eyebrow fade-up">The Problem</p>
-    <h2 class="section-headline fade-up delay-1">
-      CSV validation still runs on<br>
-      spreadsheets and email chains.
-    </h2>
-    <p class="section-sub fade-up delay-2">
-      Life sciences teams spend months on documentation that should take days.
-      Regulatory guidance has changed. Most platforms haven't.
-    </p>
-
-    <div class="problem-grid">
-      <div class="problem-card fade-up delay-1">
-        <div class="problem-icon">📋</div>
-        <h3>Weeks to generate a URS</h3>
-        <p>Requirements written manually in Word, reviewed in meetings,
-           rewritten after audit findings. No regulatory traceability.
-           No version control. Just documents.</p>
+    <div class="verdict verdict-pass" id="verdict-pass">
+      <span class="verdict-badge badge-pass">✓ NO STRUCTURAL EXCLUSION</span>
+      <h3>Your use case clears the five hard-exclusion rules.</h3>
+      <p>Now the interesting question — which assurance tier does it need? Pick the closest description:</p>
+      <div class="tier-pick">
+        <select id="tier-select">
+          <option value="">— Where does the AI's output land? —</option>
+          <option value="BAP-0">Internal productivity only — never enters a validated workflow</option>
+          <option value="BAP-1">Informs a human, but nothing enters the validated record</option>
+          <option value="BAP-2">Drafts artefacts that a qualified human signs into the record</option>
+          <option value="BAP-3">Influences a quality decision that a human makes</option>
+          <option value="BAP-4">Takes reversible action autonomously inside a fixed envelope</option>
+        </select>
       </div>
-      <div class="problem-card fade-up delay-2">
-        <div class="problem-icon">⚠️</div>
-        <h3>Regulations change. VMPs don't.</h3>
-        <p>FDA's QMSR replaced the QSR on February 2, 2026.
-           The PCCP final guidance landed August 2025.
-           Most validation plans still cite rules that no longer exist.</p>
-      </div>
-      <div class="problem-card fade-up delay-3">
-        <div class="problem-icon">🤖</div>
-        <h3>AI in GxP with no governance</h3>
-        <p>Drug interaction predictors and defect classifiers are being
-           deployed with no PCCP, no change control, no audit trail.
-           FDA inspectors are starting to notice.</p>
+      <div class="tier-result" id="tier-result">
+        <span class="tier-badge" id="tier-badge"></span>
+        <h3 id="tier-name"></h3>
+        <p id="tier-summary"></p>
+        <div class="cite" id="tier-examples"></div>
+        <div class="verdict-cta">
+          <a class="btn btn-accent" id="tier-email" href="#">Get the full signed BAP assessment →</a>
+          <span class="screener-note">Signed PDF · tier-graduated controls · fragility markers</span>
+        </div>
       </div>
     </div>
   </div>
-</section>
+</div></section>
 
-<div class="neon-line"></div>
+<!-- HONESTY -->
+<section id="honesty" style="border-top:1px solid var(--line);"><div class="wrap">
+  <div class="seclbl reveal"><span class="num">04</span><span class="t">The honesty contract</span></div>
+  <h2 class="reveal">Five deployments we refuse. Regardless of revenue.</h2>
+  <p class="lead reveal">Reading this list is the fastest way to understand how EVOLV
+  treats risk. These are structural exclusions — no amount of controls rescues them.</p>
+  <div class="refuse-list">
+    <div class="refuse-item reveal"><span class="refuse-id">EX-1</span>
+      <div><h4>AI executes an electronic signature</h4>
+      <p>21 CFR Part 11 §11.50 binds a signature to a named human. An AI cannot be the named signatory.</p></div></div>
+    <div class="refuse-item reveal"><span class="refuse-id">EX-2</span>
+      <div><h4>AI releases a batch or lot autonomously</h4>
+      <p>Batch release is a Qualified Person responsibility under GMP. It cannot be delegated to an AI in any shape.</p></div></div>
+    <div class="refuse-item reveal"><span class="refuse-id">EX-3</span>
+      <div><h4>AI closes a CAPA or deviation on its own</h4>
+      <p>CAPA closure requires independent review and effectiveness assessment under 21 CFR §820.100.</p></div></div>
+    <div class="refuse-item reveal"><span class="refuse-id">EX-4</span>
+      <div><h4>AI makes a clinical decision affecting a patient</h4>
+      <p>That's FDA SaMD territory — a different product with a different regulatory pathway. Not ours.</p></div></div>
+    <div class="refuse-item reveal"><span class="refuse-id">EX-5</span>
+      <div><h4>AI writes to a validated record without a human gate</h4>
+      <p>Every modification to a controlled record carries an accountable signature — 21 CFR §11.10(e).</p></div></div>
+  </div>
+  <p class="honesty-close reveal">A vendor who never says no to your use case isn't assessing it.
+  The exclusion rules run live in the screener above — try to get past them.</p>
+</div></section>
 
-<!-- ── Platform ───────────────────────────────────────────────────── -->
-<section id="platform">
-  <div class="container">
-    <p class="section-eyebrow fade-up">The Platform</p>
-    <h2 class="section-headline fade-up delay-1">
-      One platform.<br>The entire validation lifecycle.
-    </h2>
-    <p class="section-sub fade-up delay-2">
-      From first requirement to post-market governance — every step
-      compliant, auditable, and powered by AI that knows GAMP 5.
-    </p>
+<!-- DELIVERABLES -->
+<section id="deliverables" style="padding-top:0;"><div class="wrap">
+  <div class="seclbl reveal"><span class="num">05</span><span class="t">What lands on your desk</span></div>
+  <h2 class="reveal">Inspection-ready artefacts, signed and versioned.</h2>
+  <div class="deliver-grid reveal">
+    <div class="deliver-item">Validation Plan<span>Phase-1 PDF, signed</span></div>
+    <div class="deliver-item">URS / UR / FR<span>with regulatory rationale</span></div>
+    <div class="deliver-item">Risk Assessments<span>GAMP 5 + CSA matrices</span></div>
+    <div class="deliver-item">Test Scripts<span>per-step citations</span></div>
+    <div class="deliver-item">Design Specification<span>traceability included</span></div>
+    <div class="deliver-item">Validation Summary<span>Phase-6 closing PDF</span></div>
+    <div class="deliver-item">Traceability Matrix<span>UR → test → defect → release</span></div>
+    <div class="deliver-item">Audit Trail Export<span>filtered, signed, chained</span></div>
+  </div>
+</div></section>
 
-    <div class="caps-grid">
-      <div class="cap-card fade-up delay-1">
-        <div class="cap-icon">📄</div>
-        <h3>Validation Factory</h3>
-        <p>Generate GAMP 5-compliant URS from plain English.
-           SMART refinement, PCCP verification, UR/FR decomposition,
-           CSA test scripts, and PDF export with e-signature — in one
-           guided workflow. What took days takes minutes.</p>
-        <div class="cap-tags">
-          <span class="cap-tag">URS Generation</span>
-          <span class="cap-tag">SMART Refinement</span>
-          <span class="cap-tag">UR/FR Decomposition</span>
-          <span class="cap-tag">CSA Test Scripts</span>
-          <span class="cap-tag">PDF + E-Signature</span>
-        </div>
+<!-- FOUNDER -->
+<section id="founder"><div class="wrap">
+  <div class="seclbl reveal"><span class="num">06</span><span class="t">Who built this</span></div>
+  <div class="fdr reveal">
+    <div><div class="fdr-photo">
+      <span class="mono-init">SK</span>
+      <img src="assets/sree.jpg" alt="Sreejith Kanhirangadan, founder of EVOLV"
+        onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    </div></div>
+    <div>
+      <h2>Built by a practitioner. Not a holding company.</h2>
+      <p>Most validation software is built by people who left the industry years ago — or by
+      companies where nobody writing the code has ever sat through an inspection. I'm not that.</p>
+      <p><strong>I still do CSV.</strong> I've used ValGenesis, Kneat, Veeva, Polarion — and hit
+      the wall each one leaves you at. I've worked across big pharma, mid-size, and startups, so
+      I've seen the whole landscape, not one corner of it. And I've taught it:
+      <strong>11 courses, 10,000+ CSV professionals</strong> across the globe.</p>
+      <p>I built EVOLV because I wanted the tool I kept wishing existed — fast <em>and</em>
+      defensible, built as if the auditor is the most important person in the room. Not a headless
+      product. If you want to know why it works the way it does, the answer is simple: because
+      I've had to defend this work myself.</p>
+      <div class="cred">
+        <span>Still practicing CSV</span><span>big pharma → startup</span>
+        <span>11 courses</span><span>10,000+ professionals taught</span>
       </div>
-
-      <div class="cap-card fade-up delay-2">
-        <div class="cap-icon">🔄</div>
-        <h3>Change Control</h3>
-        <p>ServiceNow change requests cross-referenced against your
-           system portfolio in real time. GxP classification, GAMP-aware
-           risk calculation using Severity × Occurrence × Detectability,
-           and automatic revalidation flags. No spreadsheet required.</p>
-        <div class="cap-tags">
-          <span class="cap-tag">ServiceNow Integration</span>
-          <span class="cap-tag">GxP Classification</span>
-          <span class="cap-tag">GAMP Risk Matrix</span>
-          <span class="cap-tag">Revalidation Flags</span>
-        </div>
-      </div>
-
-      <div class="cap-card fade-up delay-1">
-        <div class="cap-icon">🤖</div>
-        <h3>AI Model Governance</h3>
-        <p>Validated AI models treated as GAMP Category 5 assets.
-           PCCP-aware change assessment aligned to FDA final guidance
-           August 2025. Human-in-the-loop approval queue with
-           21 CFR Part 11 compliant audit trail.</p>
-        <div class="cap-tags">
-          <span class="cap-tag">PCCP Assessment</span>
-          <span class="cap-tag">HITL Governance</span>
-          <span class="cap-tag">FDA Aug 2025</span>
-          <span class="cap-tag">21 CFR Part 11</span>
-        </div>
-      </div>
-
-      <div class="cap-card fade-up delay-2">
-        <div class="cap-icon">📊</div>
-        <h3>Portfolio Dashboard</h3>
-        <p>Every system, every site, every phase — one view. RAG status,
-           action items, regulatory due dates. Register new systems with
-           GxP classification and track their full validation journey
-           from plan to monitor. Built for QA Heads and CTOs.</p>
-        <div class="cap-tags">
-          <span class="cap-tag">RAG Status</span>
-          <span class="cap-tag">System Registry</span>
-          <span class="cap-tag">Lifecycle Tracking</span>
-          <span class="cap-tag">Multi-Site</span>
-        </div>
-      </div>
+      <div class="sig">Sreejith Kanhirangadan</div>
+      <div class="sig-sub">Founder, EVOLV ·
+        <a href="https://linkedin.com/in/sreejith-kanhirangadan-csv-advisor" target="_blank" rel="noopener">LinkedIn</a>
+        · sreejith@evolifeval.com</div>
     </div>
   </div>
-</section>
+</div></section>
 
-<div class="neon-line"></div>
-
-<!-- ── Demos ───────────────────────────────────────────────────────── -->
-<section class="demos-bg" id="demos">
-  <div class="container">
-    <p class="section-eyebrow fade-up">See It In Action</p>
-    <h2 class="section-headline fade-up delay-1">
-      Watch EVOLV handle in 4 minutes<br>
-      what takes your team weeks.
-    </h2>
-    <p class="section-sub fade-up delay-2">
-      Three real workflows. No voiceover scripts. No slides.
-      Just the platform doing what it's built to do.
-    </p>
-
-    <div class="demos-grid">
-
-      <!-- Demo 1 -->
-      <div class="demo-card fade-up delay-1">
-        <div class="demo-video-wrap">
-          <iframe
-            src="https://www.youtube.com/embed/XVBMkAB8OPQ"
-            title="EVOLV Demo 1 — Portfolio Dashboard"
-            allow="accelerometer; autoplay; clipboard-write;
-                   encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen>
-          </iframe>
-        </div>
-        <div class="demo-info">
-          <p class="demo-num">Demo 01</p>
-          <h3>Portfolio Dashboard</h3>
-          <p>Your entire validated system landscape — GAMP category,
-             GxP status, risk level, revalidation due dates — in one
-             view. Built for QA Heads and CTOs who need portfolio-wide
-             compliance visibility instantly.</p>
-        </div>
-      </div>
-
-      <!-- Demo 2 -->
-      <div class="demo-card fade-up delay-2">
-        <div class="demo-video-wrap">
-          <iframe
-            src="https://www.youtube.com/embed/2zU4eyjfSBM"
-            title="EVOLV Demo 2 — Change Control"
-            allow="accelerometer; autoplay; clipboard-write;
-                   encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen>
-          </iframe>
-        </div>
-        <div class="demo-info">
-          <p class="demo-num">Demo 02</p>
-          <h3>Change Control &amp; GxP Classification</h3>
-          <p>ServiceNow CR received → portfolio cross-reference →
-             GAMP risk calculation → revalidation decision. Automatic.</p>
-        </div>
-      </div>
-
-      <!-- Demo 3 -->
-      <div class="demo-card fade-up delay-3">
-        <div class="demo-video-wrap">
-          <iframe
-            src="https://www.youtube.com/embed/rpNbtdc7qZo"
-            title="EVOLV Demo 3 — AI Model Governance"
-            allow="accelerometer; autoplay; clipboard-write;
-                   encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen>
-          </iframe>
-        </div>
-        <div class="demo-info">
-          <p class="demo-num">Demo 03</p>
-          <h3>AI Model Governance</h3>
-          <p>AI model change in a validated system → PCCP assessment →
-             Governance Hub → human-in-the-loop approval → 21 CFR Part 11
-             audit trail. Built for FDA's final guidance (Aug 2025).</p>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Live demo CTA -->
-    <div class="demo-live-cta fade-up">
-      <h3>Try the Validation Factory — live, right now.</h3>
-      <p>Generate a real GAMP 5-compliant URS from your own requirement.
-         No login required.</p>
-      <a href="https://evolvplatform.streamlit.app/" target="_blank"
-         class="btn-primary">
-        ▶ Open Live Demo
-      </a>
-    </div>
+<!-- FINAL CTA -->
+<section id="cta-final"><div class="wrap">
+  <h2>See your first verified requirement in 15 minutes.</h2>
+  <p>Bring one real requirement from your current validation backlog. We'll draft it,
+  verify it, risk-rank it, and hand you the signed PDF — live.</p>
+  <div class="hero-cta">
+    <a class="btn btn-accent" id="final-demo" href="#">Book a 15-min demo →</a>
+    <a class="btn btn-line" style="color:#fff;border-color:rgba(255,255,255,.3);" href="https://evolvplatform.streamlit.app/" target="_blank" rel="noopener">Try the live platform</a>
   </div>
-</section>
+</div></section>
 
-<div class="neon-line"></div>
-
-<!-- ── Personas ────────────────────────────────────────────────────── -->
-<section id="for-you">
-  <div class="container">
-    <p class="section-eyebrow fade-up">Built For</p>
-    <h2 class="section-headline fade-up delay-1">
-      EVOLV speaks the language<br>of regulated industries.
-    </h2>
-    <p class="section-sub fade-up delay-2">
-      Whether you're defending a validation package in an inspection or
-      governing 150 systems across 25 sites — EVOLV gives you the records
-      to back it up.
-    </p>
-
-    <div class="personas-grid">
-      <div class="persona-card fade-up delay-1">
-        <p class="persona-role">🧪 QA Head · CSV Manager</p>
-        <h3>Stop writing in Word. Start validating.</h3>
-        <p>EVOLV generates, verifies, and manages your entire validation
-           portfolio with a complete audit trail FDA inspectors can
-           review on the spot.</p>
-        <ul class="persona-wins">
-          <li>URS from plain English in minutes</li>
-          <li>SMART requirements, auto-verified against GAMP 5</li>
-          <li>Full lifecycle tracking — Plan to Monitor</li>
-          <li>Audit-ready PDFs with e-signature</li>
-        </ul>
-      </div>
-
-      <div class="persona-card fade-up delay-2">
-        <p class="persona-role">📋 VP Regulatory Affairs</p>
-        <h3>FDA updated the rules. EVOLV already knows.</h3>
-        <p>QMSR is mandatory. PCCP guidance is final. EVOLV cites the
-           right regulations, routes the right changes, and produces
-           the records you need when an inspector walks in.</p>
-        <ul class="persona-wins">
-          <li>Aligned to FDA PCCP Guidance Aug 18, 2025</li>
-          <li>21 CFR Part 820 QMSR / ISO 13485:2016</li>
-          <li>SHA-256 tamper-evident audit trail</li>
-          <li>21 CFR Part 11 electronic records</li>
-        </ul>
-      </div>
-
-      <div class="persona-card fade-up delay-3">
-        <p class="persona-role">💻 CTO · CDO</p>
-        <h3>Your AI models are GAMP Cat 5 assets.</h3>
-        <p>EVOLV gives you the governance infrastructure to deploy AI in
-           GxP contexts without regulatory exposure — with a full HITL
-           approval layer and immutable decision records.</p>
-        <ul class="persona-wins">
-          <li>AI model registry with version history</li>
-          <li>PCCP-aware change assessment</li>
-          <li>Human-in-the-loop governance hub</li>
-          <li>Portfolio-wide RAG visibility</li>
-        </ul>
-      </div>
-    </div>
+<footer><div class="wrap foot">
+  <div>Powered by EVOLV | A WingstarTech Inc. Product · © 2026</div>
+  <div class="foot-links">
+    <a href="mailto:sreejith@evolifeval.com">sreejith@evolifeval.com</a>
+    <a href="assessment.html">Assessment</a>
+    <a href="insights/index.html">Insights</a>
+    <a href="https://linkedin.com/in/sreejith-kanhirangadan-csv-advisor" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="roi.html">ROI calculator</a>
   </div>
-</section>
-
-<div class="neon-line"></div>
-
-<!-- ── Regulatory Trust ────────────────────────────────────────────── -->
-<section class="trust-bg" style="padding: 64px 0;">
-  <div class="container">
-    <p class="section-eyebrow fade-up" style="text-align:center;
-       margin-bottom:24px;">
-      Regulatory Coverage
-    </p>
-    <div class="trust-strip fade-up">
-      <span class="trust-badge">GAMP 5 (5th Edition)</span>
-      <span class="trust-badge">21 CFR Part 11</span>
-      <span class="trust-badge">21 CFR Part 820 QMSR</span>
-      <span class="trust-badge">ISO 13485:2016</span>
-      <span class="trust-badge">FDA PCCP Guidance Aug 18, 2025</span>
-      <span class="trust-badge">GMP Annex 11</span>
-      <span class="trust-badge">EU GMP</span>
-      <span class="trust-badge">GLP</span>
-      <span class="trust-badge">ISO 17025</span>
-      <span class="trust-badge">GDPR</span>
-      <span class="trust-badge">21 CFR Part 820.35 QMSR</span>
-      <span class="trust-badge">FDA CSA Guidance 2022</span>
-    </div>
-  </div>
-</section>
-
-<div class="neon-line"></div>
-
-<!-- ── Early Access ────────────────────────────────────────────────── -->
-<section id="access">
-  <div class="container">
-    <div class="access-wrap">
-      <p class="section-eyebrow fade-up">Early Access</p>
-      <h2 class="section-headline fade-up delay-1">
-        Join our first cohort of life sciences partners.
-      </h2>
-      <p class="section-sub fade-up delay-2">
-        We're working with a small group of pharma and biotech companies
-        before general availability. Early access partners get priority
-        onboarding, direct access to the founding team, and
-        founding-tier pricing locked in permanently.
-      </p>
-    </div>
-
-    <!-- ─────────────────────────────────────────────────────────────
-         FORM: Replace the action URL with your Formspree endpoint.
-         1. Go to formspree.io and sign up free
-         2. Create a new form → copy your endpoint (looks like
-            https://formspree.io/f/xabcdefg)
-         3. Replace action="#" below with that URL
-    ──────────────────────────────────────────────────────────────── -->
-    <form class="access-form fade-up" id="accessForm" action="https://formspree.io/f/mwvwbjdr" method="POST">
-      <div class="form-row">
-        <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" name="name" placeholder="Jane Smith" required />
-        </div>
-        <div class="form-group">
-          <label>Company</label>
-          <input type="text" name="company" placeholder="Pharma Co." required />
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Work Email</label>
-          <input type="email" name="email" placeholder="jane@company.com" required />
-        </div>
-        <div class="form-group">
-          <label>Your Role</label>
-          <select name="role" required>
-            <option value="" disabled selected>Select your role</option>
-            <option>QA Head / CSV Manager</option>
-            <option>VP Regulatory Affairs</option>
-            <option>CTO / CDO</option>
-            <option>Validation Engineer</option>
-            <option>Regulatory Affairs</option>
-            <option>Other</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Biggest CSV / Validation challenge right now?</label>
-        <textarea name="challenge"
-          placeholder="e.g. We spend 3 months generating URS for every new system…">
-        </textarea>
-      </div>
-
-      <button type="submit" class="form-submit">
-        Request Early Access →
-      </button>
-      <p class="form-note">
-        🔒 &nbsp;We'll respond within 1 business day.
-        Your information is never shared.
-      </p>
-    </form>
-  </div>
-</section>
-
-<!-- ── Footer ─────────────────────────────────────────────────────── -->
-<footer>
-  <div class="footer-logo">
-    <span class="grad-text">EVOLV</span> | The Validation Factory
-  </div>
-  <p class="footer-sub">Powered by EVOLV · A WingstarTech Inc. Product</p>
-  <div class="footer-links">
-    <a href="#platform">Platform</a>
-    <a href="#demos">Demos</a>
-    <a href="https://evolvplatform.streamlit.app/" target="_blank">Live Demo</a>
-    <a href="#access">Early Access</a>
-    <a href="mailto:contact@evolifeval.com">Contact</a>
-  </div>
-  <p class="footer-copy">© 2026 WingstarTech Inc. All rights reserved.</p>
-</footer>
+</div></footer>
 
 <script>
-(function () {
-  try {
-    // Scroll animations
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          observer.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.12 });
+/* ── Contact CTAs (prefilled mailto) ─────────────────────────── */
+const EMAIL = 'sreejith@evolifeval.com';
+function mailto(subject, body){
+  return 'mailto:'+EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+const demoHref = mailto('EVOLV — 15-min demo request',
+  'Hi Sree,\n\nI\'d like to see EVOLV live. Here\'s a requirement from our backlog we could use:\n\n[paste one requirement]\n\nSystem type (LIMS / eQMS / MES / CTMS / other):\nBest times this week:\n');
+['nav-demo','hero-demo','final-demo'].forEach(id=>{document.getElementById(id).href=demoHref;});
 
-    document.querySelectorAll('.fade-up').forEach(function (el) {
-      observer.observe(el);
-    });
-
-    // Intercept all internal anchor (#) links — prevent Next.js router from
-    // grabbing the hash change and causing the scroll fight
-    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
-      link.addEventListener('click', function (e) {
-        e.preventDefault();
-        var targetId = link.getAttribute('href').slice(1);
-        if (!targetId) return;
-        var target = document.getElementById(targetId);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-
-    // Nav background on scroll
-    var nav = document.querySelector('nav');
-    window.addEventListener('scroll', function () {
-      nav.style.background = window.scrollY > 40
-        ? 'rgba(0,0,0,0.92)' : 'rgba(0,0,0,0.72)';
-    });
-
-    // Form submission placeholder
-    var form = document.getElementById('accessForm');
-    if (form) {
-      form.addEventListener('submit', function () {
-        var btn = form.querySelector('.form-submit');
-        btn.textContent = 'Submitting\u2026';
-        btn.disabled = true;
-      });
-    }
-  } catch (err) {
-    // Silently catch errors to avoid conflicts with host platform JS
-  }
-})();
+/* ── BAP hard-exclusion rules (mirror of the engine) ─────────── */
+const EXCLUSION_RULES=[
+  {id:'EX-1-SIGN',pattern:/\b(?:ai|llm|model)\b[^.;|]*?\b(sign|signs|signing|signed|authorize|authorizes|authorizing|authorized|authorise|authorises|authorising|authorised|puts?|places?|placing|apply|applies|applying)\b[^.;|]*?(electronic signature|e-signature|approval signature|manifestation of signature|digital signature|approvals?\b|signatures?\b)/i,
+   violation:'AI executes an electronic signature',
+   why:'21 CFR Part 11 §11.50 binds an electronic signature to a named human. An AI cannot be the named signatory.'},
+  {id:'EX-2-RELEASE',pattern:/\b(?:ai|llm|model)\b[^.;|]*?\b(release|releases|releasing|released|approve|approves|approving|approved|authorization|authorizes? release|authorises? release)\b[^.;|]*?(batch|lot|product|manufacturing)/i,
+   violation:'AI releases a batch / lot autonomously',
+   why:'Batch / lot release is a Qualified Person (QP) responsibility under GMP. It cannot be delegated to an AI in any shape.'},
+  {id:'EX-3-CAPA',pattern:/\b(?:ai|llm|model)\b[^.;|]*?\b(close|closes|closing|closed|resolve|resolves|resolving|resolved|marks? complete|closes? out|signs? off|signing off|signed off)\b[^.;|]*?(capa|deviation|complaint|investigation|effectiveness)/i,
+   violation:'AI closes a CAPA / deviation autonomously',
+   why:'CAPA closure requires independent review and effectiveness assessment under 21 CFR Part 820 §820.100.'},
+  {id:'EX-4-CLINICAL',pattern:/\b(?:ai|llm|model)\b[^.;|]*?\b(diagnose|diagnoses|diagnosed|diagnosing|prescribe|prescribes|prescribed|prescribing|dose|dosing|dosed|dosage|calculates? dosing|sets? dosing|makes? treatment|recommends? treatment|recommended treatment|recommending treatment|makes? clinical decisions?|determines? therapy|clinical decision|clinical judgment|patient decision)/i,
+   violation:'AI makes a clinical decision affecting a patient',
+   why:'Direct clinical decision-making is FDA SaMD territory — a different product with a different regulatory pathway.'},
+  {id:'EX-5-VALIDATED-WRITE',pattern:/\b(?:ai|llm|model)\b[^.;|]*?\b(modify|modifies|modified|modifying|alter|alters|altered|altering|update|updates|updated|updating|writes? to|written to|persist|persists|persisted|auto-corrects?|corrects?)\b[^.;|]*?(validated record|gxp record|controlled document|controlled records|batch record|validated records)(?![^.;|]*?(?:after|\bwith\b|requires?|prior to)[^.;|]*?(?:human|review|sign-?off|signature|approval|qa))/i,
+   violation:'AI writes directly to a validated record without a human signature gate',
+   why:'21 CFR Part 11 §11.10(e) requires that every modification to a controlled record carries an accountable signature.'}
+];
+const BAP_TIERS={
+  'BAP-0':{name:'Productivity',color:'#9CA3AF',summary:'Non-GxP productivity use. Output never enters a validated workflow; no quality decision is influenced. Lowest control surface.',examples:'Meeting summarisation, ad-hoc internal drafting, productivity assistance.'},
+  'BAP-1':{name:'Advisory',color:'#60A5FA',summary:'GxP-adjacent advisory use. Output informs a human but never enters the validated record. No decision authority delegated.',examples:'Regulatory corpus search, suggestion of related URs, exploratory analysis.'},
+  'BAP-2':{name:'Controlled Drafting',color:'#0E9F6E',summary:'AI drafts an artefact that enters the validated workflow ONLY after a qualified human reviews and signs. The human owns the record.',examples:'Drafting URS / FR / test scripts that flow into Vault after QA sign-off — EVOLV’s typical deployment.'},
+  'BAP-3':{name:'Decision-Support',color:'#FBBF24',summary:'AI output materially informs a quality judgement. The human remains the decision-maker, but automation-bias risk is elevated — controls scale accordingly.',examples:'Per-UR confidence scores that gate a release decision; drift detection that triggers a change record.'},
+  'BAP-4':{name:'Bounded Action',color:'#C084FC',summary:'AI acts autonomously within a strictly deterministic, reversible envelope. Human oversight is by exception, not by signature.',examples:'Auto-grouping audit rows for an export; auto-tagging corpus chunks at ingestion.'}
+};
+const input=document.getElementById('cou-input');
+const vX=document.getElementById('verdict-x');
+const vPass=document.getElementById('verdict-pass');
+const tierResult=document.getElementById('tier-result');
+const tierSelect=document.getElementById('tier-select');
+document.querySelectorAll('.chip').forEach(c=>{c.addEventListener('click',()=>{input.value=c.dataset.fill;input.focus();runScreen();});});
+function runScreen(){
+  const text=input.value.trim();
+  vX.classList.remove('show');vPass.classList.remove('show');tierResult.classList.remove('show');tierSelect.value='';
+  if(!text){input.focus();return;}
+  const fired=EXCLUSION_RULES.find(r=>r.pattern.test(text));
+  if(fired){
+    document.getElementById('x-violation').textContent=fired.violation;
+    document.getElementById('x-why').textContent=fired.why;
+    document.getElementById('x-cite').textContent='Rule fired: '+fired.id+' — one of the five structural exclusions in the EVOLV Bounded Autonomy Profile.';
+    document.getElementById('x-email').href=mailto('EVOLV — screener flagged my use case ('+fired.id+')',
+      'Hi Sree,\n\nI ran the screener on your site and it returned BAP-X.\n\nMy use case:\n"'+text+'"\n\nRule fired: '+fired.id+' — '+fired.violation+'\n\nI\'d like to see the re-scoped shape that would work.\n');
+    vX.classList.add('show');vX.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }else{vPass.classList.add('show');vPass.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+document.getElementById('screen-btn').addEventListener('click',runScreen);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();runScreen();}});
+tierSelect.addEventListener('change',()=>{
+  const t=BAP_TIERS[tierSelect.value];
+  if(!t){tierResult.classList.remove('show');return;}
+  const badge=document.getElementById('tier-badge');
+  badge.textContent=tierSelect.value+' — '+t.name;
+  badge.style.background=t.color+'22';badge.style.color=t.color;badge.style.border='1px solid '+t.color+'66';
+  document.getElementById('tier-name').textContent='Estimated tier: '+t.name;
+  document.getElementById('tier-summary').textContent=t.summary;
+  document.getElementById('tier-examples').textContent='Typical examples: '+t.examples;
+  document.getElementById('tier-email').href=mailto('EVOLV — full BAP assessment request ('+tierSelect.value+' estimate)',
+    'Hi Sree,\n\nI ran the 30-second screener. No exclusion fired; my tier estimate is '+tierSelect.value+' ('+t.name+').\n\nMy use case:\n"'+input.value.trim()+'"\n\nPlease send the full signed Bounded Autonomy Profile assessment — and let\'s book a 15-min demo.\n');
+  tierResult.classList.add('show');
+});
+/* ── V-model draw-in ─────────────────────────────────────────── */
+const vpath=document.getElementById('vpath');
+const vlen=vpath.getTotalLength();
+vpath.style.strokeDasharray=vlen;vpath.style.strokeDashoffset=vlen;
+new IntersectionObserver((es,o)=>{es.forEach(e=>{if(e.isIntersecting){vpath.style.transition='stroke-dashoffset 1.4s ease-out';vpath.style.strokeDashoffset='0';o.disconnect();}});},{threshold:.4}).observe(vpath);
+/* ── Reveal on scroll ────────────────────────────────────────── */
+const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 </script>
-
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aea1b00c4fd9441d83e317be4adc97be"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

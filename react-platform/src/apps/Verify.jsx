@@ -17,6 +17,7 @@ import { API_BASE }          from '../config.js'
 import BriefingPanel         from './verify/BriefingPanel.jsx'
 import UnscriptedCharter     from './verify/UnscriptedCharter.jsx'
 import ALCOAReport           from './verify/ALCOAReport.jsx'
+import QAReviewPanel         from './verify/QAReviewPanel.jsx'
 
 // ── Client-side helpers ───────────────────────────────────────────
 function downloadCSV(filename, headers, rows) {
@@ -261,6 +262,154 @@ function DefectForm({ stepKey, stepTitle, runId, onDismiss }) {
   )
 }
 
+// ── InsertStepForm — inline form to author an adhoc execution step
+function InsertStepForm({
+  afterStepKey, afterStepTitle, scriptId, runId,
+  defaultTesterName, onDismiss,
+}) {
+  const { insertAdhocStep } = useAppStore()
+  const [title,    setTitle]    = useState('')
+  const [instr,    setInstr]    = useState('')
+  const [expected, setExpected] = useState('')
+  const [tcase,    setTcase]    = useState('Positive')
+  const [frRef,    setFrRef]    = useState('')
+  const [reason,   setReason]   = useState('')
+  const [tester,   setTester]   = useState(defaultTesterName ?? '')
+
+  const submit = () => {
+    if (!title.trim() || !instr.trim() || !expected.trim()
+        || !reason.trim()) {
+      return
+    }
+    insertAdhocStep(scriptId, runId, afterStepKey, {
+      stepTitle:      title.trim(),
+      instruction:    instr.trim(),
+      expectedResult: expected.trim(),
+      testCaseType:   tcase,
+      frRef:          frRef.trim(),
+      reason:         reason.trim(),
+      testerName:     tester.trim(),
+    })
+    onDismiss()
+  }
+
+  const ready = title.trim() && instr.trim()
+                && expected.trim() && reason.trim()
+
+  return (
+    <tr>
+      <td colSpan={11}
+        className="px-4 py-3 bg-purple-DEFAULT/5 border-b
+                   border-purple-DEFAULT/30">
+        <div className="flex items-start gap-2 mb-2">
+          <span className="text-[10px] font-semibold text-purple-300
+                           uppercase tracking-wide">
+            ➕ Insert Adhoc Step
+          </span>
+          <span className="text-[10px] text-text-muted">
+            after: {afterStepTitle}
+          </span>
+          <button
+            onClick={onDismiss}
+            className="ml-auto text-[10px] text-text-muted
+                       hover:text-text-secondary"
+          >
+            ✕ Cancel
+          </button>
+        </div>
+        <div className="grid grid-cols-12 gap-2">
+          <div className="col-span-4 flex flex-col gap-1">
+            <label className="text-[9px] text-text-muted">
+              Step Title *
+            </label>
+            <input value={title}
+              onChange={e => setTitle(e.target.value)}
+              placeholder="e.g. Verify password lockout after 5 failures"
+              className="evolv-input text-[11px] px-2 py-1" />
+          </div>
+          <div className="col-span-2 flex flex-col gap-1">
+            <label className="text-[9px] text-text-muted">Case</label>
+            <select value={tcase}
+              onChange={e => setTcase(e.target.value)}
+              className="evolv-input evolv-select text-[11px] px-1.5 py-1">
+              <option>Positive</option>
+              <option>Negative</option>
+              <option>Edge Case</option>
+            </select>
+          </div>
+          <div className="col-span-2 flex flex-col gap-1">
+            <label className="text-[9px] text-text-muted">FR Ref</label>
+            <input value={frRef}
+              onChange={e => setFrRef(e.target.value)}
+              placeholder="UR-1 / FR-2"
+              className="evolv-input text-[11px] px-2 py-1" />
+          </div>
+          <div className="col-span-2 flex flex-col gap-1">
+            <label className="text-[9px] text-text-muted">Tester</label>
+            <input value={tester}
+              onChange={e => setTester(e.target.value)}
+              placeholder="Name…"
+              className="evolv-input text-[11px] px-2 py-1" />
+          </div>
+          <div className="col-span-6 flex flex-col gap-1">
+            <label className="text-[9px] text-text-muted">
+              Instruction *
+            </label>
+            <textarea value={instr}
+              onChange={e => setInstr(e.target.value)}
+              rows={2}
+              placeholder="What does the tester do, step by step?"
+              className="evolv-input text-[11px] px-2 py-1
+                         resize-none" />
+          </div>
+          <div className="col-span-6 flex flex-col gap-1">
+            <label className="text-[9px] text-text-muted">
+              Expected Result *
+            </label>
+            <textarea value={expected}
+              onChange={e => setExpected(e.target.value)}
+              rows={2}
+              placeholder="Observable, measurable outcome."
+              className="evolv-input text-[11px] px-2 py-1
+                         resize-none" />
+          </div>
+          <div className="col-span-12 flex flex-col gap-1">
+            <label className="text-[9px] text-text-muted">
+              Reason for Adhoc Insert *
+              <span className="ml-2 opacity-70">
+                (audit trail — why was this step needed mid-run?)
+              </span>
+            </label>
+            <input value={reason}
+              onChange={e => setReason(e.target.value)}
+              placeholder="e.g. Discovered untested boundary while
+                executing FR-2 — covering before sign-off."
+              className="evolv-input text-[11px] px-2 py-1" />
+          </div>
+        </div>
+        <div className="flex items-center gap-2 mt-3">
+          <button
+            onClick={submit}
+            disabled={!ready}
+            className="px-3 py-1.5 rounded text-[11px] font-semibold
+                       text-white hover:opacity-90 transition-opacity
+                       disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{ background: 'rgba(168,85,247,0.85)' }}
+          >
+            Insert Step
+          </button>
+          <span className="text-[9px] text-text-muted">
+            Tagged{' '}
+            <span className="font-mono text-amber-DEFAULT">
+              source:tester-adhoc
+            </span>{' '}— surfaces in ALCOA report and PDF export.
+          </span>
+        </div>
+      </td>
+    </tr>
+  )
+}
+
 // ── StepRow ───────────────────────────────────────────────────────
 function StepRow({
   step, result, locked, isFocused,
@@ -268,6 +417,7 @@ function StepRow({
 }) {
   const stepKey   = `${step.step_number}_${step.step_type}`
   const isSetup   = step.step_type === 'Setup'
+  const isAdhoc   = step.source === 'tester-adhoc'
   const caseColor = CASE_COLORS[step.test_case_type]
   const fileRef   = useRef(null)
 
@@ -294,14 +444,33 @@ function StepRow({
     `}>
       {/* Type */}
       <td className="py-2.5 pr-3 whitespace-nowrap">
-        <span className={`
-          text-[9px] px-1.5 py-0.5 rounded font-semibold uppercase
-          ${isSetup
-            ? 'bg-bg-card text-text-muted border border-border-base'
-            : 'bg-blue-dim text-blue-DEFAULT border border-blue-DEFAULT/30'}
-        `}>
-          {step.step_type}
-        </span>
+        <div className="flex flex-col gap-1 items-start">
+          <span className={`
+            text-[9px] px-1.5 py-0.5 rounded font-semibold uppercase
+            ${isSetup
+              ? 'bg-bg-card text-text-muted border border-border-base'
+              : 'bg-blue-dim text-blue-DEFAULT border border-blue-DEFAULT/30'}
+          `}>
+            {step.step_type}
+          </span>
+          {isAdhoc && (
+            <span
+              className="text-[8px] px-1.5 py-0.5 rounded font-semibold
+                         uppercase tracking-wide"
+              style={{
+                background: 'rgba(168,85,247,0.15)',
+                color: '#a855f7',
+                border: '1px solid rgba(168,85,247,0.3)',
+              }}
+              title={`Adhoc step inserted ${step.inserted_at
+                ? new Date(step.inserted_at).toLocaleString() : ''}`
+                + (step.inserted_by ? ` by ${step.inserted_by}` : '')
+                + (step.adhoc_reason ? ` — ${step.adhoc_reason}` : '')}
+            >
+              ⚡ Adhoc
+            </span>
+          )}
+        </div>
       </td>
       {/* # */}
       <td className="py-2.5 pr-3 font-mono text-text-muted text-[11px]">
@@ -512,24 +681,85 @@ function SignOffPanel({ run, locked, onSign, apiLoading }) {
 }
 
 // ── Empty state ───────────────────────────────────────────────────
-function NoScriptsState() {
+function NoScriptsState({ bundleCount = 0, onPullBundles, openTab }) {
   return (
     <div className="flex flex-col h-full bg-bg-base items-center
-                    justify-center gap-4 px-8">
-      <span className="text-5xl opacity-20">🏭</span>
+                    justify-center gap-5 px-8">
+      {/* Sprint 35.6 UX diet: replaced the 5xl 🏭 emoji at opacity-20
+          (read as dated decoration) with a clean SVG mark in brand-
+          blue at a calibrated 56px. Empty state now reads as a
+          considered moment, not an "oops nothing here". */}
+      <div
+        className="w-14 h-14 rounded-2xl flex items-center justify-center"
+        style={{
+          background: 'rgba(0,127,255,0.08)',
+          border: '1px solid rgba(0,127,255,0.20)',
+        }}
+      >
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+             stroke="#007FFF" strokeWidth="1.75"
+             strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z" />
+          <rect x="5" y="5" width="14" height="17" rx="2" />
+          <path d="M9 11h6M9 15h6M9 19h3" />
+        </svg>
+      </div>
       <div className="text-center max-w-sm">
-        <p className="text-text-secondary text-sm font-semibold mb-2">
+        <p className="text-text-primary text-sm font-semibold mb-2">
           No test scripts loaded
         </p>
-        <p className="text-text-muted text-xs leading-relaxed">
-          Generate a test script from the{' '}
-          <span className="text-blue-DEFAULT font-medium">Validation Factory</span>.
-          Complete the UR/FR transformation and CSA test generation
-          steps — your script will appear here automatically.
-        </p>
-        <p className="text-text-muted text-[10px] mt-3 opacity-60">
-          Path: Validation Factory → Generate Reqs → UR/FR → Generate Test Script
-        </p>
+
+        {bundleCount > 0 ? (
+          <>
+            <p className="text-text-muted text-xs leading-relaxed">
+              You have{' '}
+              <span className="text-text-primary font-semibold">
+                {bundleCount}
+              </span>{' '}
+              risk-adaptive test bundle{bundleCount === 1 ? '' : 's'}{' '}
+              authored in{' '}
+              <span className="text-text-primary font-semibold">
+                Design → Test Authoring
+              </span>
+              . Pull them into Verify to start execution.
+            </p>
+            <button
+              onClick={onPullBundles}
+              className="mt-3 px-3 py-1.5 rounded text-xs font-semibold
+                         bg-blue-dim border border-blue-DEFAULT/40
+                         text-blue-DEFAULT hover:opacity-90
+                         transition-opacity"
+            >
+              ⚡ Pull {bundleCount} bundle
+              {bundleCount === 1 ? '' : 's'} into Verify
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="text-text-muted text-xs leading-relaxed">
+              Author risk-adaptive test bundles in{' '}
+              <span className="text-text-primary font-semibold">
+                Design → Test Authoring
+              </span>
+              {' '}or generate scripts from the{' '}
+              <span className="text-text-primary font-semibold">
+                Requirements phase
+              </span>
+              . They will appear here automatically.
+            </p>
+            {openTab && (
+              <button
+                onClick={() => openTab('design')}
+                className="mt-3 px-3 py-1.5 rounded text-xs font-semibold
+                           bg-bg-card border border-border-base
+                           text-text-secondary hover:border-border-bright
+                           transition-colors"
+              >
+                → Go to Design
+              </button>
+            )}
+          </>
+        )}
       </div>
     </div>
   )
@@ -559,7 +789,7 @@ function KeyHintStrip() {
 }
 
 // ── Main Verify page ──────────────────────────────────────────────
-export default function Verify() {
+export default function Verify({ openTab }) {
   const {
     testScripts, testRuns, activeRunId, initTestRun,
     setStepResult, setRunMeta, lockTestRun,
@@ -567,6 +797,8 @@ export default function Verify() {
     briefingConfig, setBriefingAcknowledged, setBriefingOverride,
     briefingAcknowledged,
     defects, initUnscriptedSession, setSessionVerdict,
+    testBundles, promoteBundleToScript,
+    userProfile,
   } = useAppStore()
 
   const [activeTab,        setActiveTab]        = useState('execute')
@@ -574,10 +806,29 @@ export default function Verify() {
   const [apiError,         setApiError]         = useState('')
   const [pdfLoading,       setPdfLoading]       = useState(false)
   const [pdfError,         setPdfError]         = useState('')
+
+  // Sprint 35.6 UX diet: `⋯ More` menu collapses the Export CSV /
+  // PDF Report buttons off the main header. Primary action stays the
+  // tab strip; exports are tertiary and don't deserve top-of-page real
+  // estate during execution.
+  const [moreOpen,         setMoreOpen]         = useState(false)
+  const moreRef = useRef(null)
+  useEffect(() => {
+    if (!moreOpen) return
+    const onDocClick = e => {
+      if (moreRef.current && !moreRef.current.contains(e.target)) {
+        setMoreOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onDocClick)
+    return () => document.removeEventListener('mousedown', onDocClick)
+  }, [moreOpen])
   const [selectedScriptId, setSelectedScriptId] = useState(null)
   const [focusedStepIdx,   setFocusedStepIdx]   = useState(0)
   // Set of stepKeys with open defect forms
   const [openDefects,      setOpenDefects]      = useState(new Set())
+  // stepKey of row currently showing the Insert Adhoc Step form
+  const [insertAfter,      setInsertAfter]      = useState(null)
 
   // ── Script selection ───────────────────────────────────────────
   const scriptIds      = Object.keys(testScripts)
@@ -843,13 +1094,37 @@ export default function Verify() {
   const riskCfg = RISK_COLORS[activeScript?.risk_level] ?? RISK_COLORS.Low
 
   // ── Tab definitions ───────────────────────────────────────────
+  // QA Review is available pre-lock so a QA lead can attest before
+  // the executor signs. It stays available post-lock as read-only.
+  // Sprint 35.6 UX diet: dropped the emoji prefixes — they read as
+  // decoration when the tabs are presented as a segmented picker.
   const TABS = [
-    { id: 'execute', label: showBriefing ? '📋 Briefing' : '▶ Execute Test' },
-    { id: 'review',  label: '📋 Script Review' },
-    ...(locked ? [{ id: 'alcoa', label: '🔍 ALCOA Report' }] : []),
+    { id: 'execute', label: showBriefing ? 'Briefing' : 'Execute' },
+    { id: 'review',  label: 'Script' },
+    ...(activeRunId ? [{ id: 'qa', label: 'QA Review' }] : []),
+    ...(locked ? [{ id: 'alcoa', label: 'ALCOA' }] : []),
   ]
 
-  if (!activeScript) return <NoScriptsState />
+  // ── Bundle integration ────────────────────────────────────────
+  const bundleEntries = Object.entries(testBundles ?? {})
+  const unpromotedBundleIds = bundleEntries
+    .filter(([, b]) => b && !testScripts[b.bundle_id])
+    .map(([reqId]) => reqId)
+
+  const pullAllBundles = () => {
+    unpromotedBundleIds.forEach(reqId => promoteBundleToScript(reqId))
+  }
+
+  const isFromBundle = activeScriptId
+    && /^TB-/.test(String(activeScriptId))
+
+  if (!activeScript) return (
+    <NoScriptsState
+      bundleCount={unpromotedBundleIds.length}
+      onPullBundles={pullAllBundles}
+      openTab={openTab}
+    />
+  )
 
   // Execution steps for keyboard nav
   const execSteps = steps.filter(s => s.step_type !== 'Setup')
@@ -891,50 +1166,111 @@ export default function Verify() {
           {activeScript.test_type}
         </span>
 
-        {/* Export buttons (only when not in briefing) */}
-        {!showBriefing && (
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              onClick={handleExportCSV}
-              className="text-[10px] px-2 py-1 rounded border border-border-base
-                         text-text-muted hover:text-text-secondary
-                         hover:border-border-bright transition-colors"
-            >
-              📥 Export CSV
-            </button>
-            <button
-              onClick={handleExportPDF}
-              disabled={pdfLoading}
-              className={`
-                text-[10px] px-2 py-1 rounded border font-medium transition-colors
-                ${pdfLoading
-                  ? 'border-border-base text-text-muted opacity-50'
-                  : 'border-blue-DEFAULT/40 text-blue-DEFAULT bg-blue-dim'}
-              `}
-            >
-              {pdfLoading ? 'Generating…' : '📄 PDF Report'}
-            </button>
-          </div>
+        {isFromBundle && (
+          <span
+            className="text-[9px] font-semibold px-2 py-0.5 rounded-full"
+            style={{
+              background: 'rgba(168,85,247,0.15)',
+              color: '#a855f7',
+            }}
+            title="Promoted from Design → Test Authoring bundle"
+          >
+            ⚡ From Bundle
+          </span>
         )}
 
-        {/* Tabs */}
-        <div className={`flex gap-1 ${showBriefing ? 'ml-auto' : ''}`}>
-          {TABS.map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`
-                px-3 py-1 text-[11px] rounded transition-colors
-                ${activeTab === tab.id
-                  ? tab.id === 'alcoa'
-                    ? 'bg-blue-DEFAULT/20 text-blue-DEFAULT'
-                    : 'bg-lime-DEFAULT/20 text-lime-DEFAULT'
-                  : 'text-text-muted hover:text-text-secondary'}
-              `}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {unpromotedBundleIds.length > 0 && (
+          <button
+            onClick={pullAllBundles}
+            className="text-[10px] px-2 py-0.5 rounded font-semibold
+                       bg-blue-dim border border-blue-DEFAULT/40
+                       text-blue-DEFAULT hover:opacity-90
+                       transition-opacity"
+            title="Pull authored bundles into Verify as test scripts"
+          >
+            ⚡ Pull {unpromotedBundleIds.length} bundle
+            {unpromotedBundleIds.length === 1 ? '' : 's'}
+          </button>
+        )}
+
+        {/* Sprint 35.6 UX diet: segmented-picker tabs + ⋯ More menu
+            for exports. Replaces the old chrome (two export buttons
+            + 4 separately-styled tab pills) with a single visual
+            grouping. Pre-edit: ~6 actionable controls. Post-edit: 3. */}
+        <div className={`flex items-center gap-2
+                         ${showBriefing ? 'ml-auto' : 'ml-auto'}`}>
+          {/* Segmented tab picker — pill shape, single active fill */}
+          <div
+            role="tablist"
+            aria-label="Verify view"
+            className="flex items-center bg-bg-elev rounded-full p-0.5
+                       border border-border-base"
+          >
+            {TABS.map(tab => {
+              const active = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`
+                    text-[11px] font-medium px-3 py-1 rounded-full
+                    transition-all whitespace-nowrap
+                    ${active
+                      ? 'bg-bg-card text-text-primary shadow-sm'
+                      : 'text-text-muted hover:text-text-secondary'}
+                  `}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* ⋯ More menu — Export CSV / PDF Report. Hidden during
+              briefing (no actions valid until acknowledged). */}
+          {!showBriefing && (
+            <div className="relative" ref={moreRef}>
+              <button
+                onClick={() => setMoreOpen(o => !o)}
+                aria-label="More actions"
+                aria-expanded={moreOpen}
+                className="w-7 h-7 flex items-center justify-center
+                           rounded text-text-muted
+                           hover:bg-bg-hover hover:text-text-secondary
+                           transition-colors"
+              >
+                <span className="text-base leading-none">⋯</span>
+              </button>
+              {moreOpen && (
+                <div
+                  className="absolute right-0 top-full mt-1 z-20
+                             min-w-[200px] py-1
+                             bg-bg-card border border-border-base
+                             rounded-lg shadow-lg text-[11px]"
+                >
+                  <button
+                    onClick={() => { setMoreOpen(false); handleExportCSV() }}
+                    className="w-full text-left px-3 py-1.5
+                               text-text-secondary hover:bg-bg-hover
+                               transition-colors"
+                  >
+                    📥 Export run as CSV
+                  </button>
+                  <button
+                    onClick={() => { setMoreOpen(false); handleExportPDF() }}
+                    disabled={pdfLoading}
+                    className="w-full text-left px-3 py-1.5
+                               text-text-secondary hover:bg-bg-hover
+                               transition-colors disabled:opacity-40"
+                  >
+                    📄 {pdfLoading ? 'Generating PDF…' : 'Export run as PDF'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -1035,6 +1371,44 @@ export default function Verify() {
                                              underline underline-offset-2"
                                 >
                                   + Log Defect for this step
+                                </button>
+                              </td>
+                            </tr>
+                          )}
+                          {/* Adhoc step insert form (active for this row) */}
+                          {insertAfter === key && !locked && (
+                            <InsertStepForm
+                              key={`ins-${key}`}
+                              afterStepKey={key}
+                              afterStepTitle={step.step_title}
+                              scriptId={activeScript.script_id}
+                              runId={activeRunId}
+                              defaultTesterName={
+                                userProfile?.name ?? ''
+                              }
+                              onDismiss={() => setInsertAfter(null)}
+                            />
+                          )}
+                          {/* + Insert Step divider — only after exec rows */}
+                          {!locked && step.step_type === 'Execution' &&
+                           insertAfter !== key && (
+                            <tr key={`ins-btn-${key}`}>
+                              <td colSpan={11}
+                                className="px-4 border-b
+                                           border-border-base">
+                                <button
+                                  onClick={() => setInsertAfter(key)}
+                                  className="w-full py-1 text-[9px]
+                                             text-text-muted
+                                             hover:text-purple-300
+                                             border border-dashed
+                                             border-transparent
+                                             hover:border-purple-DEFAULT/40
+                                             rounded transition-colors
+                                             my-0.5"
+                                  title="Insert a tester-authored adhoc step here"
+                                >
+                                  + Insert adhoc step here
                                 </button>
                               </td>
                             </tr>
@@ -1161,6 +1535,17 @@ export default function Verify() {
             </span></span>
           </div>
         </div>
+      )}
+
+      {/* ── QA Review tab (Sprint 15.4) ───────────────────── */}
+      {activeTab === 'qa' && (
+        <QAReviewPanel
+          run={run}
+          steps={steps}
+          stepResults={stepResults}
+          defects={runDefects}
+          locked={locked}
+        />
       )}
 
       {/* ── ALCOA Report tab ──────────────────────────────── */}
