@@ -55,6 +55,7 @@ CSV-GameChanger/
 │   ├── risk_strategist.py       # GAMP 5 risk assessment logic
 │   ├── requirement_architect.py # URS generation from natural language
 │   ├── verification_agent.py    # URS verification against GAMP 5 text
+│   ├── readiness_agent.py       # AI Readiness Sprint classification engine
 │   └── integrity_manager.py     # Central audit trail + logic archives
 ├── API/
 │   ├── __init__.py
@@ -62,12 +63,15 @@ CSV-GameChanger/
 ├── scripts/
 │   ├── setup_pinecone_index.py  # Creates Pinecone index
 │   ├── ingest_docs.py           # Ingests GAMP 5 PDFs to Pinecone
-│   └── draft_urs.py             # Generate URS documents from requirements
+│   ├── draft_urs.py             # Generate URS documents from requirements
+│   ├── run_readiness_sprint.py  # AI Readiness Sprint CLI + intake template
+│   └── smoke_test_readiness.py  # Readiness engine regression checks
 ├── utils/
 │   ├── __init__.py
-│   └── pdf_generator.py         # URS PDF export with signature page
+│   └── pdf_generator.py         # URS / Validation Report / Readiness PDFs
 ├── output/
 │   ├── urs/                     # Generated URS Markdown/PDF files
+│   ├── readiness/               # Readiness assessments (JSON + signed PDF)
 │   └── logic_archives/          # Hidden JSON logic-archive files (generated)
 ├── audit_trail.log              # 21 CFR Part 11 compliant audit log (generated)
 └── CLAUDE.md
@@ -865,6 +869,62 @@ uat = agent.generate_csa_test_from_ur_fr(ur_fr, "Formal UAT")
 results = agent.generate_csa_test_batch([ur_fr], "Informal")
 ```
 
+### Agents/readiness_agent.py
+
+**AI Readiness Agent** - Deterministic classification engine behind the **AI Validation Readiness Sprint**. Takes a client AI inventory and produces the full sprint deliverable set: Annex 22 scope, EU AI Act class and obligation date, GAMP category, CSA rigour, control gaps, a sequenced remediation roadmap and a portfolio readiness score.
+
+**No LLM, embedding or Pinecone call is made.** The same inventory always yields the same classification, which is what makes an assessment sold as regulatory evidence defensible.
+
+**Class: `ReadinessAgent`**
+
+**Enums:** `GxPImpact`, `ModelType`, `LearningMode`, `AutonomyLevel`, `SupplierType`, `BusinessDomain`, `RegulatoryRole`, `Annex22Scope`, `AIActClass`, `GAMPCategory`, `ValidationRigour`, `GapSeverity`, `Priority`
+
+**Data Classes:** `Control`, `AISystemIntake`, `ControlGap`, `SystemAssessment`
+
+**Exception Classes:**
+- `ReadinessError` (CSV-070) - Readiness assessment failed
+- `InvalidSystemError` (CSV-071) - AI system intake record invalid
+
+**Core Methods:**
+
+| Method | Input | Output | Purpose |
+|--------|-------|--------|---------|
+| `assess_portfolio()` | client_name, systems, assessor | dict | Full sprint report (single entry point) |
+| `assess_system()` | intake: AISystemIntake | SystemAssessment | Classify one AI system |
+| `classify_annex22()` | intake, resolved | (Annex22Scope, flags) | EU GMP Annex 22 scope + draft flags |
+| `classify_ai_act()` | intake, resolved | (AIActClass, basis, date) | EU AI Act class and obligation date |
+| `classify_gamp()` | resolved | (GAMPCategory, subtype) | GAMP 5 category + AI subtype |
+| `determine_rigour()` | scope, ai_act, resolved | (ValidationRigour, text) | CSA-aligned assurance effort |
+| `required_controls()` | intake, resolved, scope, ai_act | List[str] | Required control IDs |
+| `divergence_note()` | scope, ai_act | str | Explain framework mismatches |
+
+**`REG_STATUS` register:** every regulatory date and scope statement the engine relies on lives in one dict with `status`, `applies_from`, `note` and `verify_at`. **Review it before each engagement.** At time of writing EU GMP Annex 22 was still a **draft** and the EU AI Act Annex III date had been deferred by the Digital Omnibus. The PDF surfaces this as an explicit caution; never strip it.
+
+**Control set (`CONTROL_SET`):** 16 weighted controls (CTL-01 to CTL-16) spanning intended use, human oversight, data governance, acceptance criteria, drift monitoring, change control, explainability, Part 11 audit trail, e-signature, supplier evidence, bias testing, privacy, fallback, RBAC, periodic review and inventory registration. Each carries `weight` (drives the score) and `effort_days` (sizes the roadmap).
+
+**Audit Events Logged:**
+1. `AI_READINESS_PORTFOLIO_ASSESSED` - Assessment completed, with a logic archive of the reasoning chain (Compliance Impact: Regulatory Compliance)
+2. `AI_READINESS_ASSESSMENT_FAILED` - Intake validation failed (Compliance Impact: Regulatory Compliance)
+
+**Usage:**
+```bash
+# Day 1: hand the client a blank intake sheet + vocabulary guide
+python scripts/run_readiness_sprint.py --template output/readiness/intake_template.csv
+
+# Day 8: classify the completed inventory
+python scripts/run_readiness_sprint.py -f inventory.csv -n "Acme Pharma" -s "A. Assessor"
+
+# Worked example
+python scripts/run_readiness_sprint.py --demo
+
+# Regression check
+python scripts/smoke_test_readiness.py
+```
+
+Outputs land in `output/readiness/` as `AIRA-<CLIENT>-<timestamp>.json` and `.pdf`. The UI equivalent is **Page 17 (AI Readiness)**.
+
+**Readiness PDF:** `utils/pdf_generator.py:generate_readiness_report_pdf()` renders cover + score, critical findings, framework divergence, system classification table (landscape), remediation roadmap (landscape), regulatory basis register, and a Manifestation of Signature page.
+
 ## URS Traceability Index
 
 | URS ID | Requirement | Implemented In |
@@ -987,6 +1047,22 @@ results = agent.generate_csa_test_batch([ur_fr], "Informal")
 | URS-21.13 | Display SMART Requirements Engine UI on Page 12 | `frontend/app.py` (Page 12) |
 | URS-21.14 | Provide section tabs with SMART guidance help text | `frontend/app.py` (Page 12, `SMART_HELP_TEXT`) |
 | URS-21.15 | Export SMART requirements to Generate Reqs page | `frontend/app.py` (Page 12, `sre_export_to_p2`) |
+| URS-53.1 | Classify AI systems against Annex 22, EU AI Act and GAMP AI Guide | `Agents/readiness_agent.py:ReadinessAgent.assess_system()` |
+| URS-53.2 | Produce a deterministic, reproducible readiness assessment | `Agents/readiness_agent.py` (module, no LLM calls) |
+| URS-53.3 | Maintain a weighted GxP AI control set with regulatory anchors | `Agents/readiness_agent.py:CONTROL_SET` |
+| URS-53.4 | Accept a structured AI system inventory as input | `Agents/readiness_agent.py:AISystemIntake` |
+| URS-53.5 | Determine Annex 22 scope and criticality | `Agents/readiness_agent.py:ReadinessAgent.classify_annex22()` |
+| URS-53.6 | Classify under the EU AI Act and state the obligation date | `Agents/readiness_agent.py:ReadinessAgent.classify_ai_act()` |
+| URS-53.7 | Assign a GAMP category and AI subtype | `Agents/readiness_agent.py:ReadinessAgent.classify_gamp()` |
+| URS-53.8 | Produce a control gap list with severity and remediation | `Agents/readiness_agent.py:ControlGap` |
+| URS-53.9 | Recommend CSA-aligned validation rigour per system | `Agents/readiness_agent.py:ReadinessAgent.determine_rigour()` |
+| URS-53.10 | Derive the required control set from the classification | `Agents/readiness_agent.py:ReadinessAgent.required_controls()` |
+| URS-53.11 | Produce a portfolio report with score, findings and roadmap | `Agents/readiness_agent.py:ReadinessAgent.assess_portfolio()` |
+| URS-53.12 | Explain divergence between Annex 22 and EU AI Act outcomes | `Agents/readiness_agent.py:ReadinessAgent.divergence_note()` |
+| URS-53.13 | Generate a signed AI Readiness Assessment PDF | `utils/pdf_generator.py:generate_readiness_report_pdf()` |
+| URS-53.14 | Provide a command-line runner for the sprint | `scripts/run_readiness_sprint.py:main()` |
+| URS-53.15 | Emit a blank inventory intake template | `scripts/run_readiness_sprint.py:write_template()` |
+| URS-53.16 | Display the AI Readiness Sprint UI on Page 17 | `frontend/app.py` (Page 17) |
 
 ## Coding Standards (GAMP 5 / CSA / 21 CFR Part 11)
 

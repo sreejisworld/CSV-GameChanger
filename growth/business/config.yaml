@@ -1,0 +1,151 @@
+# Evolv Business 2027 — the agent's standing orders.
+# Hand-edit this file. The agent reads it every morning and never
+# rewrites it, so anything you change here sticks.
+
+identity:
+  operator: Sree (Sreejith Kanhirangadan)
+  entity: WingstarTech LLC
+  brand: "EVOLV | The Validation Factory"
+  email: sreejith@evolifeval.com
+  site: evolifeval.com
+  linkedin: https://www.linkedin.com/in/sreejith-kanhirangadan-csv-advisor/
+
+# 2027 is the 10x year. The 1000x to $200M needs platform ARR and
+# outside capital, which is tracked separately under north_star.
+targets_2027:
+  services_revenue: 1800000
+  platform_arr: 600000
+  course_revenue: 120000
+  total: 2520000
+  signed_logos: 12
+  paid_evolv_pilots: 5
+  qualified_conversations_per_week: 5
+  proposals_per_month: 4
+  webinars: 12
+  udemy_students: 3000
+
+north_star:
+  horizon: 2031
+  revenue: 200000000
+  honest_read: >
+    Services alone cannot reach $200M; that is roughly 900 billable
+    consultants. The only route is EVOLV as licensed software with
+    services as the wedge. Treat every 2027 engagement as a paid
+    route into a platform subscription, and track the ratio.
+  gate_2027: >
+    Five paid EVOLV pilots that renew, and a repeatable sales motion
+    one other person can run. Without both, do not raise.
+
+territory:
+  primary:
+    - san diego
+    - los angeles / ventura / orange county
+    - orange county
+  secondary:
+    - bay area
+    - boston
+    - new jersey / philadelphia
+  company_size:
+    preferred: [startup, small, midsize]
+    avoid_direct: [large]   # reach these through BCT/UST/USDM partners
+
+# What we sell, with the price band to anchor on and the signal
+# that means a company is ready to buy it.
+services:
+  - id: csv_delivery
+    name: CSV delivery (project or staff augmentation)
+    price_band: "$160-240/hr, or $45-120k fixed scope"
+    buying_signal: [erp_lims_mes_qms_project, csv_qa_job_posting,
+                    first_commercial_launch, ind_nda_bla_filing]
+    sells_to: [Director IT Quality, Head of CSV, VP QA]
+  - id: csa_transformation
+    name: CSV to CSA transformation
+    price_band: "$65-150k programme"
+    buying_signal: [fda_483, data_integrity_finding, inspection_upcoming,
+                    exec_change_quality_it]
+    sells_to: [VP QA, Head of CSV, CQO]
+  - id: ai_at_work
+    name: AI at work enablement (Claude, Copilot) for QA and CSV teams
+    price_band: "$18-45k for a 4-session cohort"
+    buying_signal: [ai_initiative_announced, cloud_migration]
+    sells_to: [CIO, Head of Digital Quality, VP QA]
+  - id: validate_ai_in_gxp
+    name: Implement and validate AI in GxP
+    price_band: "$80-200k programme"
+    buying_signal: [ai_initiative_announced, inspection_upcoming,
+                    fda_483]
+    sells_to: [CQO, VP QA, CIO]
+  - id: team_training
+    name: Corporate training for CSV and QA teams
+    price_band: "$9-28k per cohort"
+    buying_signal: [csv_qa_job_posting, exec_change_quality_it,
+                    acquisition_or_merger]
+    sells_to: [QA Training Lead, Head of CSV]
+  - id: leader_training
+    name: Executive briefing for QA and CSV heads
+    price_band: "$12-30k, half or full day"
+    buying_signal: [exec_change_quality_it, ai_initiative_announced]
+    sells_to: [CQO, VP QA, Head of CSV]
+  - id: evolv_platform
+    name: EVOLV end-to-end CSV platform
+    price_band: "$75-250k/yr subscription plus implementation"
+    buying_signal: [erp_lims_mes_qms_project, first_commercial_launch,
+                    fda_483, ai_initiative_announced]
+    sells_to: [VP QA, CIO, CQO]
+  - id: udemy_course
+    name: "Udemy: AI in GxP"
+    price_band: "$49-199 per seat"
+    buying_signal: [content_engagement]
+    sells_to: [individual practitioners]
+  - id: webinar
+    name: Monthly lead-generation webinar
+    price_band: "free — feeds every other line"
+    buying_signal: [content_engagement]
+    sells_to: [everyone in the ICP]
+
+# The agent hunts for these every morning. Each one is a reason to
+# call that the buyer already knows about.
+signal_sources:
+  - name: FDA Warning Letters
+    url: https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters
+    look_for: data integrity, Part 11, computer system, audit trail
+    signal: fda_warning_letter
+  - name: FDA 483 observations and inspection news
+    url: https://www.fda.gov/about-fda/office-regulatory-affairs/inspection-classification-database
+    signal: fda_483
+  - name: Job postings (CSV, validation, IT quality) in SoCal
+    query: '"computer system validation" OR "CSA" OR "IT quality" jobs San Diego OR Los Angeles'
+    signal: csv_qa_job_posting
+  - name: Funding rounds, San Diego and LA biotech
+    query: San Diego biotech Series B OR Series C funding
+    signal: funding_round
+  - name: FDA approvals and first commercial launches
+    query: FDA approval San Diego OR Los Angeles pharmaceutical 2027
+    signal: first_commercial_launch
+  - name: AI in pharma quality announcements
+    query: pharmaceutical company AI quality GxP implementation announcement
+    signal: ai_initiative_announced
+  - name: Quality and IT leadership changes
+    query: appointed "VP Quality" OR "Head of Quality" biotech San Diego
+    signal: exec_change_quality_it
+
+# Guardrails the agent must not cross.
+rules:
+  - Partner-sourced accounts belong to that partner. Legend stays
+    with BCT. Never approach a partner's client directly.
+  - Never contribute written RFP work before signed terms exist
+    (fixed fee paid regardless of outcome, named paid delivery role,
+    IP licensed not transferred). The Biogen loss taught this.
+  - Never use anything learned inside a current client engagement
+    as an outreach signal. Public sources only.
+  - Large pharma goes through BCT, UST, USDM or ComplianceGroup,
+    not direct.
+  - Draft outreach only. A human sends every message.
+  - Plain hyphens in all copy, never em dashes.
+
+cadence:
+  touch_cooldown_days: 14
+  sequence: [linkedin_comment, linkedin_dm, email, email_followup,
+             call, nurture]
+  max_new_outreach_per_day: 5
+  max_followups_per_day: 8

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EVOLV — Piramal Pharma Demo · June 3, 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue:#007FFF;--lime:#32CD32;--amber:#f59e0b;--red:#ef4444;--purple:#a855f7;
+  --dark:#07070f;--card:#0f0f1a;--surface:#13131f;--border:rgba(255,255,255,.08);
+  --muted:#64748b;--text:#e2e8f0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;background:var(--dark);color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;overflow:hidden;}
+.deck{width:100vw;height:100vh;position:relative;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;padding:56px 80px;
+  opacity:0;transform:translateY(24px);
+  transition:opacity .4s ease,transform .4s ease;pointer-events:none;}
+.slide.active{opacity:1;transform:translateY(0);pointer-events:auto;}
+.progress{position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--blue),var(--lime));
+  transition:width .4s ease;z-index:200;}
+.nav{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;z-index:100;
+  background:rgba(15,15,26,.9);backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:50px;padding:10px 20px;}
+.nav button{background:none;border:1px solid var(--border);color:var(--muted);
+  border-radius:50px;padding:6px 18px;font-size:12px;cursor:pointer;
+  transition:all .2s;font-family:inherit;}
+.nav button:hover{border-color:var(--blue);color:var(--blue);}
+.nav .counter{font-size:11px;color:var(--muted);min-width:50px;text-align:center;}
+.dots{display:flex;gap:5px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);
+  cursor:pointer;transition:background .2s;}
+.dot.on{background:var(--blue);}
+.watermark{position:absolute;top:22px;right:32px;font-size:11px;
+  font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.06);
+  text-transform:uppercase;pointer-events:none;user-select:none;}
+.audience{position:absolute;top:22px;left:32px;font-size:10px;
+  font-weight:600;letter-spacing:.12em;color:rgba(50,205,50,.5);
+  text-transform:uppercase;pointer-events:none;user-select:none;}
+
+/* Tags + cards reused from pitch_deck.html */
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;
+  font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 12px;border-radius:50px;}
+.tag.blue{background:rgba(0,127,255,.12);border:1px solid rgba(0,127,255,.3);color:var(--blue);}
+.tag.lime{background:rgba(50,205,50,.12);border:1px solid rgba(50,205,50,.3);color:var(--lime);}
+.tag.amber{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);}
+.tag.red{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:var(--red);}
+.tag.purple{background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.3);color:var(--purple);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;}
+.card.blue{box-shadow:0 0 30px rgba(0,127,255,.08);border-color:rgba(0,127,255,.2);}
+.card.lime{box-shadow:0 0 30px rgba(50,205,50,.08);border-color:rgba(50,205,50,.2);}
+.card.amber{box-shadow:0 0 30px rgba(245,158,11,.08);border-color:rgba(245,158,11,.2);}
+.card.red{box-shadow:0 0 30px rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);}
+.card.purple{box-shadow:0 0 30px rgba(168,85,247,.08);border-color:rgba(168,85,247,.2);}
+
+/* Layout helpers */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;width:100%;}
+.col-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:14px;color:var(--muted);}
+.check-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;
+  color:rgba(226,232,240,.78);line-height:1.55;margin-bottom:10px;}
+.x-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;
+  color:rgba(226,232,240,.78);line-height:1.55;margin-bottom:10px;}
+.icon-check{color:var(--lime);font-size:14px;flex-shrink:0;margin-top:1px;}
+.icon-x{color:var(--red);font-size:14px;flex-shrink:0;margin-top:1px;}
+.icon-warn{color:var(--amber);font-size:14px;flex-shrink:0;margin-top:1px;}
+
+/* Slide 1 title */
+.s1-eyebrow{font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--lime);margin-bottom:24px;}
+.s1-title{font-size:96px;font-weight:900;letter-spacing:-.04em;line-height:.95;
+  background:linear-gradient(135deg,var(--blue),var(--lime));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-bottom:18px;}
+.s1-sub{font-size:24px;font-weight:300;color:rgba(226,232,240,.85);
+  max-width:740px;text-align:center;line-height:1.45;margin-bottom:18px;}
+.s1-context{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+
+/* Common slide titles */
+.slide-eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--blue);margin-bottom:14px;}
+.slide-title{font-size:48px;font-weight:900;letter-spacing:-.025em;line-height:1.08;
+  max-width:1080px;text-align:center;margin-bottom:14px;color:var(--text);}
+.slide-title em{font-style:normal;color:var(--blue);}
+.slide-title strong{color:var(--lime);}
+.slide-sub{font-size:18px;color:rgba(226,232,240,.65);max-width:880px;
+  text-align:center;line-height:1.55;margin-bottom:36px;}
+
+/* Question cards (slide 2) */
+.q-list{display:flex;flex-direction:column;gap:18px;max-width:780px;width:100%;}
+.q-item{display:flex;align-items:flex-start;gap:18px;background:var(--card);
+  border:1px solid var(--border);border-radius:14px;padding:20px 24px;
+  border-left:3px solid var(--blue);}
+.q-num{width:36px;height:36px;border-radius:50%;background:rgba(0,127,255,.18);
+  border:1px solid rgba(0,127,255,.45);color:var(--blue);font-weight:900;
+  font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.q-text{font-size:16px;color:var(--text);line-height:1.55;}
+.q-text strong{color:var(--lime);font-weight:700;}
+
+/* Pain stats (slide 3) */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;
+  max-width:980px;width:100%;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:22px 26px;display:flex;align-items:center;gap:18px;}
+.stat-num{font-size:42px;font-weight:900;color:var(--amber);line-height:1;
+  font-family:'JetBrains Mono',monospace;flex-shrink:0;min-width:100px;}
+.stat-text{font-size:13px;color:rgba(226,232,240,.78);line-height:1.5;}
+.stat-text strong{color:var(--text);}
+.pain-tagline{margin-top:28px;font-size:16px;font-style:italic;color:var(--amber);
+  text-align:center;}
+
+/* Comparison table (slide 4) */
+.cmp-tbl{width:100%;max-width:980px;border-collapse:collapse;font-size:13px;
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;}
+.cmp-tbl th{text-align:left;padding:14px 20px;background:var(--surface);
+  color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;
+  letter-spacing:.08em;border-bottom:1px solid var(--border);}
+.cmp-tbl th.lime{color:var(--lime);}
+.cmp-tbl th.red{color:var(--red);}
+.cmp-tbl td{padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.04);
+  color:rgba(226,232,240,.85);}
+.cmp-tbl tr:last-child td{border-bottom:none;}
+.cmp-tag-line{margin-top:24px;font-size:16px;font-weight:600;color:var(--lime);text-align:center;}
+
+/* Architecture stack (slide 5) */
+.stack{display:flex;flex-direction:column;gap:14px;max-width:880px;width:100%;}
+.stack-layer{background:var(--card);border-radius:14px;padding:20px 26px;
+  border:1px solid var(--border);position:relative;}
+.stack-layer.top{border-color:rgba(0,127,255,.30);
+  box-shadow:0 0 30px rgba(0,127,255,.08);}
+.stack-layer.mid{border-color:rgba(168,85,247,.30);
+  box-shadow:0 0 30px rgba(168,85,247,.08);}
+.stack-layer.bot{border-color:rgba(50,205,50,.30);
+  box-shadow:0 0 30px rgba(50,205,50,.10);}
+.stack-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.stack-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;}
+.stack-name{font-size:18px;font-weight:700;color:var(--text);}
+.stack-body{font-size:12px;color:rgba(226,232,240,.65);line-height:1.55;}
+.stack-body strong{color:var(--text);}
+.stack-arrow{font-size:18px;color:var(--muted);text-align:center;}
+
+/* Capability cards (slide 6) */
+.cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  max-width:1080px;width:100%;}
+.cap-card{background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px 22px;border-left:3px solid var(--blue);}
+.cap-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.cap-num{width:26px;height:26px;border-radius:50%;background:rgba(0,127,255,.2);
+  color:var(--blue);font-weight:800;font-size:11px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cap-title{font-size:15px;font-weight:700;color:var(--text);}
+.cap-desc{font-size:12px;color:rgba(226,232,240,.65);line-height:1.55;}
+.cap-impact{display:inline-block;margin-top:8px;font-size:10px;font-weight:700;
+  color:var(--lime);background:rgba(50,205,50,.10);
+  border:1px solid rgba(50,205,50,.25);padding:3px 9px;border-radius:50px;
+  letter-spacing:.06em;text-transform:uppercase;}
+
+/* Demo slide (slide 7) */
+.demo-hero{font-size:120px;font-weight:900;letter-spacing:-.04em;
+  background:linear-gradient(135deg,var(--lime),var(--blue));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-bottom:8px;line-height:.9;}
+.demo-sub{font-size:20px;color:rgba(226,232,240,.85);margin-bottom:36px;
+  max-width:840px;text-align:center;line-height:1.5;}
+.demo-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:6px;max-width:1080px;}
+.demo-step{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;font-size:12px;font-weight:600;color:var(--text);}
+.demo-arrow{color:var(--muted);font-size:14px;}
+.demo-watch{display:flex;gap:16px;margin-top:38px;flex-wrap:wrap;justify-content:center;}
+.demo-watch-item{display:flex;align-items:center;gap:8px;font-size:12px;
+  color:rgba(226,232,240,.7);background:var(--surface);
+  border:1px solid var(--border);border-radius:50px;padding:8px 16px;}
+.demo-watch-item strong{color:var(--lime);font-weight:700;}
+
+/* Why different (slide 8) */
+.principle-card{background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:24px 22px;border-top:3px solid var(--blue);
+  display:flex;flex-direction:column;gap:10px;}
+.principle-num{font-size:32px;font-weight:900;color:var(--blue);line-height:1;
+  font-family:'JetBrains Mono',monospace;opacity:.55;}
+.principle-title{font-size:17px;font-weight:800;color:var(--text);line-height:1.3;}
+.principle-body{font-size:12px;color:rgba(226,232,240,.65);line-height:1.55;}
+.thought-leaders{margin-top:24px;display:flex;flex-direction:column;gap:8px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:16px 22px;max-width:880px;}
+.thought-leaders > div{font-size:13px;color:rgba(226,232,240,.72);}
+.thought-leaders strong{color:var(--lime);font-weight:700;}
+.thought-leaders .we-call{font-size:16px;font-weight:700;color:var(--text);
+  margin-top:6px;text-align:center;}
+.thought-leaders .we-call em{font-style:normal;
+  background:linear-gradient(135deg,var(--blue),var(--lime));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  font-weight:900;}
+
+/* CTA (slide 9) */
+.cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;
+  max-width:920px;width:100%;}
+.cta-card{background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:24px 26px;display:flex;flex-direction:column;gap:12px;}
+.cta-card.a{border-color:rgba(0,127,255,.35);
+  box-shadow:0 0 40px rgba(0,127,255,.10);}
+.cta-card.b{border-color:rgba(168,85,247,.35);
+  box-shadow:0 0 40px rgba(168,85,247,.10);}
+.cta-label{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--blue);}
+.cta-card.b .cta-label{color:var(--purple);}
+.cta-name{font-size:22px;font-weight:800;color:var(--text);}
+.cta-desc{font-size:13px;color:rgba(226,232,240,.72);line-height:1.55;}
+.cta-ask{margin-top:28px;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:18px 24px;max-width:880px;
+  font-size:14px;color:rgba(226,232,240,.85);text-align:center;line-height:1.6;}
+.cta-ask strong{color:var(--lime);}
+
+.brand{position:fixed;bottom:6px;right:14px;font-size:10px;color:rgba(100,116,139,.45);
+  font-weight:500;letter-spacing:.04em;z-index:50;}
+.brand strong{color:var(--blue);font-weight:700;}
+
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="deck" id="deck">
+
+<!-- ─────────────────────────────────────────────────────────── -->
+<!-- SLIDE 1 — TITLE                                           -->
+<!-- ─────────────────────────────────────────────────────────── -->
+<div class="slide active" data-slide="1">
+  <div class="audience">For Piramal Pharma · CSV Team</div>
+  <div class="watermark">EVOLV</div>
+  <div class="s1-eyebrow">The Validation Factory</div>
+  <h1 class="s1-title">EVOLV</h1>
+  <p class="s1-sub">AI-Native Computer System Validation,<br/>built for the CSA era.</p>
+  <div class="s1-context">
+    <span class="tag blue">For Piramal Pharma Ltd</span>
+    <span class="tag lime">CSV Team</span>
+    <span class="tag amber">June 3, 2026</span>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────────── -->
+<!-- SLIDE 2 — THE THREE QUESTIONS                             -->
+<!-- ─────────────────────────────────────────────────────────── -->
+<div class="slide" data-slide="2">
+  <div class="audience">Why you asked me here</div>
+  <div class="watermark">02 · QUESTIONS</div>
+  <div class="slide-eyebrow">Three questions your team wrote down</div>
+  <h2 class="slide-title">The next <em>25 minutes</em> answer all three —<br/>with <strong>code</strong>, not slides.</h2>
+  <div class="q-list">
+    <div class="q-item">
+      <div class="q-num">1</div>
+      <div class="q-text">How does EVOLV address the <strong>CSA approach</strong>?</div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">2</div>
+      <div class="q-text">CSV authoring and test execution is <strong>time-consuming</strong>. How does EVOLV help?</div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">3</div>
+      <div class="q-text">Is there a <strong>real AI-enabled solution</strong> for CSV today?</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────────── -->
+<!-- SLIDE 3 — THE CSV PROBLEM                                 -->
+<!-- ─────────────────────────────────────────────────────────── -->
+<div class="slide" data-slide="3">
+  <div class="audience">The problem every CDMO knows</div>
+  <div class="watermark">03 · PAIN</div>
+  <div class="slide-eyebrow">The CSV reality at scale</div>
+  <h2 class="slide-title">In a typical pharma CSV cycle…</h2>
+  <p class="slide-sub">These numbers sit on every CDMO CSV lead's desk. You know them.</p>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-num">70%</div>
+      <div class="stat-text">of effort goes to <strong>test script writing + execution</strong></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">6-8w</div>
+      <div class="stat-text">URS to validated system, <strong>per system, on average</strong></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">4-5</div>
+      <div class="stat-text">tools to <strong>manually assemble audit evidence</strong> from</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">12+</div>
+      <div class="stat-text">documents to dig through for a single <strong>inspector question</strong></div>
+    </div>
+  </div>
+
+  <div class="pain-tagline">— and then someone changes a requirement.</div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────────── -->
+<!-- SLIDE 4 — CSA PROMISED vs DELIVERED                       -->
+<!-- ─────────────────────────────────────────────────────────── -->
+<div class="slide" data-slide="4">
+  <div class="audience">The gap</div>
+  <div class="watermark">04 · CSA</div>
+  <div class="slide-eyebrow">FDA CSA Guidance · September 2022</div>
+  <h2 class="slide-title">What <em>CSA promised</em>.<br/>What most "AI CSV tools" actually <strong>deliver</strong>.</h2>
+
+  <table class="cmp-tbl">
+    <thead>
+      <tr>
+        <th class="lime">CSA promised</th>
+        <th class="red">What most tools deliver</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Risk-based testing depth</td><td>Fixed-template scripts for every system</td></tr>
+      <tr><td>Focus effort on what matters</td><td>Bolt-on AI summarisation buttons</td></tr>
+      <tr><td>Audit-ready evidence by design</td><td>Manual evidence assembly at audit time</td></tr>
+      <tr><td>Faster, leaner validation</td><td>"AI-assisted" Word document generation</td></tr>
+      <tr><td>Defensible AI decisions</td><td>Black-box LLM outputs, no audit chain</td></tr>
+    </tbody>
+  </table>
+
+  <div class="cmp-tag-line">EVOLV was built <strong>AI-native</strong> for the CSA era. Not retrofitted.</div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────────── -->
+<!-- SLIDE 5 — ARCHITECTURE STACK                              -->
+<!-- ─────────────────────────────────────────────────────────── -->
+<div class="slide" data-slide="5">
+  <div class="audience">EVOLV's architecture in one picture</div>
+  <div class="watermark">05 · STACK</div>
+  <div class="slide-eyebrow">Three layers · built bottom-up</div>
+  <h2 class="slide-title">The <em>trust layer</em> was the <strong>first commit</strong>.</h2>
+
+  <div class="stack">
+    <div class="stack-layer top">
+      <div class="stack-head">
+        <span class="tag blue">Lifecycle</span>
+        <span class="stack-name">8-Phase V-Model</span>
+      </div>
+      <div class="stack-body">
+        <strong>Plan</strong> → Requirements → Risk → Design → Verify → Release → Monitor → <strong>Retire</strong>
+        · Every phase native, no iframe wrappers. Familiar shape; CSV teams onboard in hours.
+      </div>
+    </div>
+
+    <div class="stack-arrow">▲</div>
+
+    <div class="stack-layer mid">
+      <div class="stack-head">
+        <span class="tag purple">Intelligence</span>
+        <span class="stack-name">Specialist AI Functions</span>
+      </div>
+      <div class="stack-body">
+        <strong>Requirement Architect</strong> (RAG over GAMP 5) ·
+        <strong>Risk Strategist</strong> (deterministic matrix) ·
+        <strong>Test Bundle Authoring</strong> (CSA depth selection) ·
+        <strong>Verification Agent</strong> (hallucination rejection) ·
+        <strong>Change Impact Agent</strong> (Sprint 36, shipped last week)
+      </div>
+    </div>
+
+    <div class="stack-arrow">▲</div>
+
+    <div class="stack-layer bot">
+      <div class="stack-head">
+        <span class="tag lime">Trust · Always On</span>
+        <span class="stack-name">Audit + Logic Archives</span>
+      </div>
+      <div class="stack-body">
+        <strong>SHA-256 chained audit trail</strong> (21 CFR Part 11 §11.10(e)) ·
+        <strong>Logic Archives</strong> per AI call (inputs → reasoning → outputs, JSON) ·
+        <strong>Bounded autonomy</strong>: AI proposes, human signs. Always.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────────── -->
+<!-- SLIDE 6 — CAPABILITY MAP                                  -->
+<!-- ─────────────────────────────────────────────────────────── -->
+<div class="slide" data-slide="6">
+  <div class="audience">What EVOLV does · each is real, ships today</div>
+  <div class="watermark">06 · CAPABILITY</div>
+  <div class="slide-eyebrow">Six capabilities, mapped to your pain</div>
+  <h2 class="slide-title">Every one of these is <em>in code</em>.<br/>You'll see all six in the next <strong>17 minutes</strong>.</h2>
+
+  <div class="cap-grid">
+    <div class="cap-card">
+      <div class="cap-head">
+        <div class="cap-num">1</div>
+        <div class="cap-title">Brief → URS in seconds</div>
+      </div>
+      <div class="cap-desc">Paste one paragraph; get audit-ready User Requirements with GAMP 5 citations per row.</div>
+      <span class="cap-impact">↓ 60-80% URS authoring time</span>
+    </div>
+
+    <div class="cap-card">
+      <div class="cap-head">
+        <div class="cap-num">2</div>
+        <div class="cap-title">Risk-adaptive test authoring</div>
+      </div>
+      <div class="cap-desc">HIGH → scripted OQ/UAT · MEDIUM → hybrid · LOW → charter testing.</div>
+      <span class="cap-impact">CSA in code</span>
+    </div>
+
+    <div class="cap-card">
+      <div class="cap-head">
+        <div class="cap-num">3</div>
+        <div class="cap-title">Per-step regulatory citations</div>
+      </div>
+      <div class="cap-desc">Every test step cites the exact GAMP 5 / 21 CFR Part 11 / EU Annex 11 clause that demanded it.</div>
+      <span class="cap-impact">Inspector-ready by design</span>
+    </div>
+
+    <div class="cap-card">
+      <div class="cap-head">
+        <div class="cap-num">4</div>
+        <div class="cap-title">Living Traceability Matrix</div>
+      </div>
+      <div class="cap-desc">One screen · UR → Risk → Bundle → Run → Defect → Approval, every chain live.</div>
+      <span class="cap-impact">Replaces 12-doc audit prep</span>
+    </div>
+
+    <div class="cap-card">
+      <div class="cap-head">
+        <div class="cap-num">5</div>
+        <div class="cap-title">Logic Archives</div>
+      </div>
+      <div class="cap-desc">Every AI decision writes JSON: inputs · reasoning · outputs · hash-linked.</div>
+      <span class="cap-impact">FDA · EMA · MHRA · CDSCO defensible</span>
+    </div>
+
+    <div class="cap-card">
+      <div class="cap-head">
+        <div class="cap-num">6</div>
+        <div class="cap-title">Change Impact Assessment</div>
+      </div>
+      <div class="cap-desc">CR arrives → AI proposes impact → QA signs CCR → revalidation scope decided.</div>
+      <span class="cap-impact">No more manual impact analysis</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────────── -->
+<!-- SLIDE 7 — LIVE DEMO                                       -->
+<!-- ─────────────────────────────────────────────────────────── -->
+<div class="slide" data-slide="7">
+  <div class="audience">The next 17 minutes</div>
+  <div class="watermark">07 · DEMO</div>
+  <div class="demo-hero">LIVE.</div>
+  <p class="demo-sub">Walking a full CSV cycle on a Cat-4 LIMS migration.<br/>From cold start to inspector-ready audit chain.</p>
+
+  <div class="demo-flow">
+    <span class="demo-step">Plan</span>
+    <span class="demo-arrow">→</span>
+    <span class="demo-step">Requirements</span>
+    <span class="demo-arrow">→</span>
+    <span class="demo-step">Risk</span>
+    <span class="demo-arrow">→</span>
+    <span class="demo-step">Design</span>
+    <span class="demo-arrow">→</span>
+    <span class="demo-step">Verify</span>
+    <span class="demo-arrow">→</span>
+    <span class="demo-step">Traceability</span>
+    <span class="demo-arrow">→</span>
+    <span class="demo-step">Change Control</span>
+    <span class="demo-arrow">→</span>
+    <span class="demo-step">Logic Archive</span>
+  </div>
+
+  <div class="demo-watch">
+    <div class="demo-watch-item"><strong>Watch:</strong>citations on every artifact</div>
+    <div class="demo-watch-item"><strong>Watch:</strong>the audit trail capture every step</div>
+    <div class="demo-watch-item"><strong>Watch:</strong>the AI's reasoning, on disk</div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────────── -->
+<!-- SLIDE 8 — WHY THIS IS DIFFERENT                           -->
+<!-- ─────────────────────────────────────────────────────────── -->
+<div class="slide" data-slide="8">
+  <div class="audience">Three architectural choices that change the equation</div>
+  <div class="watermark">08 · DIFFERENT</div>
+  <div class="slide-eyebrow">After what you just saw — what makes this defensible at scale?</div>
+  <h2 class="slide-title">Three <em>architectural choices</em>.<br/>Each one is a <strong>positioning</strong>, not just a feature.</h2>
+
+  <div class="three-col" style="max-width:1080px;">
+    <div class="principle-card">
+      <div class="principle-num">01</div>
+      <div class="principle-title">AI proposes, human signs.</div>
+      <div class="principle-body">No autonomous actions. Every advance through the V-model — phase complete, CCR sign-off, release go-live — gates on a named human signature. Bounded autonomy applied to validation.</div>
+    </div>
+    <div class="principle-card" style="border-top-color:var(--purple);">
+      <div class="principle-num" style="color:var(--purple);">02</div>
+      <div class="principle-title">Every AI call is auditable.</div>
+      <div class="principle-body">Logic Archives + SHA-256 chained trail. When an inspector asks "why did the AI rate this MEDIUM?" we don't shrug. We open the JSON.</div>
+    </div>
+    <div class="principle-card" style="border-top-color:var(--lime);">
+      <div class="principle-num" style="color:var(--lime);">03</div>
+      <div class="principle-title">LLM-agnostic · customer tenant.</div>
+      <div class="principle-body">Your data, your region (India — ap-south-1), your qualified LLM. No vendor lock-in. The intelligence is the orchestration, not the model.</div>
+    </div>
+  </div>
+
+  <div class="thought-leaders">
+    <div><strong>Salim Ismail</strong> (ExO 3.0) calls this <em>"bounded autonomy."</em></div>
+    <div><strong>Nuno Valério</strong> (Merck Healthcare) calls it <em>"the Trust Architecture."</em></div>
+    <div class="we-call">We call it <em>EVOLV.</em></div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────────────────── -->
+<!-- SLIDE 9 — NEXT STEPS + Q&A                                -->
+<!-- ─────────────────────────────────────────────────────────── -->
+<div class="slide" data-slide="9">
+  <div class="audience">Two ways forward · both honest</div>
+  <div class="watermark">09 · NEXT</div>
+  <div class="slide-eyebrow">Where we go from here</div>
+  <h2 class="slide-title">Pick a <em>pilot</em>. We deploy <strong>in your tenant</strong>.<br/>You decide if it solves the problem.</h2>
+
+  <div class="cta-grid">
+    <div class="cta-card a">
+      <div class="cta-label">Option A · 30-day pilot</div>
+      <div class="cta-name">Run on one Piramal system.</div>
+      <div class="cta-desc">EVOLV deploys in your AWS or Azure tenant (ap-south-1 Mumbai). Your team validates against your own SOPs. End of 30 days you have real numbers on time-saved and audit-readiness. No commitment beyond the pilot.</div>
+    </div>
+    <div class="cta-card b">
+      <div class="cta-label">Option B · Sandbox access</div>
+      <div class="cta-name">Hands-on next week.</div>
+      <div class="cta-desc">Your CSV team gets sandbox credentials by Monday. Use it. Break it. Tell us what's missing. No vendor present in the room — we want raw, honest feedback before any procurement conversation.</div>
+    </div>
+  </div>
+
+  <div class="cta-ask">
+    <strong>What we'd ask in return:</strong> run your 25-question vendor security checklist on us.<br/>
+    If we fail a question, we'll be honest about which one. I used to run those reviews. I'd rather find the gaps with you than wait for them.
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<nav class="nav">
+  <button onclick="go(-1)">← Prev</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="ctr">1 / 9</span>
+  <button onclick="go(1)">Next →</button>
+</nav>
+
+<div class="brand">EVOLV | The Validation Factory · <strong>WingstarTech Inc.</strong> · Piramal Pharma · June 3, 2026</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total  = slides.length;
+let cur = 0;
+const dotsEl = document.getElementById('dots');
+const ctrEl  = document.getElementById('ctr');
+const progEl = document.getElementById('prog');
+
+// Build dots
+slides.forEach((_,i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i===0?' on':'');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n){
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('on');
+  cur = Math.max(0, Math.min(total-1, n));
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('on');
+  ctrEl.textContent = `${cur+1} / ${total}`;
+  progEl.style.width = `${((cur+1)/total)*100}%`;
+}
+function go(d){ goTo(cur+d); }
+
+document.addEventListener('keydown', e => {
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ') { e.preventDefault(); go(1); }
+  if(e.key==='ArrowLeft' ||e.key==='ArrowUp')  go(-1);
+  if(e.key==='Home') goTo(0);
+  if(e.key==='End')  goTo(total-1);
+});
+
+// Init progress
+progEl.style.width = `${(1/total)*100}%`;
+</script>
+</body>
+</html>

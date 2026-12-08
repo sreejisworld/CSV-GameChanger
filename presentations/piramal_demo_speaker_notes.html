@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EVOLV — Piramal Demo · Speaker Notes &amp; Run-of-Show</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue:#007FFF;--lime:#32CD32;--amber:#f59e0b;--red:#ef4444;--purple:#a855f7;
+  --bg:#fafaf7;--card:#ffffff;--surface:#f3f3ee;
+  --border:#eae7e1;--border-strong:#d4d0c8;
+  --text:#2a2825;--muted:#7a7468;--muted-light:#a8a298;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;line-height:1.55;}
+body{padding:48px 32px 80px;}
+.container{max-width:920px;margin:0 auto;}
+
+/* Header */
+.hdr{display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:36px;}
+.brand-l{font-size:18px;font-weight:900;letter-spacing:-.02em;}
+.brand-l em{font-style:normal;
+  background:linear-gradient(135deg,var(--blue),var(--lime));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.brand-r{font-size:11px;color:var(--muted);font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;}
+
+/* Title block */
+.title-blk{text-align:left;margin-bottom:32px;}
+.title-blk h1{font-size:36px;font-weight:900;letter-spacing:-.02em;
+  line-height:1.15;margin-bottom:8px;}
+.title-blk .sub{font-size:15px;color:var(--muted);}
+.title-blk .meta{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;}
+.title-blk .meta span{font-size:11px;font-weight:700;padding:4px 10px;
+  border-radius:50px;letter-spacing:.08em;text-transform:uppercase;}
+.tag-blue{background:rgba(0,127,255,.10);color:var(--blue);border:1px solid rgba(0,127,255,.3);}
+.tag-lime{background:rgba(50,205,50,.10);color:#1a7a1a;border:1px solid rgba(50,205,50,.3);}
+.tag-amber{background:rgba(245,158,11,.10);color:#a86a08;border:1px solid rgba(245,158,11,.3);}
+
+/* Section */
+.section{margin-bottom:42px;}
+.sec-head{display:flex;align-items:baseline;gap:14px;
+  border-bottom:2px solid var(--border-strong);padding-bottom:10px;margin-bottom:18px;}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;
+  color:var(--blue);background:rgba(0,127,255,.08);
+  padding:4px 10px;border-radius:6px;letter-spacing:.06em;}
+.sec-title{font-size:22px;font-weight:800;letter-spacing:-.01em;}
+.sec-sub{font-size:12px;color:var(--muted);font-weight:500;}
+
+/* Checklist */
+.checklist{background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:16px 20px;}
+.checklist .check-row{display:flex;align-items:flex-start;gap:10px;
+  padding:6px 0;border-bottom:1px dashed var(--border);font-size:13px;}
+.checklist .check-row:last-child{border-bottom:none;}
+.checklist .time{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  background:var(--surface);color:var(--blue);padding:3px 8px;border-radius:5px;
+  flex-shrink:0;min-width:60px;text-align:center;}
+.checklist .what{flex:1;color:var(--text);line-height:1.5;}
+.checklist .what strong{color:var(--text);font-weight:700;}
+
+/* Slide cards */
+.slide-card{background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:20px 24px;margin-bottom:14px;}
+.slide-card-head{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+.slide-card-num{width:34px;height:34px;border-radius:8px;background:rgba(0,127,255,.10);
+  color:var(--blue);font-weight:800;font-size:14px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:'JetBrains Mono',monospace;}
+.slide-card-title{font-size:16px;font-weight:800;color:var(--text);flex:1;}
+.slide-card-time{font-size:11px;color:var(--muted);font-weight:600;
+  background:var(--surface);padding:3px 8px;border-radius:5px;
+  font-family:'JetBrains Mono',monospace;}
+.script-block{background:var(--surface);border-left:3px solid var(--blue);
+  border-radius:6px;padding:14px 18px;font-size:13px;line-height:1.6;
+  color:var(--text);font-style:italic;}
+.script-block::before{content:"▶ Say:";display:block;font-style:normal;
+  font-weight:700;color:var(--blue);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;margin-bottom:6px;}
+
+/* Demo beats */
+.beat{background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:18px 22px;margin-bottom:14px;
+  border-left:4px solid var(--border-strong);}
+.beat.wow{border-left-color:var(--lime);
+  box-shadow:0 4px 14px rgba(50,205,50,.10);}
+.beat-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.beat-num{width:32px;height:32px;border-radius:50%;background:var(--surface);
+  color:var(--text);font-weight:800;font-size:14px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:'JetBrains Mono',monospace;}
+.beat.wow .beat-num{background:rgba(50,205,50,.15);color:#1a7a1a;}
+.beat-title{font-size:15px;font-weight:800;color:var(--text);flex:1;}
+.beat-time{font-size:11px;color:var(--muted);font-weight:600;
+  font-family:'JetBrains Mono',monospace;}
+.beat-wow-tag{font-size:9px;font-weight:800;color:var(--lime);
+  background:rgba(50,205,50,.12);border:1px solid rgba(50,205,50,.3);
+  padding:3px 8px;border-radius:50px;letter-spacing:.10em;text-transform:uppercase;}
+.beat-steps{list-style:none;padding-left:0;font-size:13px;color:var(--text);line-height:1.7;}
+.beat-steps li{padding:3px 0;display:flex;align-items:flex-start;gap:10px;}
+.beat-steps li::before{content:"→";color:var(--blue);font-weight:700;flex-shrink:0;}
+.beat-steps li strong{color:#1a7a1a;font-weight:700;background:rgba(50,205,50,.08);
+  padding:0 4px;border-radius:3px;}
+.beat-say{margin-top:12px;background:rgba(0,127,255,.06);
+  border-left:3px solid var(--blue);border-radius:6px;padding:12px 16px;
+  font-size:12px;color:var(--text);font-style:italic;line-height:1.6;}
+.beat-say::before{content:"▶ ";color:var(--blue);font-weight:700;font-style:normal;}
+.beat-key{margin-top:10px;font-size:12px;font-weight:700;color:var(--lime);
+  background:rgba(50,205,50,.10);padding:6px 12px;border-radius:6px;display:inline-block;}
+
+/* Q&A table */
+.qa-tbl{width:100%;border-collapse:collapse;background:var(--card);
+  border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:12px;}
+.qa-tbl th{text-align:left;padding:10px 14px;background:var(--surface);
+  color:var(--muted);font-weight:700;font-size:10px;text-transform:uppercase;
+  letter-spacing:.08em;border-bottom:1px solid var(--border);}
+.qa-tbl td{padding:11px 14px;border-bottom:1px solid var(--border);
+  vertical-align:top;line-height:1.55;}
+.qa-tbl td:first-child{font-weight:700;color:var(--text);width:32%;font-style:italic;}
+.qa-tbl tr:last-child td{border-bottom:none;}
+.qa-tbl tr:hover td{background:rgba(0,127,255,.02);}
+
+/* Wow signal */
+.wow-signals{background:linear-gradient(135deg,rgba(50,205,50,.06),rgba(0,127,255,.06));
+  border:1px solid rgba(50,205,50,.25);border-radius:10px;padding:20px 24px;
+  margin-top:18px;}
+.wow-signals .title{font-size:13px;font-weight:800;color:#1a7a1a;
+  margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase;}
+.wow-signals ul{list-style:none;padding-left:0;font-size:13px;color:var(--text);}
+.wow-signals li{padding:5px 0;}
+.wow-signals li::before{content:"✓ ";color:var(--lime);font-weight:800;}
+
+/* Footer */
+.foot{margin-top:48px;padding-top:18px;border-top:1px solid var(--border);
+  font-size:11px;color:var(--muted);text-align:center;}
+.foot strong{color:var(--blue);}
+
+/* Print-friendly */
+@media print{
+  body{padding:24px 16px;}
+  .section{page-break-inside:avoid;}
+  .beat{page-break-inside:avoid;}
+  .nav{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hdr">
+  <div class="brand-l"><em>EVOLV</em> · Speaker Notes</div>
+  <div class="brand-r">Piramal Pharma · June 3, 2026</div>
+</div>
+
+<div class="title-blk">
+  <h1>Run-of-Show + Speaker Notes</h1>
+  <p class="sub">Your second-monitor companion. Print or open in another window before the call. Each slide has the exact words; each demo beat has the click sequence + the wow callout.</p>
+  <div class="meta">
+    <span class="tag-blue">30-minute window</span>
+    <span class="tag-lime">17-minute live demo</span>
+    <span class="tag-amber">4 wow moments planned</span>
+  </div>
+</div>
+
+<!-- ─────────────────────────── Pre-flight ─────────────────────────── -->
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-num">PRE</div>
+    <div>
+      <div class="sec-title">Pre-flight checklist</div>
+      <div class="sec-sub">Run these in order, ~10 min before the call</div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="check-row"><span class="time">T-2 h</span><span class="what">Walk the full demo solo once. Time it. If under 14 min or over 19 min, adjust pace.</span></div>
+    <div class="check-row"><span class="time">T-30 m</span><span class="what">Start <strong>uvicorn</strong> on :8000 and <strong>vite</strong> on :5173 in two terminals. Verify both up.</span></div>
+    <div class="check-row"><span class="time">T-25 m</span><span class="what">Browser hard-refresh, then <strong>wipe localStorage</strong>: <code>localStorage.removeItem('evolv-platform'); location.reload();</code></span></div>
+    <div class="check-row"><span class="time">T-20 m</span><span class="what">Verify: Home shows chat-input hero (no "EVOLV Platform" title). Top header has only search + project pill + clock + avatar.</span></div>
+    <div class="check-row"><span class="time">T-15 m</span><span class="what">Open this speaker-notes file on a <strong>second monitor</strong>. Open the slide deck (<code>piramal_demo_2026-06-03.html</code>) on the primary screen.</span></div>
+    <div class="check-row"><span class="time">T-10 m</span><span class="what">Backup tabs: <strong>architecture.md</strong> in a tab. One <strong>Logic Archive JSON</strong> in another tab. The audit-trail viewer in a third.</span></div>
+    <div class="check-row"><span class="time">T-5 m</span><span class="what">Mute notifications. Restart screen-share. Verify slide deck and demo browser both visible. Take a breath.</span></div>
+    <div class="check-row"><span class="time">T+0</span><span class="what">Open slide 1. Welcome them. Start with <em>"Thank you for the time."</em></span></div>
+  </div>
+</div>
+
+<!-- ─────────────────────────── The 9 slides ─────────────────────────── -->
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-num">DECK</div>
+    <div>
+      <div class="sec-title">The 9 slides — what to say on each</div>
+      <div class="sec-sub">Use arrow keys to advance. Stop talking when the deck is done.</div>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-card-head">
+      <div class="slide-card-num">1</div>
+      <div class="slide-card-title">Title</div>
+      <div class="slide-card-time">45 sec</div>
+    </div>
+    <div class="script-block">
+      Thank you for the time. I'm not here to pitch a tool. I'm here to show you the platform I wish I had when I was sitting in your team's chair. I spent fifteen years in CSV practice before this — built testing Centers of Excellence at large pharma, trained over ten thousand CSV professionals across pharma sizes, then spent three years in GRC running vendor security reviews. EVOLV is what I built after seeing the field from all three angles. Today I want to show you what it does. You decide if it solves what you came to see.
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-card-head">
+      <div class="slide-card-num">2</div>
+      <div class="slide-card-title">The Three Questions you wrote</div>
+      <div class="slide-card-time">60 sec</div>
+    </div>
+    <div class="script-block">
+      Your team sent ahead three questions. I want to acknowledge them upfront because the rest of this presentation answers them in sequence. First — how does EVOLV address CSA? It's not CSV with AI bolted on; the entire risk-adaptive testing architecture is built for CSA. Second — time. The number I'll show you today: what used to take six to eight weeks per system in traditional CSV becomes two to three days in EVOLV, without sacrificing audit defensibility. Third — is there a real AI-enabled CSV solution? I'll show you the platform; you'll tell me by the end.
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-card-head">
+      <div class="slide-card-num">3</div>
+      <div class="slide-card-title">The CSV Problem (validate their pain)</div>
+      <div class="slide-card-time">90 sec</div>
+    </div>
+    <div class="script-block">
+      I want to validate the pain you live with. In pharma CSV, roughly 70% of total validation effort goes into writing test scripts and executing them. A typical new system — say a LIMS module — takes six to eight weeks from URS approval to validated state. When a global pharma client audits Piramal, your team manually assembles evidence across the validation document repository, the test execution tool, the deviation tracker, the QMS, and the audit trail. Test scripts get re-written every time because the previous ones aren't easily reusable. And when a change request comes in — the moment that most often triggers re-validation rework — your team is back to manual impact analysis, scripted re-testing, and re-evidencing. This is the structural problem, not your team's problem. EVOLV addresses each layer of this.
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-card-head">
+      <div class="slide-card-num">4</div>
+      <div class="slide-card-title">CSA promised vs delivered</div>
+      <div class="slide-card-time">60 sec</div>
+    </div>
+    <div class="script-block">
+      FDA's CSA guidance — September 2022 — promised something specific: risk-based testing depth, focus effort where it matters, audit-ready evidence by design. What most tools labeled "AI for CSV" actually deliver is the old CSV workflow with an AI summarisation button added. The difference matters. A risk-adaptive test bundle that knows HIGH-risk requirements need scripted OQ or UAT and LOW-risk requirements need unscripted charter testing — that's CSA in code. A black-box LLM that summarises your test plan — that's a Word doc with extra steps. I'll show you which side EVOLV sits on in the next fifteen minutes.
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-card-head">
+      <div class="slide-card-num">5</div>
+      <div class="slide-card-title">EVOLV's Architecture (3-layer stack)</div>
+      <div class="slide-card-time">90 sec</div>
+    </div>
+    <div class="script-block">
+      Three layers. The top layer is the eight-phase V-model lifecycle every CSV professional in this room knows by heart — Plan, Requirements, Risk, Design, Verify, Release, Monitor, Retire. We didn't invent a new paradigm; we extended what pharma already trusts. The middle layer is specialist AI functions — one per task. Each one has a single bounded job. The Requirement Architect drafts URS from natural language grounded in retrieved GAMP 5 context. The Risk Strategist computes RPN deterministically. Test Bundle Authoring generates risk-adaptive test scripts with regulatory citations per step. The Verification Agent independently re-checks every AI output against the corpus to catch hallucinations. The Change Impact Agent — which we shipped last week — proposes change impact assessments for QA review. The bottom layer is the trust layer: an append-only audit trail with SHA-256 chained hashes, Logic Archives for every AI decision, and bounded-autonomy enforcement. Every AI proposal is human-signed before propagation. <strong>This architecture is the real answer to your CSA question.</strong>
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-card-head">
+      <div class="slide-card-num">6</div>
+      <div class="slide-card-title">Six capabilities · all real today</div>
+      <div class="slide-card-time">90 sec</div>
+    </div>
+    <div class="script-block">
+      Six capabilities. Each maps directly to a CSV pain you live with. Brief-to-URS — paste a paragraph, get URS rows back grounded in GAMP 5. Saves the bulk of URS authoring time. Risk-adaptive test authoring — this is the CSA capability. HIGH-risk requirements automatically get scripted OQ or UAT depth; LOW-risk get charter testing. Every test step we generate carries a regulatory citation — when an inspector asks "why this test step," the answer is on the row. Living Traceability Matrix — one screen replaces the manual evidence assembly across multiple tools. Logic Archives — every AI decision writes a JSON file an inspector can re-derive. And Change Impact Assessment — the change-management loop is finally automated. I'll show you all six in the next ten minutes.
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-card-head">
+      <div class="slide-card-num">7</div>
+      <div class="slide-card-title">LIVE DEMO transition</div>
+      <div class="slide-card-time">15 sec</div>
+    </div>
+    <div class="script-block">
+      This is the live platform. I'm going to walk a full validation cycle in about fifteen minutes. Watch three things: the regulatory citations on every artifact, the audit trail that captures every step, and the Logic Archive that an inspector can read.
+    </div>
+    <div class="beat-key" style="margin-top:14px;">→ Switch to browser. See the 7 demo beats below.</div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-card-head">
+      <div class="slide-card-num">8</div>
+      <div class="slide-card-title">Why this is different (after demo)</div>
+      <div class="slide-card-time">60 sec</div>
+    </div>
+    <div class="script-block">
+      After what you just saw, the question becomes — what makes this defensible at scale? Three architectural choices. First — AI proposes, human signs. Nothing in EVOLV advances autonomously. Every phase gate, every signature, every release decision goes through a named human. Second — every AI call writes a Logic Archive. When an inspector asks "why did the AI rate this UR as MEDIUM," we don't shrug. We open the JSON. Third — EVOLV is LLM-agnostic and deploys in your cloud tenant in your region. Your data never leaves Piramal's boundary. The LLM is whatever you've already qualified — Azure OpenAI in your tenant, AWS Bedrock, your internal model. We don't lock you in. The independent thought leaders in this space — Salim Ismail's ExO 3.0 framework, Nuno Valério at Merck Healthcare writing the Trust Architecture newsletter — describe what we're building in their own words. We didn't follow them; we converged.
+    </div>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-card-head">
+      <div class="slide-card-num">9</div>
+      <div class="slide-card-title">Next steps + Q&amp;A</div>
+      <div class="slide-card-time">45 sec</div>
+    </div>
+    <div class="script-block">
+      Two ways we could move forward from here. Option A — a thirty-day pilot on one Piramal system. We deploy EVOLV inside your AWS or Azure tenant; you validate against your own SOPs; no commitment beyond the pilot. Option B — sandbox access for your team next week; use it, break it, tell us what's missing. What I'd ask in return — run your vendor security checklist on us. I used to run those checklists in my GRC days. I'd rather find the gaps with you than wait for them to surface later. Now — what are your questions?
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────── Demo beats ─────────────────────────── -->
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-num">DEMO</div>
+    <div>
+      <div class="sec-title">The 7 demo beats · 17 minutes total</div>
+      <div class="sec-sub">Memorize the click sequence. Don't read from this page during the demo.</div>
+    </div>
+  </div>
+
+  <div class="beat">
+    <div class="beat-head">
+      <div class="beat-num">1</div>
+      <div class="beat-title">Cold start → demo project loaded</div>
+      <div class="beat-time">1:30</div>
+    </div>
+    <ul class="beat-steps">
+      <li>Show <strong>Home</strong> — chat-input hero, V-model lifecycle visible. No clutter.</li>
+      <li>Press <strong>Cmd+K</strong> → type <em>demo</em> → pick <strong>"Open Demo project"</strong></li>
+      <li>Project pill appears: <strong>LabCore LIMS v4.2 Migration</strong></li>
+    </ul>
+    <div class="beat-say">This is what a new user sees. Notice — no AI badge, no chrome. Just the AI surface. I'm loading a pre-staged demo so we can walk a full validation in real time. This is a Cat-4 LIMS migration — exactly the kind of system Piramal validates monthly.</div>
+  </div>
+
+  <div class="beat">
+    <div class="beat-head">
+      <div class="beat-num">2</div>
+      <div class="beat-title">Plan phase · 5 templates</div>
+      <div class="beat-time">1:00</div>
+    </div>
+    <ul class="beat-steps">
+      <li>Click <strong>Plan</strong> in sidebar</li>
+      <li>Point at <strong>5 template cards</strong>: LIMS, eQMS, ERP/MES, CTMS, Custom</li>
+      <li>Scroll to GAMP 5 category radio, regulatory frameworks ticked</li>
+    </ul>
+    <div class="beat-say">Five one-click templates cover 90% of pharma CSV portfolios. In traditional CSV, Plan phase is 2-3 days of Word editing. Here it's a click, an edit, a save. The Validation Plan PDF exports signed at the end.</div>
+  </div>
+
+  <div class="beat wow">
+    <div class="beat-head">
+      <div class="beat-num">3</div>
+      <div class="beat-title">Requirements · Brief intake</div>
+      <div class="beat-time">3:00</div>
+      <span class="beat-wow-tag">★ Wow #1</span>
+    </div>
+    <ul class="beat-steps">
+      <li>Click <strong>Requirements</strong> in sidebar</li>
+      <li>Point at header pill: <em>"for: LabCore LIMS v4.2 Migration"</em> — project context wire</li>
+      <li>Brief mode is default. Click <strong>"Use sample brief"</strong></li>
+      <li>Click <strong>Draft my requirements</strong></li>
+      <li>Watch narration cycle: <em>"Querying GAMP 5 corpus… Extracting candidate requirements… Classifying criticality + risk…"</em></li>
+      <li>In ~3 seconds: table populates with <strong>7 URs + 12 FRs</strong></li>
+      <li>Expand UR-1 → show <strong>3 Cs decomposition</strong> + <strong>regulatory citation</strong></li>
+    </ul>
+    <div class="beat-say">Look at the citation. Per GAMP 5 Appendix M3, page 42 — chain-of-custody is a record subject to retention. The AI didn't hallucinate this; it retrieved it from the corpus. This is what would have been a 3-day requirements workshop. The system is grounded in your regulatory corpus plus — when we deploy at Piramal — your own SOPs.</div>
+    <div class="beat-key">Hammer: "What was 3 days is now 3 seconds — and it's better grounded."</div>
+  </div>
+
+  <div class="beat">
+    <div class="beat-head">
+      <div class="beat-num">4</div>
+      <div class="beat-title">Risk phase · deterministic matrix</div>
+      <div class="beat-time">1:30</div>
+    </div>
+    <ul class="beat-steps">
+      <li>Click <strong>Risk</strong> in sidebar</li>
+      <li>Table shows 7 URs with Impact + Implementation dropdowns</li>
+      <li>Pick a row; change Impact from <em>GxP Direct</em> to <em>GxP Indirect</em></li>
+      <li>Watch risk level drop from HIGH to MEDIUM <strong>live</strong></li>
+      <li>Switch BACK</li>
+    </ul>
+    <div class="beat-say">Risk classification is deterministic — GxP Direct × Configured equals HIGH. No LLM ambiguity. The same UR always gets the same risk. This is your CSA risk-tiering layer. The next phase — Test Authoring — uses these classifications to choose test depth automatically.</div>
+  </div>
+
+  <div class="beat wow">
+    <div class="beat-head">
+      <div class="beat-num">5</div>
+      <div class="beat-title">Design · Test Authoring (CSA in code)</div>
+      <div class="beat-time">3:00</div>
+      <span class="beat-wow-tag">★ Wow #2 · The CSA story</span>
+    </div>
+    <ul class="beat-steps">
+      <li>Click <strong>Design</strong> → switch to <strong>Test Authoring</strong> tab</li>
+      <li>Left pane: 7 URs with risk tiers</li>
+      <li>Pick <strong>UR-1</strong> (HIGH risk GxP Direct, e-signature)</li>
+      <li>Click <strong>Generate Bundle</strong></li>
+      <li>Bundle generates: <strong>3 setup steps + 5 execution steps</strong></li>
+      <li>Click into one step → point at <strong>per-step regulatory citation</strong>: "21 CFR Part 11 § 11.10(b)", "GAMP 5 Appendix M3"</li>
+    </ul>
+    <div class="beat-say">This is the CSA story in code. HIGH risk got scripted depth — setup + positive + negative + edge cases. If I had picked a LOW-risk UR, it would have given me an unscripted charter. Every step cites the regulation that demanded it. When an inspector asks 'why this test step' — the answer is on the row. In traditional CSV, your team writes these test scripts manually over 2-3 weeks per system. Here it's seconds. And every step is inspector-defensible by design.</div>
+    <div class="beat-key">Hammer: "Risk-adaptive test depth, with citations per step. That is CSA."</div>
+  </div>
+
+  <div class="beat wow">
+    <div class="beat-head">
+      <div class="beat-num">6</div>
+      <div class="beat-title">Verify + Traceability Matrix</div>
+      <div class="beat-time">3:00</div>
+      <span class="beat-wow-tag">★ Wow #3 · The audit-prep story</span>
+    </div>
+    <ul class="beat-steps">
+      <li>Click <strong>Verify</strong> in sidebar; show one test step</li>
+      <li>Press <strong>P</strong> for Pass — verdict pill turns green</li>
+      <li>Move to a step; press <strong>F</strong> for Fail — defect form opens inline</li>
+      <li>Quick-fill defect: severity HIGH, assignee Anil Krishnan, description (one sentence)</li>
+      <li>Sign the run: scroll, signer name, <strong>Lock Run</strong> → 21 CFR Part 11 e-signature</li>
+      <li>Click <strong>Intelligence → Traceability Matrix</strong></li>
+      <li><strong>THE REVEAL</strong>: 7 URs, 5 distinct status pills lit up</li>
+      <li>Filter to <em>"Failed Tests"</em> → UR-3 surfaces with open defect chain</li>
+      <li>Click row → drawer opens with full chain: <strong>risk → bundle → run → defect → assignee → fix date</strong></li>
+    </ul>
+    <div class="beat-say">This single screen is what an FDA inspector wants. Every requirement traceable to its evidence in 3 clicks. Per 21 CFR Part 11 § 11.10(e). This used to be 12 documents and 2 days of audit prep.</div>
+    <div class="beat-key">Hammer: "One screen replaces two days of audit prep."</div>
+  </div>
+
+  <div class="beat wow">
+    <div class="beat-head">
+      <div class="beat-num">7</div>
+      <div class="beat-title">Change Control · CIA · CCR · Logic Archive</div>
+      <div class="beat-time">3:30</div>
+      <span class="beat-wow-tag">★ Wow #4 · Newest feature + the close</span>
+    </div>
+    <ul class="beat-steps">
+      <li>Click <strong>Monitor → Change Control</strong></li>
+      <li>Brand-blue banner: <em>"★ Active project pre-selected"</em></li>
+      <li>Fill CR: ID = <code>CR-2026-0421</code>, description = <em>"Change e-signature timeout from 5 minutes to 3 minutes per new corporate security policy"</em>, criticality = high</li>
+      <li>Click <strong>Submit to EVOLV</strong> → risk assessment renders</li>
+      <li>Click gradient button: <strong>🧠 Generate Change Impact Assessment (AI)</strong></li>
+      <li>CIA viewer drops in: summary · affected UR-2 · downstream FRs · test bundle needing reval · Marcus Webb's prior approval flagged</li>
+      <li>Expand <strong>AI Reasoning Chain</strong> → show the AI's logic</li>
+      <li>Click <strong>✍ Sign Change Control Record</strong></li>
+      <li>Modal opens → pick <strong>"Approve — trigger revalidation"</strong> → sign as Sarah Chen, QA Director → <strong>Apply Electronic Signature</strong></li>
+      <li>Green ✓ CCR Signed card appears</li>
+      <li><strong>FINAL MOMENT</strong>: Click <strong>Intelligence → Audit Trail</strong> → drill into <strong>CIA_GENERATED</strong> row → open <strong>Logic Archive JSON</strong></li>
+    </ul>
+    <div class="beat-say">Watch what just happened. The AI proposed the impact assessment. I signed the CCR. Sprint 37 will spawn the revalidation sub-run from this signature. Every step — AI's proposal, my signature, the bounded-autonomy gate — is on the audit chain.</div>
+    <div class="beat-say">This JSON is the inspector-defensible reasoning. Every AI decision in EVOLV writes one of these. When CDSCO, FDA, EMA asks 'why did your AI say this' — you open this file. This is the Trust Architecture in code.</div>
+    <div class="beat-key">Hammer: "Bounded autonomy plus Logic Archives equals defensible AI. That's the close."</div>
+  </div>
+
+  <div class="wow-signals">
+    <div class="title">You'll know the demo landed if they say…</div>
+    <ul>
+      <li><em>"How quickly can we pilot?"</em></li>
+      <li><em>"Can you show that Logic Archive again?"</em></li>
+      <li><em>"How does this compare to ValGenesis / Kneat?"</em></li>
+      <li><em>"What's your data residency for India?"</em></li>
+      <li><em>"Can we get the architecture map document?"</em></li>
+    </ul>
+    <div style="font-size:12px;color:var(--muted);margin-top:10px;">If they ask "can you send us a deck" — they're polite but uncommitted. Follow up with specifics, not material.</div>
+  </div>
+</div>
+
+<!-- ─────────────────────────── Q&A ─────────────────────────── -->
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-num">Q&amp;A</div>
+    <div>
+      <div class="sec-title">Likely questions · prepared honest answers</div>
+      <div class="sec-sub">Memorize the ones you expect; have this open for the rest.</div>
+    </div>
+  </div>
+  <table class="qa-tbl">
+    <thead>
+      <tr><th>Question</th><th>Honest answer</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Where is our data hosted?</td><td>Production deployments run in your AWS or Azure tenant, your region. For India — <strong>ap-south-1 Mumbai</strong>. Today's sandbox runs on managed infrastructure with regions published on request.</td></tr>
+      <tr><td>What LLM is being used?</td><td>Today's sandbox: Anthropic Claude + OpenAI for embeddings, under Zero Data Retention terms. For production at Piramal, we point at whatever LLM you've already qualified — Azure OpenAI in your tenant is most common. <strong>BYO-LLM.</strong></td></tr>
+      <tr><td>How does EVOLV handle Indian regulatory — CDSCO, DCGI?</td><td>Platform ingests any regulatory corpus. Ships with GAMP 5, 21 CFR Part 11, EU GMP Annex 11, FDA CSA, ICH Q9. <strong>CDSCO eGoLP and Schedule M can be ingested during onboarding.</strong></td></tr>
+      <tr><td>Is EVOLV itself validated?</td><td>We ship a <strong>GAMP 5 Category 4 qualification pack</strong> — IQ/OQ/PQ for EVOLV itself. Your team validates against Piramal's own SOPs before production. We don't ask you to trust us blind.</td></tr>
+      <tr><td>Integration with our existing tools — SAP, Veeva Vault?</td><td>EVOLV Connect supports SAP, Veeva, Salesforce, ServiceNow, Jira out of the box. Custom integrations via REST. Live demo of ServiceNow webhook is on the Dev Portal tab.</td></tr>
+      <tr><td>How long is the pilot?</td><td>30 days, one system. We deploy, train your team, run on a real system in parallel. End of 30 days you have <strong>real numbers on time-saved and audit-readiness.</strong></td></tr>
+      <tr><td>Pricing?</td><td>Pilot is fixed-fee, modest. Production pricing is per-system / per-year and scales down with portfolio size. Aligns with what Piramal pays for one mid-tier CSV consultant for a year — we replace the bottleneck, not the people.</td></tr>
+      <tr><td>What if you go out of business?</td><td>Source code escrow on enterprise contracts. All artifacts in open formats (CSV, JSON, PDF, DOCX). Your validation history survives any vendor change.</td></tr>
+      <tr><td>How is this different from Veeva Vault?</td><td>Veeva is SaaS-era with AI added on top. EVOLV is AI-native day one. Veeva's AI = document summarisation. EVOLV's AI = the orchestrating layer (drafts URS, authors test bundles with citations per step, runs CIAs). And <strong>every call writes a Logic Archive</strong>. Different architecture, different defensibility.</td></tr>
+      <tr><td>What's NOT yet productized?</td><td>I'd rather tell you upfront. <strong>SOC 2 Type II is in progress, not complete.</strong> Public Trust Center launches Q3 2026. Email-intake for change requests is on the roadmap. We are not at Veeva's maturity stage. We are at architectural-depth stage. If your priority is enterprise-checkbox compliance from day one, we're not the right vendor yet. If your priority is the right architecture and the discipline to ship it — we are.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ─────────────────────────── Close ─────────────────────────── -->
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-num">END</div>
+    <div>
+      <div class="sec-title">After the call</div>
+      <div class="sec-sub">Two hours, not two days.</div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="check-row"><span class="time">T+30 m</span><span class="what">Send a one-line thank-you DM: <em>"Two things I'm taking from our talk — [specific X] and [specific Y]. Architecture doc + sandbox access by Friday."</em></span></div>
+    <div class="check-row"><span class="time">T+2 h</span><span class="what">Send the <strong>architecture map</strong> (docs/architecture.md) as a PDF + the <strong>7-questions newsletter draft</strong>. No NDA.</span></div>
+    <div class="check-row"><span class="time">T+24 h</span><span class="what">Send sandbox credentials if Option B was chosen. Schedule the 30-day pilot kickoff if Option A.</span></div>
+    <div class="check-row"><span class="time">T+72 h</span><span class="what">Receive their 25-question vendor security checklist. Reply with honest answers within 5 business days.</span></div>
+  </div>
+</div>
+
+<div class="foot">
+  <strong>EVOLV</strong> | The Validation Factory · A WingstarTech Inc. Product · © 2026 · All Rights Reserved<br/>
+  Speaker notes drafted for the Piramal Pharma CSV team demo · June 3, 2026
+</div>
+
+</div>
+</body>
+</html>

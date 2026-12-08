@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>EVOLV · Partner Conversation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  /* ── Brand tokens ──────────────────────────────────────── */
+  :root {
+    --blue:    #007FFF;
+    --lime:    #32CD32;
+    --bg:      #FAFAF7;
+    --card:    #FFFFFF;
+    --text:    #2A2825;
+    --muted:   #6B6862;
+    --border:  #EAE7E1;
+    --amber:   #f59e0b;
+    --red:     #ef4444;
+    --purple:  #a855f7;
+    --gradient: linear-gradient(90deg, var(--blue), var(--lime));
+    --gradient-soft: linear-gradient(135deg,
+      rgba(0,127,255,0.06), rgba(50,205,50,0.06));
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    overflow-x: hidden;
+  }
+
+  /* ── Slide container ───────────────────────────────────── */
+  .slide {
+    width: 100vw;
+    min-height: 100vh;
+    padding: 70px 110px;
+    position: relative;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .slide-num {
+    position: absolute;
+    bottom: 28px; right: 36px;
+    font-size: 12px; color: var(--muted);
+    letter-spacing: 1px; font-weight: 600;
+  }
+  .slide-num::before {
+    content: ""; display: inline-block;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--gradient); margin-right: 8px;
+    vertical-align: middle;
+  }
+  .slide-brand {
+    position: absolute;
+    bottom: 28px; left: 36px;
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 1.5px; font-weight: 700;
+    text-transform: uppercase;
+  }
+  .slide-brand span {
+    background: var(--gradient);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ── Typography ───────────────────────────────────────── */
+  .eyebrow {
+    font-size: 13px; letter-spacing: 2px; font-weight: 700;
+    color: var(--blue); text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 56px; font-weight: 800; line-height: 1.1;
+    letter-spacing: -1.5px; margin: 0 0 18px;
+  }
+  h2 {
+    font-size: 44px; font-weight: 800; line-height: 1.1;
+    letter-spacing: -1px; margin: 0 0 14px;
+  }
+  h3 {
+    font-size: 28px; font-weight: 700; line-height: 1.2;
+    letter-spacing: -0.4px; margin: 0 0 10px;
+  }
+  .sub {
+    font-size: 22px; color: var(--muted); margin: 0 0 28px;
+    line-height: 1.45; max-width: 880px; font-weight: 400;
+  }
+  .lead {
+    font-size: 30px; line-height: 1.35; color: var(--text);
+    margin: 0 0 24px; max-width: 1000px; font-weight: 500;
+  }
+  .accent {
+    background: var(--gradient);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+  }
+
+  /* ── Title slide ──────────────────────────────────────── */
+  .title-slide {
+    background: var(--gradient-soft);
+    justify-content: center;
+  }
+  .title-slide .brand {
+    font-size: 76px; font-weight: 900; letter-spacing: -2.5px;
+    background: var(--gradient);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1; margin: 0;
+  }
+  .title-slide .tagline {
+    font-size: 32px; color: var(--text); font-weight: 500;
+    margin: 18px 0 36px; line-height: 1.3; max-width: 900px;
+  }
+  .title-slide .footer {
+    display: flex; align-items: center; gap: 30px;
+    margin-top: 50px; flex-wrap: wrap;
+    color: var(--muted); font-size: 14px;
+  }
+  .title-slide .footer-tag {
+    background: white; border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 24px;
+    color: var(--text); font-weight: 600; font-size: 13px;
+  }
+
+  /* ── Cards / grid ─────────────────────────────────────── */
+  .card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    box-shadow: 0 2px 14px rgba(42,40,37,0.04);
+  }
+  .grid-2 {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 22px; margin-top: 14px;
+  }
+  .grid-3 {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px; margin-top: 14px;
+  }
+  .grid-4 {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px; margin-top: 14px;
+  }
+
+  /* ── List styles ──────────────────────────────────────── */
+  ul.checks { list-style: none; padding: 0; margin: 14px 0; }
+  ul.checks li {
+    padding: 10px 0 10px 36px; position: relative;
+    font-size: 18px; line-height: 1.4; color: var(--text);
+  }
+  ul.checks li::before {
+    content: "✓"; position: absolute; left: 0; top: 8px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--gradient); color: white;
+    font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ul.dots { list-style: none; padding: 0; margin: 14px 0; }
+  ul.dots li {
+    padding: 8px 0 8px 24px; position: relative;
+    font-size: 18px; line-height: 1.4;
+  }
+  ul.dots li::before {
+    content: ""; position: absolute; left: 6px; top: 17px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue);
+  }
+
+  /* ── Metrics ─────────────────────────────────────────── */
+  .metric {
+    text-align: left;
+  }
+  .metric .val {
+    font-size: 56px; font-weight: 900; line-height: 1;
+    background: var(--gradient);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -2px;
+  }
+  .metric .lbl {
+    font-size: 14px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px;
+    font-weight: 600; margin-top: 6px;
+  }
+  .metric .note {
+    font-size: 13px; color: var(--muted); margin-top: 4px;
+  }
+
+  /* ── Quote / callout ─────────────────────────────────── */
+  .quote {
+    font-size: 28px; line-height: 1.4; font-weight: 500;
+    color: var(--text); padding: 26px 0;
+    border-left: 4px solid var(--lime);
+    padding-left: 26px; margin: 24px 0;
+    font-style: italic;
+  }
+  .callout {
+    background: white;
+    border-left: 5px solid var(--blue);
+    padding: 22px 26px;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,127,255,0.08);
+    margin: 18px 0;
+    font-size: 19px; line-height: 1.5;
+  }
+
+  /* ── Table ───────────────────────────────────────────── */
+  table.partner-table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    margin-top: 14px; font-size: 17px;
+  }
+  table.partner-table th {
+    text-align: left; padding: 14px 16px;
+    background: var(--text); color: white;
+    font-weight: 700; font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  table.partner-table th:first-child { border-top-left-radius: 10px; }
+  table.partner-table th:last-child  { border-top-right-radius: 10px; }
+  table.partner-table td {
+    padding: 14px 16px; background: white;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.partner-table tr:last-child td {
+    border-bottom: 0;
+  }
+  table.partner-table tr:last-child td:first-child {
+    border-bottom-left-radius: 10px;
+  }
+  table.partner-table tr:last-child td:last-child {
+    border-bottom-right-radius: 10px;
+  }
+  table.partner-table td strong { color: var(--blue); }
+
+  /* ── V-model diagram ─────────────────────────────────── */
+  .v-model {
+    display: grid; grid-template-columns: repeat(8, 1fr);
+    gap: 12px; margin: 30px 0;
+  }
+  .v-model .phase {
+    text-align: center; padding: 18px 8px;
+    background: white; border: 1px solid var(--border);
+    border-radius: 10px; font-size: 13px; font-weight: 600;
+    color: var(--text);
+  }
+  .v-model .phase .icon {
+    font-size: 24px; display: block; margin-bottom: 6px;
+  }
+  .v-model .phase.heart {
+    background: var(--gradient); color: white;
+    border-color: transparent;
+  }
+
+  /* ── Stack diagram ──────────────────────────────────── */
+  .stack {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-top: 22px; max-width: 720px;
+  }
+  .stack .layer {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 20px; border-radius: 10px;
+    background: white; border: 1px solid var(--border);
+  }
+  .stack .layer.evolv {
+    background: var(--gradient); color: white;
+    border-color: transparent;
+    box-shadow: 0 6px 20px rgba(0,127,255,0.18);
+  }
+  .stack .layer .label {
+    font-weight: 700; font-size: 17px; min-width: 180px;
+  }
+  .stack .layer .desc {
+    font-size: 14px; color: var(--muted);
+  }
+  .stack .layer.evolv .desc { color: rgba(255,255,255,0.92); }
+
+  /* ── Print ───────────────────────────────────────────── */
+  @media print {
+    body { background: white; }
+    .slide {
+      width: 11in; min-height: 8.5in;
+      padding: 0.5in 0.75in;
+      page-break-after: always;
+      page-break-inside: avoid;
+    }
+    .nav { display: none !important; }
+    @page { size: 11in 8.5in; margin: 0; }
+  }
+
+  /* ── Nav controls ────────────────────────────────────── */
+  .nav {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%); z-index: 1000;
+    background: white; border: 1px solid var(--border);
+    border-radius: 24px; padding: 6px 10px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--muted);
+  }
+  .nav button {
+    background: var(--bg); border: 0; padding: 6px 14px;
+    border-radius: 16px; cursor: pointer; font-weight: 700;
+    color: var(--text); font-size: 12px;
+  }
+  .nav button:hover { background: var(--border); }
+  .nav .nav-info { font-weight: 600; padding: 0 6px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ SLIDE 1 — Title ══════════════════════════ -->
+<section class="slide title-slide">
+  <div class="eyebrow">Partner Exploration · 2026</div>
+  <div class="brand">EVOLV</div>
+  <div class="tagline">
+    The <span class="accent">Validation Factory</span> for the
+    AI era of pharma — built so partners can carry it into
+    their own customer conversations.
+  </div>
+  <div class="footer">
+    <span class="footer-tag">🏛 GAMP 5</span>
+    <span class="footer-tag">📋 21 CFR Part 11</span>
+    <span class="footer-tag">🤖 FDA CSA · PCCP</span>
+    <span class="footer-tag">🇪🇺 EU GMP Annex 11</span>
+    <span class="footer-tag">🇪🇺 EU AI Act</span>
+  </div>
+  <span class="slide-brand"><span>EVOLV</span> · WingstarTech Inc.</span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 2 — Why now ══════════════════════ -->
+<section class="slide">
+  <div class="eyebrow">Why this matters now</div>
+  <h1>Pharma validation just got <span class="accent">re-opened</span> for the first time in 30 years.</h1>
+  <p class="sub">
+    Three forces collapsed simultaneously: regulators went risk-based,
+    AI became deployable in validated environments, and inspection
+    cadence shortened. The legacy stack was built for none of that.
+  </p>
+
+  <div class="grid-3" style="margin-top: 32px;">
+    <div class="card">
+      <h3 style="color: var(--blue);">FDA CSA (2022)</h3>
+      <p style="font-size:16px; line-height:1.5; color:var(--muted);">
+        Risk-based testing replaces script-everything orthodoxy.
+        Validation effort follows risk — not document volume.
+      </p>
+    </div>
+    <div class="card">
+      <h3 style="color: var(--blue);">FDA PCCP (Aug 2025)</h3>
+      <p style="font-size:16px; line-height:1.5; color:var(--muted);">
+        AI / ML in regulated systems gets a Predetermined
+        Change Control path. AI is no longer "off limits."
+      </p>
+    </div>
+    <div class="card">
+      <h3 style="color: var(--blue);">EU AI Act + QMSR</h3>
+      <p style="font-size:16px; line-height:1.5; color:var(--muted);">
+        High-risk AI conformity, Feb 2026 QMSR transition —
+        every customer has to re-examine their CSV stack anyway.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 30px;">
+    <strong>Translation for a services partner:</strong> every CSV
+    program in pharma is on the table for re-evaluation in the
+    next 18 months. The buyers will pick whoever shows up with
+    an AI-native answer first.
+  </div>
+  <span class="slide-num">02 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 3 — What is EVOLV ═════════════════ -->
+<section class="slide">
+  <div class="eyebrow">What EVOLV is</div>
+  <h1>EVOLV is the <span class="accent">AI layer</span> that sits on top of your customer's existing CSV stack.</h1>
+  <p class="sub">
+    Not a Vault replacement. Not a doc-management system.
+    An AI-native lifecycle that drafts, scores, and continuously
+    monitors validation evidence — with every AI decision
+    audit-defensible by design.
+  </p>
+
+  <div class="stack">
+    <div class="layer">
+      <div class="label">📄 Document mgmt</div>
+      <div class="desc">Veeva Vault · OpenText · SharePoint — stays</div>
+    </div>
+    <div class="layer">
+      <div class="label">✍ Validation tooling</div>
+      <div class="desc">ValGenesis · Kneat · paper SOPs — stays</div>
+    </div>
+    <div class="layer evolv">
+      <div class="label">🧠 EVOLV</div>
+      <div class="desc">
+        AI lifecycle · agents propose · humans sign ·
+        bounded autonomy by design
+      </div>
+    </div>
+    <div class="layer">
+      <div class="label">📊 ERP / LIMS</div>
+      <div class="desc">SAP · LabWare · LabVantage — stays</div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 28px;">
+    <strong>Why this matters for a partner:</strong> your customers
+    don't rip-and-replace. They add EVOLV alongside what they have.
+    The integration story is short. The sale cycle compresses.
+  </div>
+  <span class="slide-num">03 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 4 — The V-model lifecycle ════════ -->
+<section class="slide">
+  <div class="eyebrow">The product surface</div>
+  <h1>An <span class="accent">8-phase V-model</span> lifecycle — and a Validated State heartbeat that never sleeps.</h1>
+  <p class="sub">
+    Every CSV phase is a page. Every page has AI agents proposing
+    and humans signing. The Validated State Engine + Regulatory
+    Drift Agent run continuously so you always know "are we still validated?"
+  </p>
+
+  <div class="v-model">
+    <div class="phase"><span class="icon">📋</span>Plan</div>
+    <div class="phase"><span class="icon">📝</span>Requirements</div>
+    <div class="phase"><span class="icon">⚖️</span>Risk</div>
+    <div class="phase"><span class="icon">🎨</span>Design</div>
+    <div class="phase"><span class="icon">🏭</span>Verify</div>
+    <div class="phase"><span class="icon">✅</span>Release</div>
+    <div class="phase"><span class="icon">📡</span>Monitor</div>
+    <div class="phase"><span class="icon">🔒</span>Retire</div>
+  </div>
+
+  <div class="grid-2" style="margin-top: 28px;">
+    <div class="card">
+      <h3 style="color: var(--blue);">🧠 Validated State Engine</h3>
+      <p style="font-size:16px; line-height:1.5;">
+        Scores every requirement 0–100 against signals:
+        bundle staleness · defect pressure · change-history
+        density · regulatory drift. <strong>Answers
+        "are we still validated?" in real time.</strong>
+      </p>
+    </div>
+    <div class="card">
+      <h3 style="color: #1f9d1f;">📡 Regulatory Drift Agent</h3>
+      <p style="font-size:16px; line-height:1.5;">
+        Watches every cited framework. Flags URs the moment
+        a guidance version is superseded — before an
+        inspector finds it. <strong>Continuous evidence,
+        not an annual scramble.</strong>
+      </p>
+    </div>
+  </div>
+  <span class="slide-num">04 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 5 — Bounded autonomy ══════════════ -->
+<section class="slide">
+  <div class="eyebrow">The differentiator buyers ask about</div>
+  <h1>Every AI decision is <span class="accent">audit-defensible</span> by design.</h1>
+  <p class="sub">
+    The #1 question every QA director asks: "What happens when
+    the inspector asks why the AI made that decision?"
+    EVOLV's answer is built into the architecture — not bolted on.
+  </p>
+
+  <div class="grid-3" style="margin-top: 28px;">
+    <div class="card">
+      <h3 style="color: var(--blue);">🪪 Agent Passports</h3>
+      <p style="font-size:15px; line-height:1.5; color: var(--muted);">
+        Every agent declares its <strong>allowed actions</strong>,
+        <strong>forbidden actions</strong>, data classifications,
+        and which outputs need human signoff. Published, inspectable.
+      </p>
+    </div>
+    <div class="card">
+      <h3 style="color: var(--blue);">📜 Logic Archives</h3>
+      <p style="font-size:15px; line-height:1.5; color: var(--muted);">
+        Every AI output writes a JSON archive: inputs · reasoning
+        steps · outputs. <strong>Hash-linked to the
+        audit trail.</strong> An inspector can re-derive any score.
+      </p>
+    </div>
+    <div class="card">
+      <h3 style="color: var(--blue);">✍️ Human-sign gates</h3>
+      <p style="font-size:15px; line-height:1.5; color: var(--muted);">
+        AI proposes. Human signs. AI <strong>never modifies a
+        validated record without an electronic signature.</strong>
+        21 CFR Part 11 §11.50-compliant from day one.
+      </p>
+    </div>
+  </div>
+
+  <div class="quote">
+    "AI proposes. Human signs. The AI never has the last word."<br/>
+    <span style="font-style:normal; font-size:15px; color:var(--muted);
+      font-weight:600;">— EVOLV's bounded-autonomy principle</span>
+  </div>
+  <span class="slide-num">05 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 6 — Live demo moments ═════════════ -->
+<section class="slide">
+  <div class="eyebrow">Live in today's session</div>
+  <h1>Three 90-second moments that <span class="accent">close the room</span>.</h1>
+  <p class="sub">
+    What we'll show today — picked because each translates
+    directly into a partner pitch line for a target buyer.
+  </p>
+
+  <div class="grid-3" style="margin-top: 28px;">
+    <div class="card">
+      <div style="font-size: 36px; margin-bottom: 8px;">📊</div>
+      <h3>Living Traceability Matrix</h3>
+      <p style="font-size:15px; line-height:1.5; color:var(--muted);">
+        Click 🧠 Assess → per-UR confidence scores drop live
+        as drift signals fire.
+      </p>
+      <div style="margin-top: 12px; padding: 10px; background: var(--bg);
+        border-radius: 8px; font-size: 13px; color: var(--text);
+        line-height: 1.45;">
+        <strong style="color: var(--blue);">Partner line:</strong>
+        "This is the ongoing-services moment — every customer
+        needs continuous validation monitoring."
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size: 36px; margin-bottom: 8px;">📑</div>
+      <h3>Signed Inspection Export</h3>
+      <p style="font-size:15px; line-height:1.5; color:var(--muted);">
+        Audit Trail → filter → Signed PDF in 90 seconds.
+        ALCOA+ compliant.
+      </p>
+      <div style="margin-top: 12px; padding: 10px; background: var(--bg);
+        border-radius: 8px; font-size: 13px; color: var(--text);
+        line-height: 1.45;">
+        <strong style="color: var(--blue);">Partner line:</strong>
+        "Today this takes 4–6 weeks. Here it's 90 seconds.
+        That's the wedge."
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size: 36px; margin-bottom: 8px;">📡</div>
+      <h3>Regulatory Drift Scan</h3>
+      <p style="font-size:15px; line-height:1.5; color:var(--muted);">
+        Scan project → URs citing superseded versions
+        flagged automatically.
+      </p>
+      <div style="margin-top: 12px; padding: 10px; background: var(--bg);
+        border-radius: 8px; font-size: 13px; color: var(--text);
+        line-height: 1.45;">
+        <strong style="color: var(--blue);">Partner line:</strong>
+        "We don't compete with Veeva. We sit on top.
+        Your customers don't rip-and-replace."
+      </div>
+    </div>
+  </div>
+  <span class="slide-num">06 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 7 — ICP ═══════════════════════════ -->
+<section class="slide">
+  <div class="eyebrow">Who buys EVOLV</div>
+  <h1>Our <span class="accent">ideal customer profile</span> — so you can map your network in real time.</h1>
+  <p class="sub">
+    The closer a target matches all four dimensions, the shorter
+    the sales cycle. Sweet spot: mid-to-large CDMO / sponsor / generic
+    with 20+ validated systems and an active inspection horizon.
+  </p>
+
+  <div class="grid-4" style="margin-top: 28px;">
+    <div class="card">
+      <h3 style="font-size: 18px; color: var(--blue);">Company shape</h3>
+      <ul class="dots" style="margin: 8px 0;">
+        <li style="font-size:15px;">CDMO</li>
+        <li style="font-size:15px;">Sponsor pharma</li>
+        <li style="font-size:15px;">Generic mfr.</li>
+        <li style="font-size:15px;">Clinical-stage biotech</li>
+        <li style="font-size:15px;">Medical device</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size: 18px; color: var(--blue);">Size</h3>
+      <ul class="dots" style="margin: 8px 0;">
+        <li style="font-size:15px;">10–50 systems (sweet spot)</li>
+        <li style="font-size:15px;">50+ systems (enterprise)</li>
+        <li style="font-size:15px;">$50M+ revenue typical</li>
+        <li style="font-size:15px;">2+ manufacturing sites</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size: 18px; color: var(--blue);">Trigger event</h3>
+      <ul class="dots" style="margin: 8px 0;">
+        <li style="font-size:15px;">Upcoming inspection</li>
+        <li style="font-size:15px;">QMSR transition (device)</li>
+        <li style="font-size:15px;">Vault renewal cycle</li>
+        <li style="font-size:15px;">CSV team turnover</li>
+        <li style="font-size:15px;">AI adoption mandate</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size: 18px; color: var(--blue);">Buyer</h3>
+      <ul class="dots" style="margin: 8px 0;">
+        <li style="font-size:15px;">Head of QA / VP CSV</li>
+        <li style="font-size:15px;">Director of Validation</li>
+        <li style="font-size:15px;">CIO / Head of Digital</li>
+        <li style="font-size:15px;">Compliance Officer</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 26px;">
+    <strong>Geographies in scope today:</strong> India (AWS ap-south-1
+    Mumbai · CDSCO · WHO-GMP), US (FDA), EU (EU GMP Annex 11 ·
+    EU AI Act), UK (MHRA). Roadmap covers APAC + LATAM in
+    next 6 months.
+  </div>
+  <span class="slide-num">07 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 8 — The partner pie ══════════════ -->
+<section class="slide">
+  <div class="eyebrow">The partner economics</div>
+  <h1>The <span class="accent">pie is bigger</span> than the software.</h1>
+  <p class="sub">
+    For every $1 of EVOLV software ARR, there's typically
+    $2–3 of attached services revenue available — and that
+    revenue is yours to keep.
+  </p>
+
+  <div class="grid-3" style="margin-top: 30px;">
+    <div class="card" style="background: linear-gradient(135deg,
+      rgba(0,127,255,0.04), white);">
+      <div class="metric">
+        <div class="val">$1×</div>
+        <div class="lbl">EVOLV software ARR</div>
+        <div class="note">Per-system, recurring. Partner margin
+          shared.</div>
+      </div>
+    </div>
+    <div class="card" style="background: linear-gradient(135deg,
+      rgba(50,205,50,0.04), white);">
+      <div class="metric">
+        <div class="val">$2–3×</div>
+        <div class="lbl">Implementation services</div>
+        <div class="note">Onboarding · integration · training ·
+          first-cycle validation. Partner-owned.</div>
+      </div>
+    </div>
+    <div class="card" style="background: linear-gradient(135deg,
+      rgba(245,158,11,0.04), white);">
+      <div class="metric">
+        <div class="val">$0.5×</div>
+        <div class="lbl">Annual managed services</div>
+        <div class="note">Ongoing validation operations.
+          Compounds yearly.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 30px; font-size: 17px;">
+    <strong>Example — one mid-size CDMO, 30 systems:</strong>
+    EVOLV ARR ~$240K (yours: revenue share TBD) ·
+    Implementation services ~$500–700K (yours: 100%) ·
+    Annual managed services ~$120K (yours: 100%). <br/>
+    Total partner take year-one: ~<strong>$650K–850K</strong>
+    on a single account.
+  </div>
+  <span class="slide-num">08 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 9 — Partnership models ═══════════ -->
+<section class="slide">
+  <div class="eyebrow">Models we're open to</div>
+  <h1><span class="accent">Multiple ways</span> we can work together — we don't lead with one structure.</h1>
+  <p class="sub">
+    The right shape depends on your delivery capacity, your
+    relationship depth in target accounts, and how you want to
+    show up to your buyers. All four are live for discussion.
+  </p>
+
+  <table class="partner-table">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Model</th>
+        <th style="width: 28%;">What you do</th>
+        <th style="width: 28%;">What we do</th>
+        <th style="width: 22%;">Best when</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Referral</strong></td>
+        <td>Warm intro · co-attend first call</td>
+        <td>Own the sales cycle · close · deliver</td>
+        <td>Low commitment · explore fit</td>
+      </tr>
+      <tr>
+        <td><strong>Reseller</strong></td>
+        <td>Own the customer relationship · invoice · upsell</td>
+        <td>Product · enablement · second-tier support</td>
+        <td>5+ warm logos · existing delivery muscle</td>
+      </tr>
+      <tr>
+        <td><strong>Co-sell + services attach</strong></td>
+        <td>Joint pitch · own implementation services</td>
+        <td>License · joint enablement · co-marketing</td>
+        <td><strong>Most common fit for services veterans</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Strategic advisor</strong></td>
+        <td>Open doors · brand endorsement · roadmap input</td>
+        <td>Equity slice · advisory comp · long-term alignment</td>
+        <td>3+ marquee names · long horizon</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="margin-top: 26px;">
+    We're <strong>not</strong> locked into a single model and
+    won't pressure one in the first conversation. Today is about
+    understanding your network and your delivery model.
+    Economics come in the second call.
+  </div>
+  <span class="slide-num">09 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 10 — Why partner with us ═════════ -->
+<section class="slide">
+  <div class="eyebrow">What's in it for a partner</div>
+  <h1>Why partner with EVOLV — <span class="accent">honestly</span>.</h1>
+  <p class="sub">
+    We're early. We're also building the product that the
+    legacy stack can't catch in time. Here's the trade we offer.
+  </p>
+
+  <div class="grid-2" style="margin-top: 28px;">
+    <div class="card">
+      <h3 style="color: var(--lime);">✓ What you get</h3>
+      <ul class="checks" style="margin-top: 14px;">
+        <li>Differentiated product nobody else carries (AI-native
+          CSV with audit-defensibility)</li>
+        <li>Big services attach pie — implementation and managed
+          services revenue is yours</li>
+        <li>Founding-partner status · pricing locks · co-marketing
+          and case-study rights</li>
+        <li>Roadmap influence — your customer feedback shapes
+          sprint priorities</li>
+        <li>Direct founder access — no enterprise-vendor latency</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color: var(--amber);">⚠ What we ask in return</h3>
+      <ul class="dots" style="margin-top: 14px;">
+        <li>Honest qualification of your network against our ICP
+          (don't oversell us into bad-fit accounts)</li>
+        <li>Joint discovery on the first 1–2 deals so we
+          calibrate together</li>
+        <li>Willingness to do a paid pilot before referring to
+          your top relationships</li>
+        <li>NDA + mutual deal-registration before
+          warm introductions</li>
+        <li>Patience — we're shipping fast but we're not Veeva
+          (yet)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="quote" style="border-color: var(--blue); margin-top: 26px;">
+    Early partners shape the product. Late partners
+    just resell it. Today is the early door.
+  </div>
+  <span class="slide-num">10 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 11 — Why now (urgency) ══════════ -->
+<section class="slide">
+  <div class="eyebrow">Why this window matters</div>
+  <h1>The <span class="accent">first AI-native CSV partner</span> in each region wins the next 5 years.</h1>
+  <p class="sub">
+    Veeva took 10 years to become the default. The next default
+    is being chosen now. Customers who pick their AI-native CSV
+    layer in 2026 will not switch again for a decade.
+  </p>
+
+  <div class="grid-2" style="margin-top: 28px;">
+    <div class="card">
+      <h3 style="color: var(--blue);">📅 The 18-month window</h3>
+      <p style="font-size: 17px; line-height: 1.55; color: var(--text);">
+        FDA CSA + PCCP + EU AI Act + QMSR transitions all
+        force a CSV stack re-evaluation across pharma in
+        2026–2027. Whoever shows up with the AI-native
+        answer in that window owns the default position.
+      </p>
+    </div>
+    <div class="card">
+      <h3 style="color: var(--lime);">🤝 The partner moat</h3>
+      <p style="font-size: 17px; line-height: 1.55; color: var(--text);">
+        In pharma, software gets bought because someone
+        the QA director trusts told them to buy it.
+        Trust-based intros compress an 18-month sale to
+        4 months. That compression is the partner moat —
+        and it's worth more than any feature.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top: 26px; font-size: 18px;">
+    <strong>The math for a partner:</strong> 3 named accounts in
+    your network × $650K year-one revenue × 5-year customer
+    lifetime ≈ <strong>$8–12M of attached services revenue</strong>
+    just from being early.
+  </div>
+  <span class="slide-num">11 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 12 — Roadmap ══════════════════════ -->
+<section class="slide">
+  <div class="eyebrow">Where we are · where we're going</div>
+  <h1>We ship in <span class="accent">2-week sprints</span> — 38 sprints in, here's where the next 6 months land.</h1>
+  <p class="sub">
+    Visibility for a partner: what's live today, what's coming,
+    and what milestones unlock new conversation themes with your customers.
+  </p>
+
+  <div class="grid-3" style="margin-top: 26px;">
+    <div class="card" style="border-color: var(--lime);">
+      <div style="font-size: 11px; font-weight: 700; color: var(--lime);
+        letter-spacing: 1px;">SHIPPED</div>
+      <h3 style="margin-top: 8px;">Now</h3>
+      <ul class="dots" style="margin-top: 8px;">
+        <li style="font-size: 14px;">8-phase V-model lifecycle</li>
+        <li style="font-size: 14px;">Validated State Engine (Sprint 37)</li>
+        <li style="font-size: 14px;">Regulatory Drift Agent (Sprint 38)</li>
+        <li style="font-size: 14px;">Living Traceability Matrix</li>
+        <li style="font-size: 14px;">Audit Trail + Inspection PDF</li>
+        <li style="font-size: 14px;">Agent Passports + Logic Archives</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color: var(--blue);">
+      <div style="font-size: 11px; font-weight: 700; color: var(--blue);
+        letter-spacing: 1px;">SPRINTS 39–44</div>
+      <h3 style="margin-top: 8px;">Next quarter</h3>
+      <ul class="dots" style="margin-top: 8px;">
+        <li style="font-size: 14px;">Recursive Learning loop
+          (evals → behaviour)</li>
+        <li style="font-size: 14px;">LLM-augmented drift detection
+          over corpus</li>
+        <li style="font-size: 14px;">MTP-as-runtime-constraint
+          layer</li>
+        <li style="font-size: 14px;">Sense Layer (telemetry from
+          customer instances)</li>
+        <li style="font-size: 14px;">Granular Rollback</li>
+        <li style="font-size: 14px;">Continuous Trusted Evals</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color: var(--amber);">
+      <div style="font-size: 11px; font-weight: 700; color: var(--amber);
+        letter-spacing: 1px;">2H 2026</div>
+      <h3 style="margin-top: 8px;">Strategic</h3>
+      <ul class="dots" style="margin-top: 8px;">
+        <li style="font-size: 14px;">Multi-tenant cloud GA</li>
+        <li style="font-size: 14px;">SOC 2 Type II</li>
+        <li style="font-size: 14px;">On-prem / single-tenant
+          deployment</li>
+        <li style="font-size: 14px;">Veeva Vault connector
+          (bi-directional)</li>
+        <li style="font-size: 14px;">SAP / LabWare integrations</li>
+        <li style="font-size: 14px;">Partner certification program</li>
+      </ul>
+    </div>
+  </div>
+  <span class="slide-num">12 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 13 — Questions we'd ask ═══════════ -->
+<section class="slide">
+  <div class="eyebrow">Today is mutual discovery</div>
+  <h1>Five questions <span class="accent">we'd love to explore</span> together.</h1>
+  <p class="sub">
+    First conversations work best when both sides ask. Here's
+    what we want to learn from you — and we'll happily field
+    yours in return.
+  </p>
+
+  <div style="margin-top: 30px;">
+    <div class="card" style="margin-bottom: 14px;
+      border-left: 4px solid var(--blue);">
+      <h3 style="font-size: 22px;">
+        <span style="color: var(--blue); margin-right: 12px;">1.</span>
+        What does your current portfolio of relationships look like
+        — names, sizes, geographies?
+      </h3>
+    </div>
+    <div class="card" style="margin-bottom: 14px;
+      border-left: 4px solid var(--blue);">
+      <h3 style="font-size: 22px;">
+        <span style="color: var(--blue); margin-right: 12px;">2.</span>
+        Which partnership structures have worked for you in the past
+        — with Veeva, ValGenesis, or others?
+      </h3>
+    </div>
+    <div class="card" style="margin-bottom: 14px;
+      border-left: 4px solid var(--blue);">
+      <h3 style="font-size: 22px;">
+        <span style="color: var(--blue); margin-right: 12px;">3.</span>
+        If you had to take EVOLV into one account tomorrow, who
+        would it be and why?
+      </h3>
+    </div>
+    <div class="card" style="margin-bottom: 14px;
+      border-left: 4px solid var(--blue);">
+      <h3 style="font-size: 22px;">
+        <span style="color: var(--blue); margin-right: 12px;">4.</span>
+        What's your team's delivery capacity if a customer wants
+        implementation services?
+      </h3>
+    </div>
+    <div class="card" style="margin-bottom: 14px;
+      border-left: 4px solid var(--blue);">
+      <h3 style="font-size: 22px;">
+        <span style="color: var(--blue); margin-right: 12px;">5.</span>
+        What's the one thing about our positioning that wouldn't
+        fly with your buyers?
+      </h3>
+    </div>
+  </div>
+  <span class="slide-num">13 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span></span>
+</section>
+
+<!-- ═══════════════════════════ SLIDE 14 — Next steps ═══════════════════ -->
+<section class="slide" style="background: var(--gradient-soft);">
+  <div class="eyebrow">If this conversation feels right</div>
+  <h1>A clear, <span class="accent">low-pressure</span> path to the next step.</h1>
+  <p class="sub">
+    No pitch close. Just a transparent sequence — each step
+    earns the next. You're free to step off at any point.
+  </p>
+
+  <div class="grid-2" style="margin-top: 30px;">
+    <div class="card">
+      <div style="font-size: 11px; font-weight: 700; color: var(--blue);
+        letter-spacing: 1px;">THIS WEEK</div>
+      <h3 style="margin-top: 8px;">Mutual NDA</h3>
+      <p style="font-size: 16px; line-height: 1.5; color: var(--muted);">
+        Sent within 48 hours. Lets us share customer-specific
+        details and you to discuss your accounts openly.
+      </p>
+    </div>
+    <div class="card">
+      <div style="font-size: 11px; font-weight: 700; color: var(--blue);
+        letter-spacing: 1px;">NEXT 2 WEEKS</div>
+      <h3 style="margin-top: 8px;">Partner enablement pack</h3>
+      <p style="font-size: 16px; line-height: 1.5; color: var(--muted);">
+        Partner deck · ICP qualification worksheet · objection
+        library · pricing model framework · demo script.
+      </p>
+    </div>
+    <div class="card">
+      <div style="font-size: 11px; font-weight: 700; color: var(--blue);
+        letter-spacing: 1px;">WITHIN 30 DAYS</div>
+      <h3 style="margin-top: 8px;">Joint discovery call</h3>
+      <p style="font-size: 16px; line-height: 1.5; color: var(--muted);">
+        One named account from your network · we attend with you ·
+        calibrate the positioning live · pressure-test the partnership.
+      </p>
+    </div>
+    <div class="card">
+      <div style="font-size: 11px; font-weight: 700; color: var(--blue);
+        letter-spacing: 1px;">60–90 DAYS</div>
+      <h3 style="margin-top: 8px;">First paid pilot</h3>
+      <p style="font-size: 16px; line-height: 1.5; color: var(--muted);">
+        5-system pilot · 6 weeks · signed scope · the moment
+        partnership economics get formalised based on
+        real performance.
+      </p>
+    </div>
+  </div>
+
+  <div style="margin-top: 40px; padding: 26px;
+    background: white; border-radius: 14px;
+    text-align: center; border: 2px solid var(--lime);">
+    <div style="font-size: 14px; color: var(--muted); font-weight: 600;
+      letter-spacing: 1px; margin-bottom: 10px;">
+      THE ONLY ASK TODAY
+    </div>
+    <div style="font-size: 26px; font-weight: 700; color: var(--text);
+      line-height: 1.3;">
+      Did this conversation make you <span class="accent">want
+      a second one?</span>
+    </div>
+  </div>
+
+  <span class="slide-num">14 / 14</span>
+  <span class="slide-brand"><span>EVOLV</span> · WingstarTech Inc.
+    · Building the Validation Factory</span>
+</section>
+
+<!-- ── Nav ─────────────────────────────────────────────── -->
+<div class="nav">
+  <button onclick="window.print()">⎙ Print / PDF</button>
+  <button onclick="prevSlide()">← Prev</button>
+  <span class="nav-info" id="nav-info">1 / 14</span>
+  <button onclick="nextSlide()">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let idx = 0;
+  const goTo = i => {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('nav-info').textContent =
+      `${idx + 1} / ${slides.length}`;
+  };
+  const nextSlide = () => goTo(idx + 1);
+  const prevSlide = () => goTo(idx - 1);
+  window.nextSlide = nextSlide;
+  window.prevSlide = prevSlide;
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault(); nextSlide();
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); prevSlide();
+    }
+    if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+    if (e.key === 'End')  { e.preventDefault(); goTo(slides.length - 1); }
+  });
+
+  // Update nav-info as user scrolls
+  let scrollTimer;
+  window.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const mid = window.scrollY + window.innerHeight / 2;
+      slides.forEach((s, i) => {
+        const top = s.offsetTop;
+        const bot = top + s.offsetHeight;
+        if (mid >= top && mid < bot) {
+          idx = i;
+          document.getElementById('nav-info').textContent =
+            `${i + 1} / ${slides.length}`;
+        }
+      });
+    }, 80);
+  });
+</script>
+</body>
+</html>

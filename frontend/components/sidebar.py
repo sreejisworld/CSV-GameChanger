@@ -22,6 +22,7 @@ NAV_GROUPS: list[tuple[str, list[tuple[str, str, str]]]] = [
     ("ANALYSIS", [
         ("3", "fa-scale-balanced",      "Risk Assessment"),
         ("4", "fa-magnifying-glass",    "Gap Analysis"),
+        ("17", "fa-robot",              "AI Readiness"),
         ("5", "fa-clipboard-list",      "Audit Logs"),
     ]),
     ("WORKFLOW", [

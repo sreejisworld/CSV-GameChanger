@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EVOLV | The Validation Factory</title>
+<meta name="description" content="The first AI-native CSV platform built for GAMP 5, 21 CFR Part 11, and FDA QMSR. Generate compliant validation documentation in minutes, not months." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Force scroll when embedded in Durable / iframe containers */
+  html, body {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    height: auto !important;
+    min-height: 100% !important;
+  }
+
+  :root {
+    --blue:    #007FFF;
+    --lime:    #32CD32;
+    --amber:   #f59e0b;
+    --red:     #ef4444;
+    --bg:      #000000;
+    --bg2:     #0a0a0f;
+    --card:    #0f0f1a;
+    --border:  rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --muted:   #64748b;
+    --sub:     #94a3b8;
+    --text:    #f1f5f9;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html {
+    /* scroll-behavior: smooth; — handled via JS to avoid Next.js router conflict */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── Utility ─────────────────────────────────────────────── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .grad-text {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--lime) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* fade-up animation */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  .delay-1 { transition-delay: 0.1s; }
+  .delay-2 { transition-delay: 0.2s; }
+  .delay-3 { transition-delay: 0.3s; }
+  .delay-4 { transition-delay: 0.4s; }
+
+  /* ── Nav ─────────────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+    height: 60px;
+    display: flex; align-items: center;
+    background: rgba(0,0,0,0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto; padding: 0 24px;
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+  .nav-logo-mark {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--blue), var(--lime));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; color: #000;
+  }
+  .nav-logo-text {
+    font-size: 15px; font-weight: 700; color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .nav-logo-sub {
+    font-size: 10px; font-weight: 400; color: var(--muted);
+    letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex; gap: 28px; list-style: none;
+  }
+  .nav-links a {
+    font-size: 13px; font-weight: 500; color: var(--sub);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--blue); color: #fff;
+    border: none; border-radius: 8px;
+    padding: 8px 18px; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    transition: opacity 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* ── Hero ────────────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative; overflow: hidden;
+  }
+
+  /* animated gradient orbs */
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle,
+      rgba(0,127,255,0.18) 0%,
+      transparent 70%);
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    animation: pulse-orb 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle,
+      rgba(50,205,50,0.10) 0%,
+      transparent 70%);
+    bottom: 0; right: 10%;
+    animation: pulse-orb 8s ease-in-out 2s infinite;
+    pointer-events: none;
+  }
+  @keyframes pulse-orb {
+    0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+    50%       { opacity: 0.6; transform: translateX(-50%) scale(1.12); }
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--blue);
+    background: rgba(0,127,255,0.10);
+    border: 1px solid rgba(0,127,255,0.25);
+    border-radius: 50px; padding: 5px 14px;
+    margin-bottom: 28px;
+  }
+  .hero-eyebrow-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--lime); animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+
+  .hero h1 {
+    font-size: clamp(44px, 7vw, 84px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 12px;
+    max-width: 900px;
+  }
+
+  .hero-sub-title {
+    font-size: clamp(18px, 2.5vw, 26px);
+    font-weight: 600;
+    color: var(--sub);
+    letter-spacing: -0.5px;
+    margin-bottom: 24px;
+  }
+
+  .hero p {
+    font-size: clamp(15px, 1.8vw, 18px);
+    color: var(--sub);
+    max-width: 580px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 56px;
+  }
+  .btn-primary {
+    background: var(--blue); color: #fff;
+    padding: 14px 28px; border-radius: 10px;
+    font-size: 15px; font-weight: 600;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: #0070e8; transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0,127,255,0.35); }
+
+  .btn-secondary {
+    background: transparent; color: var(--text);
+    padding: 14px 28px; border-radius: 10px;
+    font-size: 15px; font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--border2); cursor: pointer;
+    transition: all 0.2s; display: inline-block;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.3);
+    transform: translateY(-2px); }
+
+  .hero-reg-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  }
+  .reg-badge {
+    font-size: 10px; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 10px;
+  }
+
+  /* ── Section commons ─────────────────────────────────────── */
+  section {
+    padding: 120px 0;
+  }
+  .section-eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--blue);
+    margin-bottom: 16px;
+  }
+  .section-headline {
+    font-size: clamp(32px, 4.5vw, 52px);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -1.5px; margin-bottom: 16px;
+    max-width: 700px;
+  }
+  .section-sub {
+    font-size: 17px; color: var(--sub);
+    line-height: 1.7; max-width: 540px;
+    margin-bottom: 64px;
+  }
+
+  /* ── Problem ─────────────────────────────────────────────── */
+  .problem-bg {
+    background: linear-gradient(180deg,
+      transparent 0%, rgba(10,10,15,0.8) 50%, transparent 100%);
+  }
+  .problem-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .problem-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .problem-card:hover {
+    border-color: rgba(239,68,68,0.4);
+    transform: translateY(-4px);
+  }
+  .problem-icon {
+    font-size: 28px; margin-bottom: 14px;
+  }
+  .problem-card h3 {
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 8px; color: var(--text);
+  }
+  .problem-card p {
+    font-size: 13px; color: var(--sub); line-height: 1.65;
+  }
+
+  /* ── Capabilities ────────────────────────────────────────── */
+  .caps-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+  }
+  .cap-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 36px;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .cap-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--lime));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .cap-card:hover { border-color: rgba(0,127,255,0.3);
+    transform: translateY(-4px); }
+  .cap-card:hover::before { opacity: 1; }
+
+  .cap-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(0,127,255,0.12);
+    border: 1px solid rgba(0,127,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 20px;
+  }
+  .cap-card h3 {
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 10px; letter-spacing: -0.5px;
+  }
+  .cap-card p {
+    font-size: 14px; color: var(--sub); line-height: 1.7;
+    margin-bottom: 18px;
+  }
+  .cap-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cap-tag {
+    font-size: 10px; font-weight: 600;
+    color: var(--muted); background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 3px 8px; letter-spacing: 0.3px;
+  }
+
+  /* ── Demos ───────────────────────────────────────────────── */
+  .demos-bg { background: var(--bg2); }
+  .demos-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    margin-bottom: 48px;
+  }
+  .demo-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .demo-card:hover { transform: translateY(-6px);
+    border-color: rgba(0,127,255,0.35); }
+
+  .demo-video-wrap {
+    position: relative; padding-bottom: 56.25%;
+    background: #000;
+  }
+  .demo-video-wrap iframe {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; border: none;
+  }
+  .demo-coming-soon {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0a0a0f, #0f0f1a);
+    gap: 10px;
+  }
+  .demo-coming-soon .cs-icon {
+    font-size: 36px; opacity: 0.5;
+  }
+  .demo-coming-soon p {
+    font-size: 12px; font-weight: 600;
+    color: var(--muted); letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .demo-coming-soon span {
+    font-size: 11px; color: var(--blue);
+    background: rgba(0,127,255,0.1);
+    border: 1px solid rgba(0,127,255,0.25);
+    border-radius: 50px; padding: 3px 10px;
+  }
+
+  .demo-info { padding: 20px 22px 24px; }
+  .demo-num {
+    font-size: 10px; font-weight: 700;
+    color: var(--blue); letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .demo-info h3 {
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 7px; letter-spacing: -0.3px;
+  }
+  .demo-info p {
+    font-size: 12px; color: var(--sub); line-height: 1.6;
+  }
+
+  .demo-live-cta {
+    text-align: center;
+    background: linear-gradient(135deg,
+      rgba(0,127,255,0.08), rgba(50,205,50,0.06));
+    border: 1px solid rgba(0,127,255,0.2);
+    border-radius: 20px; padding: 40px;
+  }
+  .demo-live-cta h3 {
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 8px; letter-spacing: -0.5px;
+  }
+  .demo-live-cta p {
+    font-size: 14px; color: var(--sub); margin-bottom: 24px;
+  }
+
+  /* ── Personas ────────────────────────────────────────────── */
+  .personas-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .persona-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .persona-card:hover { transform: translateY(-4px);
+    border-color: rgba(50,205,50,0.3); }
+
+  .persona-role {
+    font-size: 11px; font-weight: 700;
+    color: var(--lime); letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .persona-card h3 {
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 14px; letter-spacing: -0.4px;
+  }
+  .persona-card p {
+    font-size: 13px; color: var(--sub); line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .persona-wins { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .persona-wins li {
+    font-size: 12px; color: var(--sub);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .persona-wins li::before {
+    content: '✓'; color: var(--lime); font-weight: 700;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* ── Regulatory trust strip ──────────────────────────────── */
+  .trust-bg { background: var(--bg2); }
+  .trust-strip {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  }
+  .trust-badge {
+    font-size: 12px; font-weight: 600;
+    color: var(--sub); letter-spacing: 0.3px;
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 8px; padding: 8px 16px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .trust-badge:hover { border-color: rgba(0,127,255,0.4);
+    color: var(--text); }
+
+  /* ── Early Access ────────────────────────────────────────── */
+  .access-wrap {
+    max-width: 560px; margin: 0 auto; text-align: center;
+  }
+  .access-wrap .section-headline { max-width: 100%; }
+  .access-wrap .section-sub { max-width: 100%; margin-left: auto; margin-right: auto; }
+
+  .access-form {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 20px; padding: 36px;
+    text-align: left; margin-top: 48px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px;
+    margin-bottom: 14px; }
+  .form-group label {
+    font-size: 11px; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border2);
+    border-radius: 10px; padding: 11px 14px;
+    font-size: 14px; color: var(--text);
+    font-family: inherit; outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: var(--muted); }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: rgba(0,127,255,0.5);
+    background: rgba(0,127,255,0.04);
+  }
+  .form-group select { appearance: none; cursor: pointer; }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-group select option { background: #0f0f1a; }
+  .form-submit {
+    width: 100%; padding: 14px;
+    background: var(--blue); color: #fff;
+    border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    transition: all 0.2s; margin-top: 6px;
+  }
+  .form-submit:hover { background: #0070e8;
+    box-shadow: 0 8px 28px rgba(0,127,255,0.4); }
+  .form-note {
+    text-align: center; font-size: 11px; color: var(--muted);
+    margin-top: 14px;
+  }
+
+  /* ── Footer ──────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 24px;
+    text-align: center;
+  }
+  .footer-logo {
+    font-size: 18px; font-weight: 800;
+    letter-spacing: -0.5px; margin-bottom: 8px;
+  }
+  .footer-sub {
+    font-size: 12px; color: var(--muted); margin-bottom: 24px;
+  }
+  .footer-links {
+    display: flex; gap: 24px; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 28px;
+  }
+  .footer-links a {
+    font-size: 13px; color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--text); }
+  .footer-copy {
+    font-size: 11px; color: var(--muted);
+  }
+
+  /* ── Divider ─────────────────────────────────────────────── */
+  .neon-line {
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent, var(--blue), var(--lime), transparent);
+    opacity: 0.25;
+  }
+
+  /* ── Mobile ──────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .problem-grid,
+    .caps-grid,
+    .demos-grid,
+    .personas-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .hero h1 { letter-spacing: -1px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-inner">
+    <a href="javascript:void(0)" class="nav-logo">
+      <div class="nav-logo-mark">E</div>
+      <div>
+        <div class="nav-logo-text">EVOLV</div>
+        <div class="nav-logo-sub">The Validation Factory</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#platform">Platform</a></li>
+      <li><a href="#demos">Demos</a></li>
+      <li><a href="#for-you">Who It's For</a></li>
+      <li><a href="#access">Early Access</a></li>
+    </ul>
+    <a href="#access" class="nav-cta">Request Access</a>
+  </div>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-eyebrow fade-up">
+    <span class="hero-eyebrow-dot"></span>
+    Now accepting early access partners
+  </div>
+
+  <h1 class="fade-up delay-1">
+    Validation that moves<br>
+    at the speed of <span class="grad-text">science.</span>
+  </h1>
+
+  <p class="hero-sub-title fade-up delay-2">EVOLV | The Validation Factory</p>
+
+  <p class="fade-up delay-2">
+    The first AI-native Computer System Validation platform built for
+    GAMP 5, 21 CFR Part 11, and FDA QMSR. Generate compliant URS,
+    automate risk assessment, and govern AI model changes —
+    in minutes, not months.
+  </p>
+
+  <div class="hero-ctas fade-up delay-3">
+    <a href="#access" class="btn-primary">Request Early Access</a>
+    <a href="https://evolvplatform.streamlit.app/" target="_blank"
+       class="btn-secondary">▶ Try Live Demo</a>
+  </div>
+
+  <div class="hero-reg-strip fade-up delay-4">
+    <span class="reg-badge">GAMP 5</span>
+    <span class="reg-badge">21 CFR Part 11</span>
+    <span class="reg-badge">21 CFR Part 820 QMSR</span>
+    <span class="reg-badge">ISO 13485:2016</span>
+    <span class="reg-badge">FDA PCCP Guidance Aug 2025</span>
+    <span class="reg-badge">GMP Annex 11</span>
+    <span class="reg-badge">EU GMP</span>
+  </div>
+</section>
+
+<div class="neon-line"></div>
+
+<!-- ── Problem ────────────────────────────────────────────────────── -->
+<section>
+  <div class="container">
+    <p class="section-eyebrow fade-up">The Problem</p>
+    <h2 class="section-headline fade-up delay-1">
+      CSV validation still runs on<br>
+      spreadsheets and email chains.
+    </h2>
+    <p class="section-sub fade-up delay-2">
+      Life sciences teams spend months on documentation that should take days.
+      Regulatory guidance has changed. Most platforms haven't.
+    </p>
+
+    <div class="problem-grid">
+      <div class="problem-card fade-up delay-1">
+        <div class="problem-icon">📋</div>
+        <h3>Weeks to generate a URS</h3>
+        <p>Requirements written manually in Word, reviewed in meetings,
+           rewritten after audit findings. No regulatory traceability.
+           No version control. Just documents.</p>
+      </div>
+      <div class="problem-card fade-up delay-2">
+        <div class="problem-icon">⚠️</div>
+        <h3>Regulations change. VMPs don't.</h3>
+        <p>FDA's QMSR replaced the QSR on February 2, 2026.
+           The PCCP final guidance landed August 2025.
+           Most validation plans still cite rules that no longer exist.</p>
+      </div>
+      <div class="problem-card fade-up delay-3">
+        <div class="problem-icon">🤖</div>
+        <h3>AI in GxP with no governance</h3>
+        <p>Drug interaction predictors and defect classifiers are being
+           deployed with no PCCP, no change control, no audit trail.
+           FDA inspectors are starting to notice.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-line"></div>
+
+<!-- ── Platform ───────────────────────────────────────────────────── -->
+<section id="platform">
+  <div class="container">
+    <p class="section-eyebrow fade-up">The Platform</p>
+    <h2 class="section-headline fade-up delay-1">
+      One platform.<br>The entire validation lifecycle.
+    </h2>
+    <p class="section-sub fade-up delay-2">
+      From first requirement to post-market governance — every step
+      compliant, auditable, and powered by AI that knows GAMP 5.
+    </p>
+
+    <div class="caps-grid">
+      <div class="cap-card fade-up delay-1">
+        <div class="cap-icon">📄</div>
+        <h3>Validation Factory</h3>
+        <p>Generate GAMP 5-compliant URS from plain English.
+           SMART refinement, PCCP verification, UR/FR decomposition,
+           CSA test scripts, and PDF export with e-signature — in one
+           guided workflow. What took days takes minutes.</p>
+        <div class="cap-tags">
+          <span class="cap-tag">URS Generation</span>
+          <span class="cap-tag">SMART Refinement</span>
+          <span class="cap-tag">UR/FR Decomposition</span>
+          <span class="cap-tag">CSA Test Scripts</span>
+          <span class="cap-tag">PDF + E-Signature</span>
+        </div>
+      </div>
+
+      <div class="cap-card fade-up delay-2">
+        <div class="cap-icon">🔄</div>
+        <h3>Change Control</h3>
+        <p>ServiceNow change requests cross-referenced against your
+           system portfolio in real time. GxP classification, GAMP-aware
+           risk calculation using Severity × Occurrence × Detectability,
+           and automatic revalidation flags. No spreadsheet required.</p>
+        <div class="cap-tags">
+          <span class="cap-tag">ServiceNow Integration</span>
+          <span class="cap-tag">GxP Classification</span>
+          <span class="cap-tag">GAMP Risk Matrix</span>
+          <span class="cap-tag">Revalidation Flags</span>
+        </div>
+      </div>
+
+      <div class="cap-card fade-up delay-1">
+        <div class="cap-icon">🤖</div>
+        <h3>AI Model Governance</h3>
+        <p>Validated AI models treated as GAMP Category 5 assets.
+           PCCP-aware change assessment aligned to FDA final guidance
+           August 2025. Human-in-the-loop approval queue with
+           21 CFR Part 11 compliant audit trail.</p>
+        <div class="cap-tags">
+          <span class="cap-tag">PCCP Assessment</span>
+          <span class="cap-tag">HITL Governance</span>
+          <span class="cap-tag">FDA Aug 2025</span>
+          <span class="cap-tag">21 CFR Part 11</span>
+        </div>
+      </div>
+
+      <div class="cap-card fade-up delay-2">
+        <div class="cap-icon">📊</div>
+        <h3>Portfolio Dashboard</h3>
+        <p>Every system, every site, every phase — one view. RAG status,
+           action items, regulatory due dates. Register new systems with
+           GxP classification and track their full validation journey
+           from plan to monitor. Built for QA Heads and CTOs.</p>
+        <div class="cap-tags">
+          <span class="cap-tag">RAG Status</span>
+          <span class="cap-tag">System Registry</span>
+          <span class="cap-tag">Lifecycle Tracking</span>
+          <span class="cap-tag">Multi-Site</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-line"></div>
+
+<!-- ── Demos ───────────────────────────────────────────────────────── -->
+<section class="demos-bg" id="demos">
+  <div class="container">
+    <p class="section-eyebrow fade-up">See It In Action</p>
+    <h2 class="section-headline fade-up delay-1">
+      Watch EVOLV handle in 4 minutes<br>
+      what takes your team weeks.
+    </h2>
+    <p class="section-sub fade-up delay-2">
+      Three real workflows. No voiceover scripts. No slides.
+      Just the platform doing what it's built to do.
+    </p>
+
+    <div class="demos-grid">
+
+      <!-- Demo 1 -->
+      <div class="demo-card fade-up delay-1">
+        <div class="demo-video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/XVBMkAB8OPQ"
+            title="EVOLV Demo 1 — Portfolio Dashboard"
+            allow="accelerometer; autoplay; clipboard-write;
+                   encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="demo-info">
+          <p class="demo-num">Demo 01</p>
+          <h3>Portfolio Dashboard</h3>
+          <p>Your entire validated system landscape — GAMP category,
+             GxP status, risk level, revalidation due dates — in one
+             view. Built for QA Heads and CTOs who need portfolio-wide
+             compliance visibility instantly.</p>
+        </div>
+      </div>
+
+      <!-- Demo 2 -->
+      <div class="demo-card fade-up delay-2">
+        <div class="demo-video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/2zU4eyjfSBM"
+            title="EVOLV Demo 2 — Change Control"
+            allow="accelerometer; autoplay; clipboard-write;
+                   encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="demo-info">
+          <p class="demo-num">Demo 02</p>
+          <h3>Change Control &amp; GxP Classification</h3>
+          <p>ServiceNow CR received → portfolio cross-reference →
+             GAMP risk calculation → revalidation decision. Automatic.</p>
+        </div>
+      </div>
+
+      <!-- Demo 3 -->
+      <div class="demo-card fade-up delay-3">
+        <div class="demo-video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/rpNbtdc7qZo"
+            title="EVOLV Demo 3 — AI Model Governance"
+            allow="accelerometer; autoplay; clipboard-write;
+                   encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="demo-info">
+          <p class="demo-num">Demo 03</p>
+          <h3>AI Model Governance</h3>
+          <p>AI model change in a validated system → PCCP assessment →
+             Governance Hub → human-in-the-loop approval → 21 CFR Part 11
+             audit trail. Built for FDA's final guidance (Aug 2025).</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Live demo CTA -->
+    <div class="demo-live-cta fade-up">
+      <h3>Try the Validation Factory — live, right now.</h3>
+      <p>Generate a real GAMP 5-compliant URS from your own requirement.
+         No login required.</p>
+      <a href="https://evolvplatform.streamlit.app/" target="_blank"
+         class="btn-primary">
+        ▶ Open Live Demo
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="neon-line"></div>
+
+<!-- ── Personas ────────────────────────────────────────────────────── -->
+<section id="for-you">
+  <div class="container">
+    <p class="section-eyebrow fade-up">Built For</p>
+    <h2 class="section-headline fade-up delay-1">
+      EVOLV speaks the language<br>of regulated industries.
+    </h2>
+    <p class="section-sub fade-up delay-2">
+      Whether you're defending a validation package in an inspection or
+      governing 150 systems across 25 sites — EVOLV gives you the records
+      to back it up.
+    </p>
+
+    <div class="personas-grid">
+      <div class="persona-card fade-up delay-1">
+        <p class="persona-role">🧪 QA Head · CSV Manager</p>
+        <h3>Stop writing in Word. Start validating.</h3>
+        <p>EVOLV generates, verifies, and manages your entire validation
+           portfolio with a complete audit trail FDA inspectors can
+           review on the spot.</p>
+        <ul class="persona-wins">
+          <li>URS from plain English in minutes</li>
+          <li>SMART requirements, auto-verified against GAMP 5</li>
+          <li>Full lifecycle tracking — Plan to Monitor</li>
+          <li>Audit-ready PDFs with e-signature</li>
+        </ul>
+      </div>
+
+      <div class="persona-card fade-up delay-2">
+        <p class="persona-role">📋 VP Regulatory Affairs</p>
+        <h3>FDA updated the rules. EVOLV already knows.</h3>
+        <p>QMSR is mandatory. PCCP guidance is final. EVOLV cites the
+           right regulations, routes the right changes, and produces
+           the records you need when an inspector walks in.</p>
+        <ul class="persona-wins">
+          <li>Aligned to FDA PCCP Guidance Aug 18, 2025</li>
+          <li>21 CFR Part 820 QMSR / ISO 13485:2016</li>
+          <li>SHA-256 tamper-evident audit trail</li>
+          <li>21 CFR Part 11 electronic records</li>
+        </ul>
+      </div>
+
+      <div class="persona-card fade-up delay-3">
+        <p class="persona-role">💻 CTO · CDO</p>
+        <h3>Your AI models are GAMP Cat 5 assets.</h3>
+        <p>EVOLV gives you the governance infrastructure to deploy AI in
+           GxP contexts without regulatory exposure — with a full HITL
+           approval layer and immutable decision records.</p>
+        <ul class="persona-wins">
+          <li>AI model registry with version history</li>
+          <li>PCCP-aware change assessment</li>
+          <li>Human-in-the-loop governance hub</li>
+          <li>Portfolio-wide RAG visibility</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="neon-line"></div>
+
+<!-- ── Regulatory Trust ────────────────────────────────────────────── -->
+<section class="trust-bg" style="padding: 64px 0;">
+  <div class="container">
+    <p class="section-eyebrow fade-up" style="text-align:center;
+       margin-bottom:24px;">
+      Regulatory Coverage
+    </p>
+    <div class="trust-strip fade-up">
+      <span class="trust-badge">GAMP 5 (5th Edition)</span>
+      <span class="trust-badge">21 CFR Part 11</span>
+      <span class="trust-badge">21 CFR Part 820 QMSR</span>
+      <span class="trust-badge">ISO 13485:2016</span>
+      <span class="trust-badge">FDA PCCP Guidance Aug 18, 2025</span>
+      <span class="trust-badge">GMP Annex 11</span>
+      <span class="trust-badge">EU GMP</span>
+      <span class="trust-badge">GLP</span>
+      <span class="trust-badge">ISO 17025</span>
+      <span class="trust-badge">GDPR</span>
+      <span class="trust-badge">21 CFR Part 820.35 QMSR</span>
+      <span class="trust-badge">FDA CSA Guidance 2022</span>
+    </div>
+  </div>
+</section>
+
+<div class="neon-line"></div>
+
+<!-- ── Early Access ────────────────────────────────────────────────── -->
+<section id="access">
+  <div class="container">
+    <div class="access-wrap">
+      <p class="section-eyebrow fade-up">Early Access</p>
+      <h2 class="section-headline fade-up delay-1">
+        Join our first cohort of life sciences partners.
+      </h2>
+      <p class="section-sub fade-up delay-2">
+        We're working with a small group of pharma and biotech companies
+        before general availability. Early access partners get priority
+        onboarding, direct access to the founding team, and
+        founding-tier pricing locked in permanently.
+      </p>
+    </div>
+
+    <!-- ─────────────────────────────────────────────────────────────
+         FORM: Replace the action URL with your Formspree endpoint.
+         1. Go to formspree.io and sign up free
+         2. Create a new form → copy your endpoint (looks like
+            https://formspree.io/f/xabcdefg)
+         3. Replace action="#" below with that URL
+    ──────────────────────────────────────────────────────────────── -->
+    <form class="access-form fade-up" id="accessForm" action="https://formspree.io/f/mwvwbjdr" method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" placeholder="Jane Smith" required />
+        </div>
+        <div class="form-group">
+          <label>Company</label>
+          <input type="text" name="company" placeholder="Pharma Co." required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Work Email</label>
+          <input type="email" name="email" placeholder="jane@company.com" required />
+        </div>
+        <div class="form-group">
+          <label>Your Role</label>
+          <select name="role" required>
+            <option value="" disabled selected>Select your role</option>
+            <option>QA Head / CSV Manager</option>
+            <option>VP Regulatory Affairs</option>
+            <option>CTO / CDO</option>
+            <option>Validation Engineer</option>
+            <option>Regulatory Affairs</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Biggest CSV / Validation challenge right now?</label>
+        <textarea name="challenge"
+          placeholder="e.g. We spend 3 months generating URS for every new system…">
+        </textarea>
+      </div>
+
+      <button type="submit" class="form-submit">
+        Request Early Access →
+      </button>
+      <p class="form-note">
+        🔒 &nbsp;We'll respond within 1 business day.
+        Your information is never shared.
+      </p>
+    </form>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">
+    <span class="grad-text">EVOLV</span> | The Validation Factory
+  </div>
+  <p class="footer-sub">Powered by EVOLV · A WingstarTech Inc. Product</p>
+  <div class="footer-links">
+    <a href="#platform">Platform</a>
+    <a href="#demos">Demos</a>
+    <a href="https://evolvplatform.streamlit.app/" target="_blank">Live Demo</a>
+    <a href="#access">Early Access</a>
+    <a href="mailto:contact@evolifeval.com">Contact</a>
+  </div>
+  <p class="footer-copy">© 2026 WingstarTech Inc. All rights reserved.</p>
+</footer>
+
+<script>
+(function () {
+  try {
+    // Scroll animations
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-up').forEach(function (el) {
+      observer.observe(el);
+    });
+
+    // Intercept all internal anchor (#) links — prevent Next.js router from
+    // grabbing the hash change and causing the scroll fight
+    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var targetId = link.getAttribute('href').slice(1);
+        if (!targetId) return;
+        var target = document.getElementById(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Nav background on scroll
+    var nav = document.querySelector('nav');
+    window.addEventListener('scroll', function () {
+      nav.style.background = window.scrollY > 40
+        ? 'rgba(0,0,0,0.92)' : 'rgba(0,0,0,0.72)';
+    });
+
+    // Form submission placeholder
+    var form = document.getElementById('accessForm');
+    if (form) {
+      form.addEventListener('submit', function () {
+        var btn = form.querySelector('.form-submit');
+        btn.textContent = 'Submitting\u2026';
+        btn.disabled = true;
+      });
+    }
+  } catch (err) {
+    // Silently catch errors to avoid conflicts with host platform JS
+  }
+})();
+</script>
+
+</body>
+</html>

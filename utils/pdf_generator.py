@@ -7,6 +7,8 @@ page for 21 CFR Part 11 compliance.
 
 :requirement: URS-7.3 - Output URS as formatted document.
 :requirement: URS-18.1 - Generate combined Validation Report.
+:requirement: URS-53.13 - Generate signed AI Readiness
+              Assessment PDF deliverable.
 """
 
 from datetime import datetime, timezone
@@ -259,7 +261,7 @@ def generate_urs_pdf(
         new_x="LMARGIN", new_y="NEXT",
     )
 
-    return pdf.output()
+    return bytes(pdf.output())
 
 
 def _section_heading(pdf: FPDF, title: str) -> None:
@@ -760,4 +762,523 @@ def generate_validation_report_pdf(
         new_x="LMARGIN", new_y="NEXT",
     )
 
-    return pdf.output()
+    return bytes(pdf.output())
+
+
+# ---------------------------------------------------------------
+# AI Validation Readiness Assessment PDF
+# ---------------------------------------------------------------
+
+SCORE_COLOURS = {
+    "good": (6, 95, 70),
+    "warn": (146, 64, 14),
+    "bad": (185, 28, 28),
+}
+
+
+def _latin1(text: Any) -> str:
+    """Make text safe for the fpdf2 core fonts."""
+    cleaned = (
+        str(text)
+        .replace("—", "-")
+        .replace("–", "-")
+        .replace("’", "'")
+        .replace("“", '"')
+        .replace("”", '"')
+        .replace("…", "...")
+        .replace(" ", " ")
+    )
+    return cleaned.encode("latin-1", "replace").decode(
+        "latin-1"
+    )
+
+
+def _score_band(score: float) -> Tuple[int, int, int]:
+    """Map a readiness score to its display colour."""
+    if score >= 80.0:
+        return SCORE_COLOURS["good"]
+    if score >= 50.0:
+        return SCORE_COLOURS["warn"]
+    return SCORE_COLOURS["bad"]
+
+
+def _truncate(text: str, limit: int) -> str:
+    """Shorten text for a fixed-width table cell."""
+    value = _latin1(text)
+    if len(value) <= limit:
+        return value
+    return value[: limit - 3].rstrip() + "..."
+
+
+def generate_readiness_report_pdf(
+    report: Dict[str, Any],
+    signer_name: str,
+    meaning: str = "Approval of AI Readiness Assessment",
+) -> bytes:
+    """Generate the AI Validation Readiness Assessment PDF.
+
+    Renders the portfolio report produced by
+    ``Agents.readiness_agent.ReadinessAgent.assess_portfolio``
+    into the signed client deliverable for an AI Validation
+    Readiness Sprint.
+
+    Structure:
+
+    * Page 1 - Cover, portfolio score and distribution
+    * Page 2 - Critical findings
+    * Page 3 - System classification table (landscape)
+    * Page 4 - Remediation roadmap (landscape)
+    * Page 5 - Regulatory basis and status register
+    * Page 6 - Manifestation of Signature
+
+    :param report: Portfolio report dict from ReadinessAgent.
+    :param signer_name: Full name of the approver.
+    :param meaning: Meaning of the electronic signature.
+    :return: The PDF file as bytes.
+    :requirement: URS-53.13 - Generate a signed AI Readiness
+                  Assessment PDF deliverable.
+    """
+    doc_id = str(report.get("assessment_id", "AIRA"))
+    pdf = _ValidationReportPDF(doc_id)
+    pdf.set_auto_page_break(auto=True, margin=18)
+    pdf.set_title("AI Validation Readiness Assessment")
+    pdf.alias_nb_pages()
+
+    client = _latin1(report.get("client_name", "Client"))
+    score = float(report.get("portfolio_score", 0.0))
+
+    # ===========================================================
+    # Page 1 - Cover
+    # ===========================================================
+    pdf.add_page(orientation="P")
+    pdf.ln(2)
+    pdf.set_font("Helvetica", "B", 20)
+    pdf.set_text_color(*NAVY)
+    pdf.multi_cell(
+        0, 10,
+        "AI Validation Readiness Assessment",
+        new_x="LMARGIN", new_y="NEXT",
+    )
+    pdf.set_font("Helvetica", "", 12)
+    pdf.set_text_color(*DARK_TEXT)
+    pdf.cell(
+        0, 8, client,
+        new_x="LMARGIN", new_y="NEXT",
+    )
+    pdf.ln(4)
+
+    # Headline score block
+    band = _score_band(score)
+    pdf.set_fill_color(*band)
+    pdf.set_draw_color(*band)
+    pdf.rect(10, pdf.get_y(), 60, 26, "F")
+    y_box = pdf.get_y()
+    pdf.set_xy(10, y_box + 3)
+    pdf.set_font("Helvetica", "B", 22)
+    pdf.set_text_color(*WHITE)
+    pdf.cell(60, 11, f"{score}%", align="C")
+    pdf.set_xy(10, y_box + 15)
+    pdf.set_font("Helvetica", "", 8)
+    pdf.cell(60, 6, "PORTFOLIO READINESS", align="C")
+
+    pdf.set_xy(76, y_box + 2)
+    pdf.set_font("Helvetica", "", 9)
+    pdf.set_text_color(*DARK_TEXT)
+    pdf.multi_cell(
+        pdf.w - 86, 5,
+        _latin1(
+            "Weighted percentage of the required GxP AI "
+            "controls that are established across the assessed "
+            "inventory. Systems in critical GMP applications "
+            "carry the heaviest weight, so the figure reflects "
+            "regulatory exposure rather than a simple average."
+        ),
+        new_x="LMARGIN", new_y="NEXT",
+    )
+    pdf.set_y(y_box + 30)
+
+    _section_heading(pdf, "Assessment Summary")
+    generated = str(report.get("generated_at", ""))[:19]
+    _kv_row(pdf, "Assessment ID", doc_id)
+    _kv_row(pdf, "Generated (UTC)", generated)
+    _kv_row(
+        pdf, "Systems assessed",
+        str(report.get("systems_assessed", 0)),
+    )
+    _kv_row(
+        pdf, "Critical findings",
+        str(len(report.get("critical_findings", []))),
+    )
+    _kv_row(
+        pdf, "Remediation effort",
+        f"{report.get('total_remediation_days', 0)} days "
+        "(planning estimate)",
+    )
+    pdf.ln(5)
+
+    # Distribution tables
+    dist = report.get("distribution", {}) or {}
+    for label, key in (
+        ("Annex 22 scope", "annex22_scope"),
+        ("EU AI Act classification", "ai_act_class"),
+        ("Recommended validation rigour", "validation_rigour"),
+    ):
+        buckets = dist.get(key, {}) or {}
+        if not buckets:
+            continue
+        _section_heading(pdf, label)
+        for name, count in sorted(
+            buckets.items(), key=lambda kv: -kv[1]
+        ):
+            _kv_row(
+                pdf, _truncate(name, 48), str(count),
+                label_w=110,
+            )
+        pdf.ln(4)
+
+    # Draft-status caution
+    pdf.set_font("Helvetica", "I", 8)
+    pdf.set_text_color(146, 64, 14)
+    pdf.multi_cell(
+        0, 4,
+        _latin1(
+            "Caution: this assessment references EU GMP "
+            "Annex 22, which was still in draft at the time of "
+            "issue, and EU AI Act application dates that were "
+            "amended by the Digital Omnibus. Classifications "
+            "that depend on either are marked in the "
+            "Regulatory Basis section and must be confirmed "
+            "against the published text before being relied on "
+            "for a regulatory submission or a capital decision."
+        ),
+        new_x="LMARGIN", new_y="NEXT",
+    )
+
+    # ===========================================================
+    # Page 2 - Critical findings
+    # ===========================================================
+    findings = report.get("critical_findings", []) or []
+    pdf.add_page(orientation="P")
+    _section_heading(pdf, "Critical Findings")
+    if not findings:
+        pdf.set_font("Helvetica", "", 9)
+        pdf.set_text_color(*DARK_TEXT)
+        pdf.multi_cell(
+            0, 5,
+            "No critical findings were identified across the "
+            "assessed inventory.",
+            new_x="LMARGIN", new_y="NEXT",
+        )
+    else:
+        pdf.set_font("Helvetica", "", 8)
+        pdf.set_text_color(100, 100, 100)
+        pdf.multi_cell(
+            0, 4,
+            _latin1(
+                "Findings a regulatory inspection of AI "
+                "controls would be most likely to raise, "
+                "listed by system."
+            ),
+            new_x="LMARGIN", new_y="NEXT",
+        )
+        pdf.ln(3)
+        for idx, finding in enumerate(findings, 1):
+            if pdf.get_y() > pdf.h - 45:
+                pdf.add_page(orientation="P")
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.set_text_color(*NAVY)
+            pdf.multi_cell(
+                0, 5,
+                _latin1(
+                    f"{idx}. "
+                    f"{finding.get('system_name', '')} - "
+                    f"{finding.get('type', '')}"
+                ),
+                new_x="LMARGIN", new_y="NEXT",
+            )
+            pdf.set_font("Helvetica", "", 8)
+            pdf.set_text_color(*DARK_TEXT)
+            pdf.multi_cell(
+                0, 4,
+                _latin1(finding.get("detail", "")),
+                new_x="LMARGIN", new_y="NEXT",
+            )
+            pdf.ln(2)
+
+    # ===========================================================
+    # Framework divergence notes
+    # ===========================================================
+    assessments = report.get("assessments", []) or []
+    diverging = [
+        item
+        for item in assessments
+        if item.get("divergence_note")
+    ]
+    if diverging:
+        if pdf.get_y() > pdf.h - 70:
+            pdf.add_page(orientation="P")
+        else:
+            pdf.ln(4)
+        _section_heading(pdf, "Where the Frameworks Diverge")
+        pdf.set_font("Helvetica", "", 8)
+        pdf.set_text_color(100, 100, 100)
+        pdf.multi_cell(
+            0, 4,
+            _latin1(
+                "Annex 22 and the EU AI Act ask different "
+                "questions, so a system can be critical under "
+                "one and barely regulated under the other. "
+                "These are the systems where that applies."
+            ),
+            new_x="LMARGIN", new_y="NEXT",
+        )
+        pdf.ln(3)
+        for item in diverging:
+            if pdf.get_y() > pdf.h - 42:
+                pdf.add_page(orientation="P")
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.set_text_color(*NAVY)
+            pdf.multi_cell(
+                0, 5,
+                _latin1(item.get("system_name", "")),
+                new_x="LMARGIN", new_y="NEXT",
+            )
+            pdf.set_font("Helvetica", "", 8)
+            pdf.set_text_color(*DARK_TEXT)
+            pdf.multi_cell(
+                0, 4,
+                _latin1(item.get("divergence_note", "")),
+                new_x="LMARGIN", new_y="NEXT",
+            )
+            pdf.ln(2)
+
+    # ===========================================================
+    # Page 3 - System classification (landscape)
+    # ===========================================================
+    rows: List[Tuple[str, ...]] = []
+    for item in assessments:
+        rows.append(
+            (
+                _truncate(item.get("system_name", ""), 26),
+                _truncate(item.get("business_domain", ""), 24),
+                _truncate(item.get("annex22_scope", ""), 26),
+                _truncate(item.get("ai_act_class", ""), 24),
+                _latin1(item.get("ai_act_deadline", "")),
+                _truncate(item.get("gamp_category", ""), 20),
+                _truncate(item.get("validation_rigour", ""), 26),
+                f"{item.get('readiness_score', 0)}%",
+            )
+        )
+    _table_page(
+        pdf,
+        "System Classification",
+        [
+            "System",
+            "Domain",
+            "Annex 22 (draft)",
+            "EU AI Act",
+            "Applies from",
+            "GAMP",
+            "Validation rigour",
+            "Ready",
+        ],
+        [44, 38, 44, 38, 24, 32, 44, 16],
+        rows,
+        meta_line=(
+            "Annex 22 scope drives the GMP validation "
+            "obligation. The EU AI Act column is a separate "
+            "legal track and a low class there does not reduce "
+            "the GMP obligation."
+        ),
+    )
+
+    # ===========================================================
+    # Page 4 - Remediation roadmap (landscape)
+    # ===========================================================
+    roadmap = report.get("roadmap", []) or []
+    road_rows: List[Tuple[str, ...]] = []
+    for row in roadmap:
+        road_rows.append(
+            (
+                str(row.get("sequence", "")),
+                _truncate(row.get("priority", ""), 28),
+                _truncate(row.get("system_name", ""), 24),
+                _latin1(row.get("control_id", "")),
+                _truncate(row.get("action", ""), 64),
+                _truncate(row.get("owner", ""), 20),
+                str(row.get("effort_days", "")),
+                str(row.get("cumulative_days", "")),
+            )
+        )
+    _table_page(
+        pdf,
+        "Remediation Roadmap",
+        [
+            "#",
+            "Priority",
+            "System",
+            "Control",
+            "Action",
+            "Owner",
+            "Days",
+            "Cum.",
+        ],
+        [10, 42, 38, 18, 92, 32, 16, 16],
+        road_rows,
+        meta_line=(
+            "Sequenced by priority band, then by effort "
+            "ascending, so the quickest closures inside the "
+            "most urgent band come first. Effort figures are "
+            "planning estimates for a competent owner, not "
+            "quoted work."
+        ),
+    )
+
+    # ===========================================================
+    # Page 5 - Regulatory basis
+    # ===========================================================
+    pdf.add_page(orientation="P")
+    _section_heading(pdf, "Regulatory Basis and Status")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.set_text_color(100, 100, 100)
+    pdf.multi_cell(
+        0, 4,
+        _latin1(
+            "The frameworks this assessment applies, with the "
+            "status of each at the time of issue. Items marked "
+            "Draft are not law and are presented as planning "
+            "input only."
+        ),
+        new_x="LMARGIN", new_y="NEXT",
+    )
+    pdf.ln(3)
+    basis = report.get("regulatory_basis", {}) or {}
+    for _key, entry in basis.items():
+        if pdf.get_y() > pdf.h - 50:
+            pdf.add_page(orientation="P")
+        pdf.set_font("Helvetica", "B", 9)
+        pdf.set_text_color(*NAVY)
+        pdf.multi_cell(
+            0, 5,
+            _latin1(entry.get("title", "")),
+            new_x="LMARGIN", new_y="NEXT",
+        )
+        status = _latin1(entry.get("status", ""))
+        applies = _latin1(entry.get("applies_from", "n/a"))
+        pdf.set_font("Helvetica", "B", 8)
+        is_draft = "draft" in status.lower()
+        pdf.set_text_color(
+            *(
+                SCORE_COLOURS["warn"]
+                if is_draft
+                else SCORE_COLOURS["good"]
+            )
+        )
+        pdf.multi_cell(
+            0, 4,
+            f"Status: {status}   |   Applies from: {applies}",
+            new_x="LMARGIN", new_y="NEXT",
+        )
+        pdf.set_font("Helvetica", "", 8)
+        pdf.set_text_color(*DARK_TEXT)
+        pdf.multi_cell(
+            0, 4,
+            _latin1(entry.get("note", "")),
+            new_x="LMARGIN", new_y="NEXT",
+        )
+        pdf.set_font("Helvetica", "I", 7)
+        pdf.set_text_color(130, 130, 130)
+        pdf.multi_cell(
+            0, 4,
+            _latin1(
+                "Verify at: "
+                + str(entry.get("verify_at", ""))
+            ),
+            new_x="LMARGIN", new_y="NEXT",
+        )
+        pdf.ln(3)
+
+    # Deadline calendar
+    calendar = report.get("deadline_calendar", []) or []
+    if calendar:
+        if pdf.get_y() > pdf.h - 60:
+            pdf.add_page(orientation="P")
+        _section_heading(pdf, "Obligation Date Calendar")
+        for entry in calendar:
+            _kv_row(
+                pdf,
+                _latin1(entry.get("applies_from", "")),
+                _truncate(
+                    f"{entry.get('system_count', 0)} system(s): "
+                    + ", ".join(entry.get("systems", [])),
+                    90,
+                ),
+                label_w=34,
+            )
+        pdf.ln(3)
+
+    # ===========================================================
+    # Page 6 - Manifestation of Signature
+    # ===========================================================
+    pdf.add_page(orientation="P")
+    y = pdf.get_y() + 4
+    pdf.set_xy(10, y)
+    pdf.set_font("Helvetica", "B", 18)
+    pdf.set_text_color(*NAVY)
+    pdf.cell(
+        0, 12, "Manifestation of Signature",
+        align="L", new_x="LMARGIN", new_y="NEXT",
+    )
+    pdf.ln(4)
+    pdf.set_font("Helvetica", "", 9)
+    pdf.set_text_color(*DARK_TEXT)
+    pdf.multi_cell(
+        0, 5,
+        _latin1(
+            "The signature below records review and approval "
+            "of this AI Validation Readiness Assessment, "
+            "including its classifications, findings and "
+            "remediation roadmap."
+        ),
+        new_x="LMARGIN", new_y="NEXT",
+    )
+    pdf.ln(6)
+    _kv_row(pdf, "Document", doc_id)
+    _kv_row(pdf, "Client", client)
+    _kv_row(pdf, "Signer Name", _latin1(signer_name))
+    _kv_row(
+        pdf, "Timestamp (UTC)",
+        f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S}",
+    )
+    _kv_row(pdf, "Meaning", _latin1(meaning))
+    _kv_row(pdf, "Portfolio Readiness", f"{score}%")
+    pdf.ln(14)
+    pdf.set_font("Helvetica", "", 10)
+    pdf.cell(
+        0, 6, "Signature: " + "_" * 50,
+        new_x="LMARGIN", new_y="NEXT",
+    )
+    pdf.ln(4)
+    pdf.cell(
+        0, 6, "Date: " + "_" * 55,
+        new_x="LMARGIN", new_y="NEXT",
+    )
+    pdf.ln(16)
+    pdf.set_font("Helvetica", "I", 7)
+    pdf.set_text_color(120, 120, 120)
+    pdf.multi_cell(
+        0, 4,
+        _latin1(
+            "This assessment was generated by the EVOLV "
+            "Engine from a deterministic classification of the "
+            "submitted AI inventory; the same inventory will "
+            "always produce the same result. Per 21 CFR "
+            "Part 11, electronic signatures are the legally "
+            "binding equivalent of handwritten signatures. "
+            "The integrity of this record is maintained via "
+            "the system audit trail."
+        ),
+        new_x="LMARGIN", new_y="NEXT",
+    )
+
+    return bytes(pdf.output())

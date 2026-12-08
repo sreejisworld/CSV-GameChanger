@@ -78,6 +78,10 @@ _IMPACT_MAP = {
     "URS_BATCH_VERIFIED": "Regulatory Compliance",
     # SMARTRequirementsEngine
     "SMART_REQUIREMENTS_REFINED": "GxP Documentation",
+    # ReadinessAgent (AI Validation Readiness Sprint)
+    "AI_READINESS_PORTFOLIO_ASSESSED": "Regulatory Compliance",
+    "AI_READINESS_ASSESSMENT_FAILED": "Regulatory Compliance",
+    "AI_READINESS_REPORT_EXPORTED": "GxP Documentation",
     # WebhookRegistry
     "WEBHOOK_REGISTERED":        "Integration",
     "WEBHOOK_DEREGISTERED":      "Integration",

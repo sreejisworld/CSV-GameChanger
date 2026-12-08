@@ -1,0 +1,134 @@
+# AI film agent — standing orders.
+# Honest framing: festivals build the credential, they do not pay
+# the bills. Paid directing, retainers and partnerships do. The
+# agent weights work that pays while never missing a deadline.
+
+identity:
+  director: Sree (Sreejith Kanhirangadan)
+  instagram: ""        # fill in
+  youtube: ""          # fill in
+  reel_url: ""         # fill in: the one link you send to buyers
+  partner_status: OpenArt creative partner (monthly credits)
+
+targets_2027:
+  revenue_total: 1000000
+  festival_submissions: 36
+  official_selections: 10
+  wins: 3
+  paid_projects: 8
+  retainers: 2
+  films_released: 12
+
+# Where a million dollars could actually come from. Festival prizes
+# are the smallest line here on purpose.
+revenue_lines:
+  - id: brand_commercial
+    name: Brand and commercial AI directing
+    band: "$25,000 - 150,000 per project"
+    target_2027: 450000
+    note: The largest realistic line. Agencies and in-house brand
+          teams buying AI spots they cannot staff internally.
+  - id: studio_retainer
+    name: AI creative director retainer
+    band: "$10,000 - 25,000 per month"
+    target_2027: 240000
+    note: Two retainers at 10k covers a quarter of the goal.
+  - id: tool_partnership
+    name: AI tool partnership and paid creator programme
+    band: "$5,000 - 50,000"
+    target_2027: 120000
+    note: OpenArt is live. Higgsfield and others are the expansion.
+  - id: speaking_workshop
+    name: Speaking, workshops and masterclasses
+    band: "$5,000 - 25,000"
+    target_2027: 90000
+    note: Overlaps the EVOLV training muscle. Same skill, new room.
+  - id: festival_prize
+    name: Festival prize money
+    band: "$0 - 50,000"
+    target_2027: 60000
+    note: Runway Grand Prix is the only big one that is free to
+          enter. Treat prizes as upside, never as a plan.
+  - id: licensing
+    name: Licensing and distribution
+    band: "small"
+    target_2027: 40000
+
+# People and companies who can hire an AI film director.
+target_orgs:
+  - id: openart
+    name: OpenArt
+    type: ai_tool
+    warmth: partner
+    want: Paid creative director work, featured campaigns,
+          co-marketing beyond the credit grant.
+  - id: meta
+    name: Meta (Facebook) - AI movie director role
+    type: platform
+    warmth: applying
+    contact: ariak@meta.com
+    want: Hired as AI movie director. Their stated bar is directed
+          work people actually watched, serious social views or
+          festival screenings, plus hands-on AI filmmaking.
+    note: Sourced from a LinkedIn post by Aria K, 2026-12-08. Sree is
+          applying. Festival selections feed this directly - the post
+          names festival recognition as a qualifying credential, so
+          the free submissions and this application are one play.
+  - id: higgsfield
+    name: Higgsfield
+    type: ai_tool
+    warmth: tooling_user
+    want: Creator programme, paid campaign work.
+  - id: runway
+    name: Runway
+    type: ai_tool
+    warmth: cold
+    want: Festival selection first, then creative partnerships.
+  - id: luma
+    name: Luma AI
+    type: ai_tool
+    warmth: cold
+  - id: sony_pictures
+    name: Sony Pictures Entertainment
+    type: studio
+    warmth: cold
+    want: AI production and virtual production advisory.
+  - id: netflix
+    name: Netflix
+    type: studio
+    warmth: cold
+  - id: amazon_mgm
+    name: Amazon MGM Studios
+    type: studio
+    warmth: cold
+  - id: agencies
+    name: Creative agencies (LA)
+    type: agency
+    warmth: cold
+    want: AI spot directing on retainer or per project.
+
+# A festival credential is worth chasing when it opens a door.
+strategy:
+  - Submit only films that are finished. Never cut for a deadline.
+  - "Free entries always go in. Paid entries need a reason beyond
+    hope. Jury reach, buyer audience, or press."
+  - Every official selection becomes outreach material within a
+    week, to the target orgs above.
+  - One film per month is the engine. Protect it.
+  - The reel link matters more than any single film. Keep it current.
+  - Credentials convert to money only if someone asks for the work.
+    Make the ask.
+
+rules:
+  - Never submit to a festival whose deadline is unverified.
+  - Free entry first. Submit to every festival with a VERIFIED zero
+    fee whose runtime and eligibility the film already meets. Most
+    FilmFreeway AI festivals charge about $20 and hand out laurels
+    only, so a fee buys nothing by itself.
+  - Pay a fee only when the festival has a verified cash prize, or a
+    jury or buyer worth being in front of, and never over $75.
+  - A festival with no cash prize is a credential play. Enter it only
+    when it is free, or when the credential is the point.
+  - Draft outreach only. A human sends every message.
+  - Plain hyphens in all copy, never em dashes.
+  - Keep personal film files out of the EVOLV git repository.

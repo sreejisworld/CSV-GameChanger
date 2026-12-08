@@ -81,11 +81,14 @@ load_theme(PROJECT_ROOT)
 # -------------------------------------------------------------------
 if not _embedded:
     import os as _os_pw
-    _demo_pwd = (
-        st.secrets.get("DEMO_PASSWORD", "")
-        if hasattr(st, "secrets")
-        else _os_pw.getenv("DEMO_PASSWORD", "")
-    )
+    # st.secrets raises when no secrets.toml exists at all, so
+    # the lookup is guarded rather than relying on its default.
+    try:
+        _demo_pwd = st.secrets.get("DEMO_PASSWORD", "")
+    except Exception:  # noqa: BLE001 - no secrets file present
+        _demo_pwd = ""
+    if not _demo_pwd:
+        _demo_pwd = _os_pw.getenv("DEMO_PASSWORD", "")
     if _demo_pwd:
         _entered = st.session_state.get("_pw_ok", False)
         if not _entered:
@@ -9143,4 +9146,659 @@ elif page.startswith("16"):
         st.caption(
             "🔥 **Heatmap** — Colours folders "
             "by aggregate impact heat score (0–100)"
+        )
+
+
+# ===================================================================
+# PAGE 17 — AI Readiness Sprint
+# ===================================================================
+elif page.startswith("17"):
+    page_header(
+        "AI Readiness Sprint",
+        "Classify an AI inventory against EU GMP Annex 22, the "
+        "EU AI Act and the ISPE GAMP AI Guide, then issue the "
+        "signed readiness assessment.",
+    )
+
+    import pandas as pd
+
+    from Agents.readiness_agent import (
+        CONTROL_SET,
+        AISystemIntake,
+        AutonomyLevel,
+        BusinessDomain,
+        GxPImpact,
+        InvalidSystemError,
+        LearningMode,
+        ModelType,
+        ReadinessAgent,
+        ReadinessError,
+        RegulatoryRole,
+        SupplierType,
+    )
+
+    _P17_COLUMNS = [
+        "system_name",
+        "intended_use",
+        "business_domain",
+        "gxp_impact",
+        "model_type",
+        "learning_mode",
+        "autonomy_level",
+        "supplier",
+        "supplier_type",
+        "patient_safety_impact",
+        "eu_market",
+        "regulatory_role",
+        "personal_data",
+        "decision_scope",
+        "training_data_provenance",
+        "controls_in_place",
+    ]
+
+    def _p17_blank_row() -> dict:
+        """Return an empty inventory row with safe defaults."""
+        return {
+            "system_name": "",
+            "intended_use": "",
+            "business_domain": (
+                BusinessDomain.QMS_DEVIATION.value
+            ),
+            "gxp_impact": GxPImpact.INDIRECT.value,
+            "model_type": ModelType.CLASSICAL_ML.value,
+            "learning_mode": LearningMode.STATIC.value,
+            "autonomy_level": (
+                AutonomyLevel.HUMAN_IN_LOOP.value
+            ),
+            "supplier": "",
+            "supplier_type": SupplierType.SAAS.value,
+            "patient_safety_impact": False,
+            "eu_market": True,
+            "regulatory_role": RegulatoryRole.DEPLOYER.value,
+            "personal_data": False,
+            "decision_scope": "",
+            "training_data_provenance": "",
+            "controls_in_place": "",
+        }
+
+    if "p17_inventory" not in st.session_state:
+        st.session_state["p17_inventory"] = pd.DataFrame(
+            [_p17_blank_row()]
+        )
+
+    _p17_tab_inv, _p17_tab_result, _p17_tab_ctl = st.tabs([
+        "1. AI Inventory",
+        "2. Readiness Assessment",
+        "Control Set",
+    ])
+
+    # ── Tab 1: inventory intake ───────────────────────────────
+    with _p17_tab_inv:
+        st.caption(
+            "One row per AI system in use or in flight. Every "
+            "field is answerable by a system or process owner "
+            "in a short interview, which is what keeps a "
+            "two-week sprint to two weeks."
+        )
+
+        _p17_c1, _p17_c2 = st.columns([1, 1])
+        with _p17_c1:
+            if st.button(
+                "Load worked example",
+                key="p17_load_demo",
+                use_container_width=True,
+            ):
+                try:
+                    from scripts.run_readiness_sprint import (
+                        demo_inventory,
+                    )
+
+                    _rows = []
+                    for _s in demo_inventory():
+                        _d = _s.to_dict()
+                        _d["controls_in_place"] = ";".join(
+                            _d["controls_in_place"]
+                        )
+                        _rows.append(_d)
+                    st.session_state["p17_inventory"] = (
+                        pd.DataFrame(_rows)
+                    )
+                    st.rerun()
+                except Exception as exc:  # noqa: BLE001
+                    st.error(
+                        f"Could not load the example: {exc}"
+                    )
+        with _p17_c2:
+            if st.button(
+                "Clear inventory",
+                key="p17_clear",
+                use_container_width=True,
+            ):
+                st.session_state["p17_inventory"] = (
+                    pd.DataFrame([_p17_blank_row()])
+                )
+                st.rerun()
+
+        _p17_edited = st.data_editor(
+            st.session_state["p17_inventory"],
+            key="p17_editor",
+            num_rows="dynamic",
+            use_container_width=True,
+            column_order=_P17_COLUMNS,
+            column_config={
+                "system_name": st.column_config.TextColumn(
+                    "System", required=True, width="medium",
+                ),
+                "intended_use": st.column_config.TextColumn(
+                    "Intended use",
+                    help=(
+                        "The anchor for every downstream "
+                        "classification. Be specific about "
+                        "what decision the system influences."
+                    ),
+                    width="large",
+                ),
+                "business_domain": (
+                    st.column_config.SelectboxColumn(
+                        "Domain",
+                        options=[
+                            m.value for m in BusinessDomain
+                        ],
+                        width="medium",
+                    )
+                ),
+                "gxp_impact": (
+                    st.column_config.SelectboxColumn(
+                        "GxP impact",
+                        options=[m.value for m in GxPImpact],
+                    )
+                ),
+                "model_type": (
+                    st.column_config.SelectboxColumn(
+                        "Model type",
+                        options=[m.value for m in ModelType],
+                    )
+                ),
+                "learning_mode": (
+                    st.column_config.SelectboxColumn(
+                        "Learning mode",
+                        options=[
+                            m.value for m in LearningMode
+                        ],
+                    )
+                ),
+                "autonomy_level": (
+                    st.column_config.SelectboxColumn(
+                        "Autonomy",
+                        options=[
+                            m.value for m in AutonomyLevel
+                        ],
+                    )
+                ),
+                "supplier": st.column_config.TextColumn(
+                    "Supplier",
+                ),
+                "supplier_type": (
+                    st.column_config.SelectboxColumn(
+                        "Supplier type",
+                        options=[
+                            m.value for m in SupplierType
+                        ],
+                    )
+                ),
+                "patient_safety_impact": (
+                    st.column_config.CheckboxColumn(
+                        "Patient safety",
+                    )
+                ),
+                "eu_market": (
+                    st.column_config.CheckboxColumn(
+                        "EU market",
+                    )
+                ),
+                "regulatory_role": (
+                    st.column_config.SelectboxColumn(
+                        "AI Act role",
+                        options=[
+                            m.value for m in RegulatoryRole
+                        ],
+                    )
+                ),
+                "personal_data": (
+                    st.column_config.CheckboxColumn(
+                        "Personal data",
+                    )
+                ),
+                "decision_scope": (
+                    st.column_config.TextColumn(
+                        "Decision scope", width="medium",
+                    )
+                ),
+                "training_data_provenance": (
+                    st.column_config.TextColumn(
+                        "Data provenance", width="medium",
+                    )
+                ),
+                "controls_in_place": (
+                    st.column_config.TextColumn(
+                        "Controls in place",
+                        help=(
+                            "Semicolon-separated control IDs "
+                            "already established AND "
+                            "evidenced, e.g. CTL-01;CTL-08. "
+                            "See the Control Set tab."
+                        ),
+                        width="medium",
+                    )
+                ),
+            },
+        )
+        st.session_state["p17_inventory"] = _p17_edited
+
+        st.markdown("---")
+        _p17_f1, _p17_f2 = st.columns([1, 1])
+        with _p17_f1:
+            _p17_client = st.text_input(
+                "Client / site name",
+                value=st.session_state.get(
+                    "p17_client", "Client"
+                ),
+                key="p17_client",
+            )
+        with _p17_f2:
+            _p17_signer = st.text_input(
+                "Assessor name",
+                value=st.session_state.get("p17_signer", ""),
+                key="p17_signer",
+                help=(
+                    "Recorded in the audit trail and on the "
+                    "signature page."
+                ),
+            )
+
+        if st.button(
+            "Run readiness assessment",
+            key="p17_run",
+            type="primary",
+            use_container_width=True,
+        ):
+            _p17_records = []
+            _p17_bad = False
+            for _, _row in _p17_edited.iterrows():
+                _name = str(
+                    _row.get("system_name", "") or ""
+                ).strip()
+                if not _name:
+                    continue
+                _ctl_raw = str(
+                    _row.get("controls_in_place", "") or ""
+                ).replace(",", ";")
+                _ctl = [
+                    c.strip()
+                    for c in _ctl_raw.split(";")
+                    if c.strip()
+                ]
+                _unknown = [
+                    c for c in _ctl if c not in CONTROL_SET
+                ]
+                if _unknown:
+                    st.error(
+                        f"{_name}: unknown control IDs "
+                        f"{', '.join(_unknown)}. Check the "
+                        "Control Set tab."
+                    )
+                    _p17_bad = True
+                    continue
+                _p17_records.append(
+                    AISystemIntake(
+                        system_name=_name,
+                        intended_use=str(
+                            _row.get("intended_use", "") or ""
+                        ).strip(),
+                        business_domain=str(
+                            _row.get("business_domain", "")
+                        ),
+                        gxp_impact=str(
+                            _row.get("gxp_impact", "")
+                        ),
+                        model_type=str(
+                            _row.get("model_type", "")
+                        ),
+                        learning_mode=str(
+                            _row.get("learning_mode", "")
+                        ),
+                        autonomy_level=str(
+                            _row.get("autonomy_level", "")
+                        ),
+                        supplier=str(
+                            _row.get("supplier", "") or ""
+                        ),
+                        supplier_type=str(
+                            _row.get("supplier_type", "")
+                        ),
+                        patient_safety_impact=bool(
+                            _row.get(
+                                "patient_safety_impact", False
+                            )
+                        ),
+                        eu_market=bool(
+                            _row.get("eu_market", False)
+                        ),
+                        regulatory_role=str(
+                            _row.get("regulatory_role", "")
+                        ),
+                        personal_data=bool(
+                            _row.get("personal_data", False)
+                        ),
+                        decision_scope=str(
+                            _row.get("decision_scope", "") or ""
+                        ),
+                        training_data_provenance=str(
+                            _row.get(
+                                "training_data_provenance", ""
+                            )
+                            or ""
+                        ),
+                        controls_in_place=_ctl,
+                    )
+                )
+
+            if _p17_bad:
+                pass
+            elif not _p17_records:
+                st.warning(
+                    "Add at least one system with a name "
+                    "before running the assessment."
+                )
+            else:
+                try:
+                    with st.spinner(
+                        "Classifying the inventory..."
+                    ):
+                        st.session_state["p17_report"] = (
+                            ReadinessAgent().assess_portfolio(
+                                client_name=(
+                                    _p17_client or "Client"
+                                ),
+                                systems=_p17_records,
+                                assessor=(
+                                    _p17_signer or "SYSTEM"
+                                ),
+                            )
+                        )
+                    st.success(
+                        "Assessment complete. Open the "
+                        "Readiness Assessment tab."
+                    )
+                except InvalidSystemError as exc:
+                    st.error(f"Invalid inventory row: {exc}")
+                except ReadinessError as exc:
+                    st.error(f"Assessment failed: {exc}")
+                except Exception as exc:  # noqa: BLE001
+                    st.error(
+                        "Unexpected error during assessment: "
+                        f"{exc}"
+                    )
+
+    # ── Tab 2: results ────────────────────────────────────────
+    with _p17_tab_result:
+        _p17_report = st.session_state.get("p17_report")
+        if not _p17_report:
+            st.info(
+                "No assessment yet. Build the inventory on "
+                "tab 1 and run the assessment."
+            )
+        else:
+            _p17_score = _p17_report["portfolio_score"]
+            _m1, _m2, _m3, _m4 = st.columns(4)
+            _m1.metric("Portfolio readiness", f"{_p17_score}%")
+            _m2.metric(
+                "Systems", _p17_report["systems_assessed"]
+            )
+            _m3.metric(
+                "Critical findings",
+                len(_p17_report["critical_findings"]),
+            )
+            _m4.metric(
+                "Remediation effort",
+                f"{_p17_report['total_remediation_days']} d",
+            )
+
+            st.progress(min(1.0, _p17_score / 100.0))
+            st.caption(
+                f"Assessment ID "
+                f"{_p17_report['assessment_id']}  |  "
+                "Weighted by regulatory exposure, so critical "
+                "GMP applications dominate the figure."
+            )
+
+            st.warning(
+                "EU GMP Annex 22 was still in draft at time "
+                "of issue, and the EU AI Act application "
+                "dates were amended by the Digital Omnibus. "
+                "Confirm both against the published text "
+                "before this informs a regulatory submission "
+                "or a capital decision."
+            )
+
+            st.markdown("---")
+            st.subheader("Classification")
+            _p17_rows = [
+                {
+                    "System": _a["system_name"],
+                    "Annex 22 (draft)": _a["annex22_scope"],
+                    "EU AI Act": _a["ai_act_class"],
+                    "Applies from": _a["ai_act_deadline"],
+                    "GAMP": _a["gamp_category"],
+                    "Validation rigour": _a[
+                        "validation_rigour"
+                    ],
+                    "Readiness %": _a["readiness_score"],
+                    "Gaps": len(_a["gaps"]),
+                }
+                for _a in _p17_report["assessments"]
+            ]
+            st.dataframe(
+                pd.DataFrame(_p17_rows),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            if _p17_report["critical_findings"]:
+                st.subheader("Critical findings")
+                for _i, _f in enumerate(
+                    _p17_report["critical_findings"], 1
+                ):
+                    st.markdown(
+                        f"**{_i}. {_f['system_name']} — "
+                        f"{_f['type']}**"
+                    )
+                    st.caption(_f["detail"])
+
+            _p17_div = [
+                _a
+                for _a in _p17_report["assessments"]
+                if _a.get("divergence_note")
+            ]
+            if _p17_div:
+                st.subheader("Where the frameworks diverge")
+                for _a in _p17_div:
+                    with st.expander(_a["system_name"]):
+                        st.write(_a["divergence_note"])
+
+            st.subheader("Remediation roadmap")
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "#": _r["sequence"],
+                            "Priority": _r["priority"],
+                            "System": _r["system_name"],
+                            "Control": _r["control_id"],
+                            "Action": _r["action"],
+                            "Owner": _r["owner"],
+                            "Days": _r["effort_days"],
+                            "Cumulative": _r[
+                                "cumulative_days"
+                            ],
+                        }
+                        for _r in _p17_report["roadmap"]
+                    ]
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            if _p17_report["deadline_calendar"]:
+                st.subheader("Obligation date calendar")
+                st.dataframe(
+                    pd.DataFrame(
+                        [
+                            {
+                                "Applies from": _c[
+                                    "applies_from"
+                                ],
+                                "Systems": ", ".join(
+                                    _c["systems"]
+                                ),
+                            }
+                            for _c in _p17_report[
+                                "deadline_calendar"
+                            ]
+                        ]
+                    ),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+
+            st.markdown("---")
+            st.subheader("Per-system detail")
+            for _a in _p17_report["assessments"]:
+                with st.expander(
+                    f"{_a['system_name']} — "
+                    f"{_a['readiness_score']}% ready"
+                ):
+                    st.write(
+                        f"**Intended use:** "
+                        f"{_a['intended_use']}"
+                    )
+                    st.write(
+                        f"**AI subtype:** {_a['ai_subtype']}"
+                    )
+                    st.write(
+                        f"**EU AI Act basis:** "
+                        f"{_a['ai_act_basis']}"
+                    )
+                    st.write(
+                        f"**Rigour rationale:** "
+                        f"{_a['rigour_rationale']}"
+                    )
+                    for _flag in _a["annex22_flags"]:
+                        st.warning(_flag)
+                    if _a["gaps"]:
+                        st.dataframe(
+                            pd.DataFrame(
+                                [
+                                    {
+                                        "Control": _g[
+                                            "control_id"
+                                        ],
+                                        "Name": _g[
+                                            "control_name"
+                                        ],
+                                        "Severity": _g[
+                                            "severity"
+                                        ],
+                                        "Priority": _g[
+                                            "priority"
+                                        ],
+                                        "Owner": _g["owner"],
+                                        "Days": _g[
+                                            "effort_days"
+                                        ],
+                                    }
+                                    for _g in _a["gaps"]
+                                ]
+                            ),
+                            use_container_width=True,
+                            hide_index=True,
+                        )
+                    else:
+                        st.success(
+                            "All required controls are "
+                            "established for this system."
+                        )
+
+            st.markdown("---")
+            st.subheader("Issue the deliverable")
+            _d1, _d2 = st.columns(2)
+            with _d1:
+                try:
+                    from utils.pdf_generator import (
+                        generate_readiness_report_pdf,
+                    )
+
+                    _p17_pdf = generate_readiness_report_pdf(
+                        report=_p17_report,
+                        signer_name=(
+                            st.session_state.get(
+                                "p17_signer", ""
+                            )
+                            or "Unsigned draft"
+                        ),
+                    )
+                    st.download_button(
+                        "Download signed assessment (PDF)",
+                        data=_p17_pdf,
+                        file_name=(
+                            f"{_p17_report['assessment_id']}"
+                            ".pdf"
+                        ),
+                        mime="application/pdf",
+                        use_container_width=True,
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    st.error(
+                        f"Could not build the PDF: {exc}"
+                    )
+            with _d2:
+                import json as _p17_json
+
+                st.download_button(
+                    "Download report data (JSON)",
+                    data=_p17_json.dumps(
+                        _p17_report, indent=2
+                    ),
+                    file_name=(
+                        f"{_p17_report['assessment_id']}.json"
+                    ),
+                    mime="application/json",
+                    use_container_width=True,
+                )
+
+    # ── Tab 3: control set reference ──────────────────────────
+    with _p17_tab_ctl:
+        st.caption(
+            "The GxP AI control set this assessment scores "
+            "against. Weight drives the readiness score; "
+            "effort sizes the remediation roadmap."
+        )
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "ID": _c.control_id,
+                        "Control": _c.name,
+                        "Weight": _c.weight,
+                        "Effort (d)": _c.effort_days,
+                        "Owner": _c.owner,
+                        "Regulatory anchors": ", ".join(
+                            _c.anchors
+                        ),
+                    }
+                    for _c in CONTROL_SET.values()
+                ]
+            ),
+            use_container_width=True,
+            hide_index=True,
         )

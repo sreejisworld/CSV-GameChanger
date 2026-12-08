@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>The Validation Edge — EVOLV's weekly newsletter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="description" content="The Validation Edge — Sreejith Kanhirangadan's weekly newsletter on AI-native CSV, audit-defensible AI, and the future of pharma validation." />
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT-HERE BLOCK
+     Add a new issue: paste one entry to the top of ISSUES array.
+     The page rebuilds itself. Fields:
+       n         issue number (1-99)
+       date      ISO YYYY-MM-DD
+       title     2-5 word punchy title (matches cover headline)
+       subtitle  one sentence below title
+       preview   2-3 sentences shown on hover/card
+       cover     image URL (use ./img/edge/cover-N.jpg or external URL)
+       linkedin  full URL of the LinkedIn newsletter article
+       tag       one-word topic — Trust | Diagnostic | Continuity | etc.
+       readMin   approx reading time in minutes
+   ════════════════════════════════════════════════════════════════════ -->
+<script>
+window.ISSUES = [
+  {
+    n: 7,
+    date: "2026-07-01",
+    title: "Diagnose. Then Decide.",
+    subtitle: 'Most AI assurance stops at "what tier." We built the diagnostic that explains why.',
+    preview:
+      "Most pharma AI governance has two layers and a blank space between them. " +
+      "There's a third question that sits in that gap — and it's the only one whose " +
+      "answer survives contact with an LLM. This week we shipped the diagnostic " +
+      "stack that answers it: three layers, six tiers, one exclusion category, and " +
+      "a seven-question argument that names its own fragility. Credit to Nuno " +
+      "Valério's recent piece for sparking the framing.",
+    cover: "./img/edge/cover-7.jpg",
+    linkedin: "https://www.linkedin.com/newsletters/the-validation-edge/",
+    tag: "Diagnostic",
+    readMin: 6,
+  },
+  {
+    n: 6,
+    date: "2026-06-24",
+    title: "Trust. Before They Ask.",
+    subtitle: "We built the AI assurance dossier pharma is about to start demanding.",
+    preview:
+      "Last month, three pharma QA leaders asked variations of the same question: " +
+      'how do we trust your AI in a GxP environment? Most vendors hand-wave with ' +
+      "marketing copy. Pharma reviewers spot it in 30 seconds. This week we " +
+      "published our answer — a 25-page Trustworthiness Report mapped to NIST AI " +
+      "RMF, FDA GMLP, and ISO/IEC 22989, with every claim citing a verifiable " +
+      "artefact. Plus the 10-question checklist your AI Risk Committee will " +
+      "eventually send to every vendor.",
+    cover: "./img/edge/cover-6.jpg",
+    linkedin: "https://www.linkedin.com/newsletters/the-validation-edge/",
+    tag: "Trust",
+    readMin: 6,
+  },
+  {
+    n: 5,
+    date: "2026-06-17",
+    title: "Reach Validated State. Stay There.",
+    subtitle: "We shipped the part every CSV platform stops short of.",
+    preview:
+      "Every CSV platform helps you reach validated state on day one of go-live. " +
+      "Almost none help you stay there. EVOLV is the first that does both. " +
+      "Inside: how the Validated State Engine scores every requirement against " +
+      "five live signals, the headline-grabbing answer to 'are we still " +
+      "validated?', and why continuous demonstration is the only validation " +
+      "story that survives contact with an LLM-augmented pipeline.",
+    cover: "./img/edge/cover-5.jpg",
+    linkedin: "https://www.linkedin.com/newsletters/the-validation-edge/",
+    tag: "Continuity",
+    readMin: 5,
+  },
+  // ── EDIT THESE 4: issues #1-#4 ─────────────────────────────────
+  // Replace with real titles, dates, previews, and LinkedIn URLs.
+  {
+    n: 4,
+    date: "2026-06-10",
+    title: "[Title pending]",
+    subtitle: "[One-line subtitle]",
+    preview:
+      "[Two to three sentence preview drawn from the issue's hook " +
+      "and main argument. The reader sees this on the card.]",
+    cover: "./img/edge/cover-4.jpg",
+    linkedin: "https://www.linkedin.com/newsletters/the-validation-edge/",
+    tag: "[Topic]",
+    readMin: 5,
+  },
+  {
+    n: 3,
+    date: "2026-06-03",
+    title: "[Title pending]",
+    subtitle: "[One-line subtitle]",
+    preview:
+      "[Two to three sentence preview drawn from the issue's hook " +
+      "and main argument. The reader sees this on the card.]",
+    cover: "./img/edge/cover-3.jpg",
+    linkedin: "https://www.linkedin.com/newsletters/the-validation-edge/",
+    tag: "[Topic]",
+    readMin: 5,
+  },
+  {
+    n: 2,
+    date: "2026-05-27",
+    title: "[Title pending]",
+    subtitle: "[One-line subtitle]",
+    preview:
+      "[Two to three sentence preview drawn from the issue's hook " +
+      "and main argument. The reader sees this on the card.]",
+    cover: "./img/edge/cover-2.jpg",
+    linkedin: "https://www.linkedin.com/newsletters/the-validation-edge/",
+    tag: "[Topic]",
+    readMin: 5,
+  },
+  {
+    n: 1,
+    date: "2026-05-20",
+    title: "[Title pending]",
+    subtitle: "[One-line subtitle]",
+    preview:
+      "[Two to three sentence preview drawn from the issue's hook " +
+      "and main argument. The reader sees this on the card.]",
+    cover: "./img/edge/cover-1.jpg",
+    linkedin: "https://www.linkedin.com/newsletters/the-validation-edge/",
+    tag: "[Topic]",
+    readMin: 4,
+  },
+];
+
+window.SUBSCRIBE_URL =
+  "https://www.linkedin.com/newsletters/the-validation-edge/";
+</script>
+
+<style>
+  /* ─── Design tokens (warm navy editorial palette) ──────────── */
+  :root {
+    --navy:        #0F1A2E;
+    --navy-deep:   #08111F;
+    --wood:        #B8804E;
+    --brass:       #C7A24B;
+    --cream:       #F8F4ED;
+    --cream-warm:  #EBE2D1;
+    --ink:         #1A2238;
+    --muted:       #8E97A8;
+    --rule:        rgba(255,255,255,0.12);
+    --rule-warm:   rgba(255,255,255,0.08);
+    --gradient-brand: linear-gradient(90deg, #C7A24B, #B8804E);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "Inter", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--cream);
+    background: var(--navy-deep);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    margin: 0;
+    font-family: "Playfair Display", "Hoefler Text", Garamond, serif;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--cream);
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; height: auto; }
+
+  /* ─── Masthead ───────────────────────────────────────────── */
+  .masthead {
+    background: var(--navy);
+    border-bottom: 1px solid var(--rule);
+    padding: 18px 0;
+  }
+  .masthead-inner {
+    max-width: 1180px; margin: 0 auto;
+    padding: 0 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 32px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--cream);
+  }
+  .brand-logo {
+    font-family: "Playfair Display", Garamond, serif;
+    font-size: 22px; font-weight: 800; letter-spacing: 1px;
+    background: var(--gradient-brand);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand-tag {
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    border-left: 1px solid var(--rule); padding-left: 12px;
+  }
+  .masthead-nav {
+    display: flex; gap: 24px; align-items: center;
+    font-size: 13px; color: var(--cream);
+  }
+  .masthead-nav a:hover { color: var(--brass); }
+  .masthead-cta {
+    background: var(--gradient-brand); color: var(--navy);
+    padding: 8px 16px; border-radius: 4px; font-weight: 700;
+    font-size: 12px; letter-spacing: 0.5px;
+    transition: transform 0.15s;
+  }
+  .masthead-cta:hover { transform: translateY(-1px); }
+
+  /* ─── Wing dividers (matches newsletter cover masthead) ──── */
+  .wing-div {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; padding: 28px 0 6px;
+    font-size: 11px; letter-spacing: 4px;
+    color: var(--brass); text-transform: uppercase;
+    font-family: "Playfair Display", Garamond, serif;
+    font-weight: 600;
+  }
+  .wing-div::before, .wing-div::after {
+    content: ""; width: 60px; height: 1px;
+    background: var(--brass); opacity: 0.6;
+  }
+  .wing-sub {
+    text-align: center; color: var(--muted);
+    font-size: 11px; letter-spacing: 3px;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+
+  /* ─── Hero (latest issue) ────────────────────────────────── */
+  .hero {
+    max-width: 1180px; margin: 0 auto;
+    padding: 12px 32px 60px;
+  }
+  .hero-card {
+    background: var(--navy);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .hero-cover {
+    position: relative;
+    background: linear-gradient(135deg, #1A2845, #0F1A2E);
+    min-height: 460px;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-cover img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .hero-cover.no-image::after {
+    content: attr(data-fallback);
+    color: var(--brass);
+    font-family: "Playfair Display", Garamond, serif;
+    font-size: 64px;
+    font-weight: 800;
+    opacity: 0.55;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.6);
+  }
+  .hero-body {
+    padding: 48px 44px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .hero-meta {
+    color: var(--brass); font-size: 11px;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .hero-title {
+    font-size: 44px; line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  .hero-sub {
+    color: var(--cream-warm); font-size: 17px;
+    line-height: 1.45; font-style: italic;
+    margin-bottom: 24px;
+  }
+  .hero-preview {
+    color: var(--cream-warm); font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 28px; opacity: 0.85;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--gradient-brand);
+    color: var(--navy);
+    padding: 14px 24px; border-radius: 4px;
+    font-weight: 700; font-size: 13px;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    align-self: flex-start;
+    transition: transform 0.15s;
+  }
+  .hero-cta:hover { transform: translateY(-1px); }
+  .hero-cta-tag {
+    margin-left: 16px; font-size: 12px;
+    color: var(--muted); letter-spacing: 1.5px;
+  }
+
+  /* ─── Section heading ────────────────────────────────────── */
+  .section-head {
+    max-width: 1180px; margin: 60px auto 32px;
+    padding: 0 32px;
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 32px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 16px;
+  }
+  .section-head h2 {
+    font-size: 26px;
+    color: var(--cream);
+  }
+  .section-head p {
+    color: var(--muted); font-size: 13px;
+    letter-spacing: 1px; text-transform: uppercase;
+    margin: 0;
+  }
+
+  /* ─── Issue grid ─────────────────────────────────────────── */
+  .grid {
+    max-width: 1180px; margin: 0 auto;
+    padding: 0 32px 80px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+  .card {
+    background: var(--navy);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--brass);
+  }
+  .card-cover {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #1A2845, #0F1A2E);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-cover img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .card-cover.no-image::after {
+    content: attr(data-fallback);
+    color: var(--brass);
+    font-family: "Playfair Display", Garamond, serif;
+    font-size: 48px;
+    font-weight: 800;
+    opacity: 0.5;
+  }
+  .card-tag {
+    position: absolute; top: 12px; left: 12px;
+    background: rgba(15,26,46,0.85);
+    color: var(--brass);
+    font-size: 10px; letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 10px; border-radius: 3px;
+    backdrop-filter: blur(8px);
+  }
+  .card-body {
+    padding: 22px 22px 24px;
+    display: flex; flex-direction: column; flex: 1;
+  }
+  .card-meta {
+    color: var(--brass); font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 22px; line-height: 1.15;
+    margin-bottom: 8px;
+    color: var(--cream);
+  }
+  .card-sub {
+    color: var(--cream-warm); font-size: 13px;
+    font-style: italic; line-height: 1.45;
+    margin-bottom: 14px;
+  }
+  .card-preview {
+    color: var(--cream-warm); font-size: 13px;
+    line-height: 1.6; opacity: 0.75;
+    margin-bottom: 18px;
+    flex: 1;
+  }
+  .card-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--brass);
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.5px;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+  }
+  .card-link:hover { color: var(--cream); }
+
+  /* ─── Subscribe block ────────────────────────────────────── */
+  .subscribe {
+    background: var(--navy);
+    border-top: 1px solid var(--rule);
+    padding: 80px 32px;
+  }
+  .subscribe-inner {
+    max-width: 720px; margin: 0 auto; text-align: center;
+  }
+  .subscribe h2 {
+    font-size: 32px; margin-bottom: 12px;
+  }
+  .subscribe p {
+    color: var(--cream-warm); font-size: 16px;
+    line-height: 1.6; margin: 0 0 28px;
+  }
+  .subscribe-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--gradient-brand);
+    color: var(--navy);
+    padding: 16px 32px; border-radius: 4px;
+    font-weight: 700; font-size: 14px;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    transition: transform 0.15s;
+  }
+  .subscribe-cta:hover { transform: translateY(-2px); }
+  .subscribe-note {
+    margin-top: 18px; color: var(--muted);
+    font-size: 12px; letter-spacing: 0.5px;
+  }
+
+  /* ─── Footer ─────────────────────────────────────────────── */
+  footer {
+    background: var(--navy-deep);
+    border-top: 1px solid var(--rule-warm);
+    color: var(--muted);
+    padding: 36px 32px;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--brass); }
+  footer .sep {
+    display: inline-block; margin: 0 12px;
+    color: var(--rule-warm);
+  }
+
+  /* ─── Responsive ─────────────────────────────────────────── */
+  @media (max-width: 880px) {
+    .hero-card { grid-template-columns: 1fr; }
+    .hero-cover { min-height: 280px; }
+    .hero-body { padding: 32px 28px; }
+    .hero-title { font-size: 32px; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .section-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+  @media (max-width: 560px) {
+    .masthead-nav a:not(.masthead-cta) { display: none; }
+    .grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 28px; }
+    .subscribe h2 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── Masthead ──────────────────────────────────────────────── -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="https://evolifeval.com">
+      <span class="brand-logo">EVOLV</span>
+      <span class="brand-tag">The Validation Factory</span>
+    </a>
+    <nav class="masthead-nav">
+      <a href="https://evolifeval.com/#platform">Platform</a>
+      <a href="https://evolifeval.com/#demos">Demos</a>
+      <a href="https://evolifeval.com/edge/" aria-current="page">The Edge</a>
+      <a href="https://evolifeval.com/#early-access" class="masthead-cta">
+        Request Access
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- ─── Wing divider + sub ───────────────────────────────────── -->
+<div class="wing-div">The Validation Edge</div>
+<div class="wing-sub">Wednesday Weekly · By Sreejith Kanhirangadan</div>
+
+<!-- ─── Hero (latest issue) ──────────────────────────────────── -->
+<section class="hero" id="hero"></section>
+
+<!-- ─── Past issues ──────────────────────────────────────────── -->
+<div class="section-head">
+  <h2>Back issues</h2>
+  <p id="issue-count">Loading…</p>
+</div>
+<section class="grid" id="grid"></section>
+
+<!-- ─── Subscribe ────────────────────────────────────────────── -->
+<section class="subscribe">
+  <div class="subscribe-inner">
+    <h2>Get The Validation Edge in your feed.</h2>
+    <p>
+      One issue every Wednesday. AI-native CSV, audit-defensible
+      AI, and the trust artefacts pharma is starting to demand
+      from vendors. Free. No spam. Unsubscribe anytime.
+    </p>
+    <a class="subscribe-cta" id="subscribe-link" target="_blank"
+       rel="noopener">
+      Subscribe on LinkedIn →
+    </a>
+    <div class="subscribe-note">
+      Published as a LinkedIn newsletter so your subscription
+      lives where you already read.
+    </div>
+  </div>
+</section>
+
+<!-- ─── Footer ───────────────────────────────────────────────── -->
+<footer>
+  <p>
+    <a href="https://evolifeval.com">EVOLV — The Validation Factory</a>
+    <span class="sep">·</span>
+    <a href="https://evolifeval.com/about">About</a>
+    <span class="sep">·</span>
+    <a href="https://evolifeval.com/contact">Contact</a>
+    <span class="sep">·</span>
+    <a href="https://www.linkedin.com/in/sreejith-kanhirangadan-csv-advisor/"
+       target="_blank" rel="noopener">LinkedIn</a>
+  </p>
+  <p style="margin-top:10px;">
+    Powered by EVOLV · A WingstarTech Inc. Product · © 2026
+  </p>
+</footer>
+
+<script>
+(() => {
+  const fmtDate = (iso) => {
+    const d = new Date(iso + 'T00:00:00Z');
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('en-US', {
+      year: 'numeric', month: 'long', day: 'numeric',
+      timeZone: 'UTC',
+    });
+  };
+  const fmtShort = (iso) => {
+    const d = new Date(iso + 'T00:00:00Z');
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric',
+      timeZone: 'UTC',
+    });
+  };
+  const esc = (s) => (s ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const issues = (window.ISSUES || [])
+    .slice()
+    .sort((a, b) => b.n - a.n);
+
+  if (issues.length === 0) {
+    document.getElementById('hero').innerHTML =
+      '<p style="color:var(--muted); padding:40px;">No issues yet.</p>';
+    document.getElementById('issue-count').textContent = '0';
+    return;
+  }
+
+  // ── Render hero (latest issue) ──
+  const [latest, ...rest] = issues;
+  const coverHasImg = latest.cover && !latest.cover.includes('cover-')
+    ? true
+    : (latest.cover && !latest.cover.endsWith('cover-' + latest.n + '.jpg'));
+
+  document.getElementById('hero').innerHTML = `
+    <div class="hero-card">
+      <a class="hero-cover ${latest.cover ? '' : 'no-image'}"
+         data-fallback="ISSUE ${latest.n}"
+         href="${esc(latest.linkedin)}" target="_blank" rel="noopener">
+        ${latest.cover
+          ? `<img src="${esc(latest.cover)}"
+                  alt="Issue ${latest.n} cover" loading="eager"
+                  onerror="this.parentElement.classList.add('no-image');
+                           this.parentElement.setAttribute('data-fallback',
+                             'ISSUE ${latest.n}');
+                           this.remove();" />`
+          : ''}
+      </a>
+      <div class="hero-body">
+        <div class="hero-meta">
+          Issue ${latest.n} · ${fmtDate(latest.date)}
+          ${latest.tag ? ` · ${esc(latest.tag)}` : ''}
+        </div>
+        <h1 class="hero-title">${esc(latest.title)}</h1>
+        <p class="hero-sub">${esc(latest.subtitle)}</p>
+        <p class="hero-preview">${esc(latest.preview)}</p>
+        <a class="hero-cta" href="${esc(latest.linkedin)}"
+           target="_blank" rel="noopener">
+          Read on LinkedIn →
+        </a>
+        ${latest.readMin
+          ? `<span class="hero-cta-tag" style="margin-top:14px;
+              display:inline-block;">
+              ${latest.readMin} min read
+             </span>`
+          : ''}
+      </div>
+    </div>
+  `;
+
+  // ── Render grid (rest) ──
+  document.getElementById('grid').innerHTML = rest.map(it => `
+    <article class="card">
+      <a class="card-cover ${it.cover ? '' : 'no-image'}"
+         data-fallback="#${it.n}"
+         href="${esc(it.linkedin)}" target="_blank" rel="noopener">
+        ${it.tag ? `<span class="card-tag">${esc(it.tag)}</span>` : ''}
+        ${it.cover
+          ? `<img src="${esc(it.cover)}" alt="Issue ${it.n} cover"
+                  loading="lazy"
+                  onerror="this.parentElement.classList.add('no-image');
+                           this.parentElement.setAttribute('data-fallback',
+                             '#${it.n}');
+                           this.remove();" />`
+          : ''}
+      </a>
+      <div class="card-body">
+        <div class="card-meta">
+          Issue ${it.n} · ${fmtShort(it.date)}
+          ${it.readMin ? ` · ${it.readMin} min` : ''}
+        </div>
+        <h3 class="card-title">${esc(it.title)}</h3>
+        <p class="card-sub">${esc(it.subtitle)}</p>
+        <p class="card-preview">${esc(it.preview)}</p>
+        <a class="card-link" href="${esc(it.linkedin)}"
+           target="_blank" rel="noopener">
+          Read on LinkedIn  →
+        </a>
+      </div>
+    </article>
+  `).join('');
+
+  // ── Counters + subscribe link ──
+  document.getElementById('issue-count').textContent =
+    `${issues.length} issues published`;
+  document.getElementById('subscribe-link').href =
+    window.SUBSCRIBE_URL || '#';
+})();
+</script>
+
+</body>
+</html>

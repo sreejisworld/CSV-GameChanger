@@ -1,0 +1,340 @@
+# The 16 creators whose audiences are Sree's buyers.
+#
+# WHY THIS FILE EXISTS
+# Sree's own analytics say his posts reach 1 to 13 percent of his
+# followers, and that QA and CSV leaders read without ever liking.
+# Commenting puts him in front of an audience somebody else has
+# already assembled, and a sharp comment from a named practitioner
+# reads as peer-level rather than as marketing.
+#
+# HONESTY RULE
+# followers, headline and org are what was visible on each profile
+# on 2026-12-08. `url` is EMPTY until Sree pastes the real vanity
+# URL, because a guessed LinkedIn URL points at a stranger. The
+# engine emits a name search link until then.
+#
+# relation drives the comment doctrine, so get it right:
+#   in_house_leader - they ARE the buyer. Comment as a peer who has
+#                     run the same problem. Never teach them.
+#   standard_setter - they write or chair the guidance. Defer to
+#                     them, then add one field observation they
+#                     cannot have, because they are not in the room
+#                     at a 40-person biotech.
+#   peer_expert     - a competitor or adjacent consultant. Their
+#                     audience is full of buyers. Add a
+#                     complementary angle. NEVER undercut them:
+#                     buyers read a swipe as insecurity.
+#   partner_channel - route to large pharma. Per the guardrails,
+#                     large pharma goes through BCT, UST, USDM or
+#                     ComplianceGroup, not direct.
+
+creators:
+  - id: nuno
+    name: Nuno Valerio
+    headline: Pharmacist reading technology like a drug - dose, side
+      effects, trust. Head of Innovation, R&D Quality at Merck.
+      The Trust Architecture. Author, Multiverse Forge.
+    org: Merck Group
+    location: Frankfurt Rhine-Main
+    followers: 30816
+    tier: a
+    relation: in_house_leader
+    territory: [ai_trust, rd_quality, innovation_governance]
+    why: Largest reach on the list and he sits inside big pharma
+      R&D quality. His audience is the exact title set Sree sells
+      to, and he frames AI as something to be dosed and monitored,
+      which is the same argument as risk-based validation.
+    angle: He writes in metaphor and at altitude. Sree's edge is
+      the floor - what the control actually looks like in an SOP,
+      and what an inspector asked for. Extend his metaphor with
+      one concrete artefact.
+    caution: Merck is large pharma. Never pitch. This is reach and
+      credibility only.
+
+  - id: peter
+    name: Peter Baker
+    headline: President. Risk Management, Data Governance,
+      Critical Thinking.
+    org: Live Oak Quality Assurance LLC
+    location: United States
+    followers: 27329
+    tier: a
+    relation: standard_setter
+    territory: [data_integrity, alcoa, quality_risk, part_11,
+                inspection_readiness]
+    why: Third largest reach on the list, and data governance plus
+      risk is the centre of gravity for data-integrity findings.
+      His audience is quality leadership who have been inspected.
+    angle: Critical thinking is his stated theme and it is the
+      same argument as CSA - judgement over ritual. Sree can take
+      that from the investigator's side of the table to the
+      validation lead's side, which is the part his audience
+      argues about.
+    caution: He is widely described as a former FDA investigator.
+      VERIFY that before referring to it in public. Do not
+      flatter and do not generalise about inspections in front of
+      someone who may have run them.
+
+  - id: bob_mcdowall
+    name: Bob McDowall
+    headline: Owner, McDowall Consulting and Pharmaceuticals
+      Consultant. NOT a Recruitment Agency.
+    org: McDowall Consulting
+    location: Bromley, England
+    followers: null
+    tier: a
+    relation: standard_setter
+    territory: [data_integrity, alcoa, chromatography_ds, part_11]
+    why: One of the most cited authors in data integrity. A
+      substantive reply from him, or even next to him, is
+      credibility that cannot be bought.
+    angle: Do not try to out-cite him. Bring a case - what a
+      finding looked like in practice, what the firm did next.
+      Ask a precise question rather than making a claim.
+    caution: He is rigorous and allergic to marketing. A loose
+      claim here costs more than the comment gains.
+
+  - id: harsh
+    name: Harsh Thakkar
+    headline: Helping biotech and pharma leaders build
+      inspection-ready QMS, CSV and Data Integrity programs. AI
+      and automation specialist for GxP workflows. CEO and
+      Founder, Qualtivate.
+    org: Qualtivate
+    location: Holly Springs, North Carolina
+    followers: 29184
+    tier: a
+    relation: peer_expert
+    territory: [qms, csv, data_integrity, gxp_automation]
+    why: Second largest reach here and his followers are QA, IT
+      and CSV teams, which is Sree's list almost exactly.
+    angle: Closest direct competitor by positioning. Comment only
+      where Sree has something Harsh does not - the AI-validation
+      and Annex 22 angle, and the self-validation evidence. Add,
+      never contrast.
+    caution: COMPETITOR. Never imply his approach is lacking.
+
+  - id: jose
+    name: Jose Caraballo Oramas
+    headline: Founder and Principal, JCO Global Advisory. Executive
+      Advisor to Biotechnology and Advanced Therapy Organizations.
+      Quality Systems, Regulatory and Inspection Readiness.
+    org: JCO Global Advisory LLC
+    location: Los Angeles Metropolitan Area
+    followers: 22652
+    tier: a
+    relation: peer_expert
+    territory: [quality_systems, inspection_readiness, atmp]
+    why: THE geography match. Los Angeles, advanced therapy and
+      biotech, 22k followers. His audience is physically inside
+      the San Diego to LA corridor the business targets.
+    angle: Advanced therapy is where validation gets hardest and
+      where CSA is least settled. Comment on the inspection side,
+      which is the ground Sree knows.
+    caution: COMPETITOR, and in the same city. Keep it collegial;
+      the SoCal quality community is small and talks.
+
+  - id: sachin
+    name: Sachin Bhandari
+    headline: Validating AI in GxP, Proactive Compliance. CSV to
+      CSA and Paperless Validation. QMS Modernization. Founder,
+      TrustBridge Compliance. Global GAMP SteerCo.
+    org: TrustBridge Compliance
+    location: Jaipur, Rajasthan
+    followers: 18396
+    tier: a
+    relation: peer_expert
+    territory: [ai_in_gxp, csa_transition, gamp, paperless]
+    why: Global GAMP SteerCo, so his audience includes the people
+      who write and adopt the guidance.
+    angle: His headline is nearly identical to Sree's positioning,
+      so differentiate on evidence, not on claims - the
+      reproducibility harness and the self-validation package are
+      things Sree can show and most cannot.
+    caution: CLOSEST POSITIONING OVERLAP on the whole list. Be
+      generous in public. He is more useful as an ally.
+
+  - id: amy
+    name: Amy Wotawa
+    headline: Biopharma Quality Executive and Speaker. Global GxP
+      Strategy, Governance and Compliance. Building Quality That
+      Endures.
+    org: Pharmatek Solutions Inc.
+    location: Huntsville, Alabama
+    followers: 18053
+    tier: a
+    relation: in_house_leader
+    territory: [gxp_strategy, quality_governance]
+    why: Executive-level quality audience. Governance is the layer
+      above validation, which is where budget is actually set.
+    angle: Translate governance into what it costs and saves on
+      the floor. Executives respond to a number.
+
+  - id: krisha
+    name: Krisha Patel
+    headline: Co-Founder of Assurea, IT and CSV Consultant.
+    org: Assurea LLC
+    location: Raleigh, North Carolina
+    followers: 16329
+    tier: b
+    relation: peer_expert
+    territory: [csv, it_compliance]
+    why: Straight CSV audience, and Assurea is actively hiring,
+      which means they are growing and their followers are
+      practitioners.
+    angle: Practitioner to practitioner. Keep it technical.
+    caution: COMPETITOR.
+
+  - id: tanya
+    name: Tanya Sharma
+    headline: Co-Founder at Assurea. ISPE GAMP Americas Co-Chair.
+      AI and Blockchain.
+    org: Assurea LLC
+    location: Raleigh, North Carolina
+    followers: 12353
+    tier: a
+    relation: standard_setter
+    territory: [gamp, ai, blockchain, csv]
+    why: ISPE GAMP Americas Co-Chair. That is the committee whose
+      output Sree's whole platform cites. Being visible and
+      sensible in her comments is strategically worth more than
+      the follower count suggests.
+    angle: GAMP 5 second edition and the AI guide. Sree has read
+      the source text closely enough to cite it precisely, which
+      is rare in her comment section.
+    caution: Also Assurea, so a competitor. Standard-setter role
+      comes first.
+
+  - id: silke
+    name: Silke Schumacher-Ben Hassine
+    headline: Global Quality Executive. Quality Strategy, Assurance
+      and QMS Governance. Digital Quality and Transformation. Data
+      Integrity (ALCOA++), GxP. Enterprise Quality Risk Management.
+      Ex-Sandoz, Ex-Novartis, Ex-Hexal.
+    org: Sartorius
+    location: Greater Marseille
+    followers: 10697
+    tier: a
+    relation: in_house_leader
+    territory: [data_integrity, qms_governance, quality_risk]
+    why: Big-pharma pedigree and now at a major supplier. Her
+      audience spans both sides of the supplier-assurance
+      conversation, which is one of Sree's services.
+    angle: Supplier assurance seen from the customer's side. What
+      a biotech actually needs from a supplier's validation pack.
+
+  - id: natasha
+    name: Natasha Mihajlovic
+    headline: Chief AI Compliance Officer. AI Assurance.
+      Pharmacovigilance auditing. AI Auditing. AI Governance.
+      Integrated Management Systems.
+    org: YEZA.ai
+    location: London
+    followers: 7158
+    tier: b
+    relation: peer_expert
+    territory: [ai_governance, ai_audit, pharmacovigilance]
+    why: AI auditing is the discipline Sree's readiness engine
+      implements. Her audience is already sold on the problem.
+    angle: Where auditing AI meets GxP validation. Sree has a
+      working classification engine against Annex 22 and the AI
+      Act, which is more concrete than most of this conversation.
+
+  - id: dori
+    name: Dori Gonzalez-Acevedo
+    headline: Founder and CEO, ProcellaRX. Creator of the DQI
+      Framework. Author, The Courage to Reinvent. I help regulated
+      industries build quality decisions that survive any
+      regulator's question.
+    org: ProcellaRX LLC
+    location: Alexandria, Virginia
+    followers: 5816
+    tier: b
+    relation: peer_expert
+    territory: [decision_quality, quality_culture, leadership]
+    why: Decision quality is upstream of validation evidence. Her
+      audience is quality leadership rather than practitioners.
+    angle: Her frame is the decision; Sree's is the record of the
+      decision. Those fit together cleanly, so this is the
+      easiest genuine add on the list.
+
+  - id: brandi
+    name: Brandi Stockton
+    headline: Founder and CEO, The Triality Group. Global Leader in
+      Life Sciences Quality, Compliance and Trustworthy AI.
+      Turning Innovation into Confidence.
+    org: The Triality Group
+    location: Indianapolis, Indiana
+    followers: 4566
+    tier: b
+    relation: peer_expert
+    territory: [trustworthy_ai, quality, compliance]
+    why: Trustworthy AI in life sciences, directly adjacent.
+    angle: Trustworthy is a claim until something is testable.
+      Sree can describe what a test for trustworthiness actually
+      looks like in a validation protocol.
+    caution: COMPETITOR.
+
+  - id: dennis
+    name: Dr. Dennis Janning
+    headline: Head of AI. Strategic Advisor (Pharma, BioTech,
+      MedTech). Audit-ready GenAI. Process-first Transformation.
+    org: msg industry advisors ag
+    location: Hamburg
+    followers: 4255
+    tier: b
+    relation: peer_expert
+    territory: [genai, audit_readiness, process_transformation]
+    why: ALREADY WARM. His Headless Pharma whitepaper is credited
+      in Sree's framework v0.3 and Sree DM'd him on 2026-09-10.
+    angle: Pick up the Headless Pharma thread in public. A
+      credited idea is the most natural comment on the list.
+
+  - id: kayla
+    name: Kayla Britt
+    headline: AI Validation Assurance for Probabilistic Systems in
+      Regulated Science. Founder and Principal Consultant, Britt
+      Biocomputing. ISPE GAMP CBA CoP Co-Chair.
+    org: Britt Biocomputing
+    location: Washington DC-Baltimore
+    followers: null
+    tier: b
+    relation: standard_setter
+    territory: [probabilistic_systems, ai_validation, gamp_cba]
+    why: GAMP CBA CoP Co-Chair, and probabilistic-system
+      validation is the hardest open problem in the field.
+    angle: Non-determinism is where most validation arguments
+      break. Sree built a reproducibility harness, so he can talk
+      about output consistency from measurement, not theory.
+    caution: COMPETITOR, and deeply specialised. Do not hand-wave.
+
+  - id: madhavi
+    name: Madhavi Ganesan
+    headline: Director, Life Sciences Advisory.
+    org: KPMG
+    location: Greater Chicago
+    followers: null
+    tier: b
+    relation: partner_channel
+    territory: [advisory, life_sciences_transformation]
+    why: A Big Four advisory director is a route to large pharma,
+      which the guardrails say must go through a partner.
+    angle: Comment to be known, not to sell. The goal is that she
+      can place Sree as the validation specialist a programme
+      needs.
+    caution: PARTNER CHANNEL. Never approach her clients direct.
+
+  - id: martin
+    name: Martin Heitmann
+    headline: Translating Digital Innovation into Operational
+      Reality for Life Sciences.
+    org: MH Consulting & Advisory GmbH
+    location: Burgdorf, Lower Saxony
+    followers: null
+    tier: c
+    relation: peer_expert
+    territory: [digital_transformation, operations]
+    why: Operational reality is the gap between a digital
+      programme and a validated system. That gap is the sale.
+    angle: What breaks between the pilot and the validated
+      rollout.

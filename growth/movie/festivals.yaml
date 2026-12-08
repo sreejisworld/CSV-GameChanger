@@ -1,0 +1,259 @@
+# AI film festival and competition calendar.
+#
+# HONESTY RULE: `verified: false` means the date came from an
+# aggregator or a search result, not from the festival's own page.
+# The morning run re-checks anything inside 45 days and flips it to
+# true only after reading the official page or FilmFreeway listing.
+# Never submit on an unverified date.
+#
+# Gathered 2026-12-08.
+
+festivals:
+  - id: turquoise_ai
+    runtime_min_sec: null
+    runtime_max_sec: 1200
+    runtime_rule: "Maximum 20 minutes including credits. No minimum."
+    name: Turquoise AI Film Festival
+    deadline: "2026-12-10"
+    verified: true
+    fee_usd: null
+    paid_entry: true
+    platform: FilmFreeway
+    categories: [short, commercial, music_video]
+    prize: "Laurels and trophy only. NO CASH PRIZE."
+    location: Ankara
+    event_date: "2027-01-15"
+    runtime: up to 20 minutes
+    eligibility: completed on or after 2025-01-01
+    source: filmfreeway.com/turquoiseai read in browser 2026-12-08.
+      "December 10, 2026 Regular Deadline" and event 15-16 Jan 2027
+      confirmed on the listing. Turkish rules text states
+      "Festival kapsaminda nakit para odulu verilmemektedir"
+      (no cash prize is awarded). Entry fees non-refundable.
+    url: https://filmfreeway.com/turquoiseai
+    note: SKIP under the free-first rule. Paid entry, first edition,
+      no cash prize, and AI visual use must be the dominant visual
+      language or the committee can rule it ineligible.
+
+  - id: chicago_ai
+    runtime_min_sec: 60
+    runtime_max_sec: 599
+    runtime_rule: "Short Form AI Film = 1 minute to 9 minutes 59 seconds. Other categories: Long 10-30 min, Micro-Series 3-5 episodes under 90s each, Trailer 1-4 min, Music Video 1-4 min."
+    name: Chicago AI Film Festival (Playground Pastime)
+    deadline: "2026-12-31"
+    verified: true
+    fee_usd: 0
+    platform: FilmFreeway
+    categories: [long, short, micro_series, trailer, music_video]
+    prize: unknown
+    event_date: "2027-04-24"
+    source: filmfreeway.com/PlaygroundPastime_Chicago read in browser
+      2026-12-08. Fee tiers verbatim, with the colons removed so
+      this stays valid YAML - "Regular Entry = Free, December 1-31,
+      2026." then "Extended Entry = $45 USD per submission,
+      January 1-31, 2027." Regular Deadline 31 Dec 2026,
+      notification 1 Apr 2027, event 24 Apr 2027.
+    note: FREE only until 31 Dec. Organiser Kim Offord, parent
+      The Referral Store LLC. Prize not stated, so treat as a
+      laurel and reach play, not a cash play.
+
+  - id: omni_errata
+    runtime_min_sec: 30
+    runtime_max_sec: 180
+    runtime_rule: "30 seconds to 3 minutes."
+    name: "OMNI: ERRATA (OMNI AI Film Festival)"
+    deadline: "2027-01-04"
+    verified: false
+    fee_usd: null
+    platform: FilmFreeway
+    url: https://filmfreeway.com/ERRATA2027
+    categories: [short]
+    runtime: "30 seconds to 3 minutes"
+    prize: live competition track
+    source: filmfreeway.com/ERRATA2027
+
+  - id: chroma_awards
+    runtime_min_sec: null
+    runtime_max_sec: null
+    runtime_rule: "NOT STATED on chromaawards.com/prizes. The division rules sit behind submit.chromaawards.com, which needs an account. Check there before submitting."
+    name: Chroma Awards (formerly Project Odyssey)
+    deadline: "2027-01-07"
+    verified: true
+    fee_usd: 0
+    platform: own site
+    categories: [short, animation, music_video]
+    prize: "$450K+ cash and travel perk pool stated on chromaawards.com/prizes. Film & TV division total $38,000; genre categories $3,500 each. Separate OpenArt Awards pool $11,000 plus an OpenArt Film of the Year award."
+    source: chromaawards.com timeline checked 2026-12-08 (closes Jan 7, 11:45pm PT); fee 0 per press, not shown on homepage
+    note: Largest open pool of the winter season. High priority.
+
+  - id: berlin_ai
+    name: Berlin AI Film Festival (2nd edition)
+    deadline: "2026-12-31"
+    verified: false
+    fee_usd: 40
+    platform: FilmFreeway
+    categories: [short]
+    prize: unknown
+    source: aggregator listing, extended deadline
+
+  - id: napoli_ai
+    name: Napoli AI Film Festival
+    deadline: "2026-12-20"
+    verified: false
+    fee_usd: null
+    platform: FilmFreeway
+    categories: [short]
+    prize: unknown
+    event_date: "2027-01-29"
+    source: FilmFreeway search listing read in browser 2026-12-08
+      shows a next deadline of Dec 20, 2026, which matches the Curious
+      Refuge date and contradicts the Jan 2027 aggregator date we
+      had. Not read on the festival's own listing page yet.
+    note: Assume 20 Dec. Fee unknown, so it is out under the
+      free-first rule until the fee is confirmed as zero.
+
+  - id: rain_film_fest
+    name: "+RAIN Film Festival (Universitat Pompeu Fabra)"
+    deadline: "2027-02-15"
+    verified: false
+    fee_usd: null
+    event_date: "2027-05-26"
+    location: Barcelona
+    categories: [short]
+    source: aggregator listing
+    note: Academic and European press reach. Good for credibility.
+
+  - id: hkust_aiff
+    runtime_min_sec: 181
+    runtime_max_sec: null
+    runtime_rule: "Main competition films must be OVER 3 minutes. Student section over 1 minute."
+    name: HKUST AI Film Festival (3rd edition)
+    deadline: "2027-02-28"
+    verified: true
+    fee_usd: 0
+    platform: FilmFreeway
+    categories: [short, student]
+    prize: not stated on the festival site
+    runtime: "main competition over 3 minutes; student section over 1 minute"
+    source: aiff.hkust.edu.hk read 2026-12-08. "Free entry -
+      Submission deadline = February 28, 2027" and "Both submission
+      categories are free to enter." Opens 2 Nov 2026, notification
+      15 Mar 2027.
+    note: Requires a PDF explaining the AI tools and workflow, plus
+      English subtitles for non-English dialogue. Films entered in
+      previous editions cannot be resubmitted. Awards are on the
+      FilmFreeway listing, not the site - check before quoting a prize.
+
+  - id: sapporo_ai
+    name: Sapporo International AI Film Festival 2027
+    deadline: "2027-03-31"
+    verified: false
+    fee_usd: 10
+    platform: FilmFreeway
+    categories: [short]
+    source: aggregator listing
+    note: FilmFreeway opening was expected Dec 2026, unconfirmed.
+
+  - id: runway_aiff
+    runtime_min_sec: 180
+    runtime_max_sec: 600
+    runtime_rule: "Short films, 3-10 minutes."
+    name: Runway AI Festival 2027
+    deadline: "2027-04-05"
+    verified: true
+    fee_usd: null
+    platform: own site
+    categories: [film, ads, fashion, gaming, design]
+    prize: "$50,000 Grand Prix plus 1,000,000 credits (reported, NOT on the site)"
+    runtime: "short films, 3-10 minutes"
+    source: aif.runwayml.com read in browser 2026-12-08 - "Submit by
+      April 5, 2027 12:00 PM ET" and "Short films, 3-10 minutes."
+      The homepage states no fee and no prize figure; the $50k comes
+      from press, so it stays unverified.
+    note: Note the host - aiff.runwayml.com 307-redirects to
+      aif.runwayml.com. Biggest name on the free list. Films must
+      tell a complete story and incorporate AI-generated video.
+
+  - id: ai_for_good
+    runtime_min_sec: 60
+    runtime_max_sec: 600
+    runtime_rule: "Films should be 1 to 10 minutes long."
+    name: AI for Good Film Festival (UN / ITU)
+    deadline: "2027-05-01"
+    verified: false
+    fee_usd: 0
+    platform: own site
+    categories: [short, documentary]
+    prize: "No cash. Invitation to the AI for Good Global Summit 2027, plus a trophy."
+    runtime: "1 to 10 minutes"
+    eligibility: completed between 2026-09-01 and 2027-05-01; one entry per team
+    source: aiforgood.itu.int/ai-for-good-film-festival read
+      2026-12-08, but the fee and deadline came from a summary of the
+      page tail, not from verbatim text. Re-read before submitting.
+    note: The prize is reach and a UN stage, not money. Do not confuse
+      its date with the Robotics for Good Youth Challenge on the same site.
+
+  - id: flick_ai
+    name: Flick AI Film Festival
+    deadline: null
+    verified: false
+    fee_usd: 0
+    platform: FilmFreeway
+    prize: "$10,000 Best Film reported"
+    status: do_not_pursue
+    source: filmfreeway.com/flickart checked in browser 2026-12-08
+      and returned "That festival is currently unavailable" - the
+      listing is down or withdrawn.
+    note: Reported free with a $10k top prize, but unverifiable right
+      now. Also required the film to be published on flick.art/tv,
+      which can break a premiere requirement elsewhere. Re-check
+      later; do not submit on aggregator data.
+
+  - id: seattle_ai
+    name: Seattle AI Film Festival
+    deadline: null
+    verified: false
+    typical_month: August
+    source: 2nd edition ran August 2026
+
+  - id: reply_ai
+    name: Reply AI Film Festival (Venice)
+    deadline: null
+    verified: false
+    typical_month: September
+    prize: "EUR 30,000+ pool, EUR 8,000 first place"
+    source: held 2026-09-06 in Venice
+
+  - id: busan_ai
+    name: Busan International AI Film Festival
+    deadline: null
+    verified: false
+    typical_month: December
+    prize: "USD 1,000 screening grant per selected film, USD 3,000 audience award"
+    source: 2026 edition held 2026-12-03
+
+  - id: astana_ai
+    name: Astana AI Film Festival
+    deadline: null
+    verified: false
+    typical_month: September
+    prize: reported large fund, figures vary widely by source
+    source: aggregator, treat prize claims with suspicion
+
+  - id: billion_ai_award
+    name: 1 Billion AI Film Award (Dubai)
+    deadline: null
+    verified: false
+    prize: "reported USD 1,000,000"
+    source: aggregator only
+    note: Largest reported prize anywhere. Verify it is real before
+          spending a day on the entry.
+
+  - id: openart_contests
+    name: OpenArt community contests
+    deadline: null
+    verified: false
+    recurring: true
+    note: You are a creative partner, so these are the warmest
+          door you have. Check the OpenArt site and your partner
+          contact monthly rather than waiting for a public call.

@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>EVOLV — June 2026 Recap</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  :root {
+    --blue:    #007FFF;
+    --lime:    #32CD32;
+    --bg:      #FAFAF7;
+    --card:    #FFFFFF;
+    --text:    #2A2825;
+    --muted:   #6B6862;
+    --border:  #EAE7E1;
+    --amber:   #f59e0b;
+    --red:     #ef4444;
+    --shadow:  0 2px 14px rgba(42,40,37,0.05);
+    --gradient: linear-gradient(90deg, var(--blue), var(--lime));
+    --soft-grad: linear-gradient(135deg,
+      rgba(0,127,255,0.05), rgba(50,205,50,0.05));
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: #E8E5DD;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Page shell — A4 size, breaks for print ──────────────── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 16px auto;
+    background: var(--bg);
+    padding: 18mm 18mm 16mm;
+    box-shadow: 0 6px 30px rgba(0,0,0,0.08);
+    page-break-after: always;
+    position: relative;
+  }
+  .page:last-of-type { page-break-after: auto; }
+
+  /* ── Masthead ────────────────────────────────────────────── */
+  .masthead {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px; margin-bottom: 18px;
+  }
+  .brand {
+    font-weight: 900; font-size: 22px; letter-spacing: -0.5px;
+    background: var(--gradient);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand small {
+    margin-left: 8px; color: var(--muted); font-weight: 600;
+    font-size: 10px; letter-spacing: 1.5px;
+    text-transform: uppercase;
+    -webkit-text-fill-color: var(--muted);
+  }
+  .date-stamp {
+    text-align: right;
+    font-size: 10px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted);
+    font-weight: 700;
+  }
+  .date-stamp .date-month {
+    display: block; color: var(--blue);
+    font-size: 13px; margin-top: 2px;
+  }
+
+  /* ── Section headings ────────────────────────────────────── */
+  h1 {
+    font-size: 28px; margin: 0 0 6px;
+    font-weight: 800; letter-spacing: -0.7px;
+    line-height: 1.15;
+  }
+  h1 .accent {
+    background: var(--gradient);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .h1-sub {
+    font-size: 12px; color: var(--muted);
+    margin: 0 0 18px; line-height: 1.5;
+  }
+  h2 {
+    font-size: 14px; font-weight: 800;
+    letter-spacing: -0.2px;
+    margin: 16px 0 10px;
+    color: var(--text);
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  h2 .h2-icon { font-size: 14px; }
+  h2 .h2-tag {
+    font-size: 9px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-left: auto; font-weight: 600;
+  }
+
+  /* ── Table ───────────────────────────────────────────────── */
+  table.recap {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 11px;
+    box-shadow: var(--shadow);
+  }
+  table.recap th {
+    text-align: left; padding: 9px 10px;
+    background: var(--text); color: white;
+    font-weight: 700; font-size: 9px;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    vertical-align: top;
+  }
+  table.recap td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  table.recap tr:last-child td { border-bottom: 0; }
+  table.recap td strong { color: var(--blue); }
+  table.recap td em {
+    color: var(--text); font-style: italic;
+    font-weight: 600;
+  }
+  table.recap .col-num {
+    color: var(--blue); font-weight: 800;
+    font-size: 14px; width: 22px;
+  }
+  table.recap .badge {
+    display: inline-block; font-size: 8px;
+    font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 6px; border-radius: 3px;
+    margin-bottom: 4px;
+  }
+  table.recap .badge-blue {
+    background: rgba(0,127,255,0.10); color: var(--blue);
+  }
+  table.recap .badge-lime {
+    background: rgba(50,205,50,0.12); color: #1f9d1f;
+  }
+  table.recap .badge-amber {
+    background: rgba(245,158,11,0.12); color: #B85F00;
+  }
+
+  /* Custom column widths */
+  .features th:nth-child(1), .features td:nth-child(1) { width: 4%; }
+  .features th:nth-child(2), .features td:nth-child(2) { width: 16%; }
+  .features th:nth-child(3), .features td:nth-child(3) { width: 24%; }
+  .features th:nth-child(4), .features td:nth-child(4) { width: 30%; }
+  .features th:nth-child(5), .features td:nth-child(5) { width: 26%; }
+
+  .newsletters th:nth-child(1),
+  .newsletters td:nth-child(1) { width: 6%; }
+  .newsletters th:nth-child(2),
+  .newsletters td:nth-child(2) { width: 14%; }
+  .newsletters th:nth-child(3),
+  .newsletters td:nth-child(3) { width: 22%; }
+  .newsletters th:nth-child(4),
+  .newsletters td:nth-child(4) { width: 32%; }
+  .newsletters th:nth-child(5),
+  .newsletters td:nth-child(5) { width: 26%; }
+
+  /* ── Highlight blocks ────────────────────────────────────── */
+  .demo-flow {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 10px;
+    box-shadow: var(--shadow);
+  }
+  .demo-step {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .demo-step:last-child { border-bottom: 0; }
+  .demo-num {
+    background: var(--gradient); color: white;
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 11px;
+  }
+  .demo-q {
+    font-weight: 700; color: var(--text); font-size: 12px;
+    margin: 0 0 3px;
+  }
+  .demo-action {
+    color: var(--muted); font-size: 11px;
+    line-height: 1.5; margin: 0 0 4px;
+  }
+  .demo-punch {
+    color: var(--text); font-size: 11px;
+    font-style: italic; font-weight: 600;
+    line-height: 1.5; margin: 0;
+  }
+  .demo-punch::before {
+    content: "Punchline: ";
+    color: var(--lime); font-style: normal;
+    font-weight: 700; letter-spacing: 0.3px;
+  }
+
+  /* ── CFO callout ─────────────────────────────────────────── */
+  .cfo-callout {
+    background: var(--soft-grad);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 10px;
+  }
+  .cfo-callout-label {
+    font-size: 9px; font-weight: 800;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 6px;
+  }
+  .cfo-callout-quote {
+    font-size: 12px; line-height: 1.55;
+    color: var(--text); font-weight: 600;
+    font-style: italic;
+  }
+  .cfo-callout-quote::before {
+    content: """; font-size: 28px; color: var(--blue);
+    line-height: 0; margin-right: 4px;
+    vertical-align: -8px; font-weight: 800;
+  }
+  .cfo-callout-quote::after {
+    content: """; font-size: 28px; color: var(--blue);
+    line-height: 0; margin-left: 4px;
+    vertical-align: -8px; font-weight: 800;
+  }
+
+  /* ── Footer ──────────────────────────────────────────────── */
+  .page-footer {
+    position: absolute; bottom: 10mm; left: 18mm; right: 18mm;
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    font-size: 9px; color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+  .page-footer .conf {
+    text-transform: uppercase; letter-spacing: 1.5px;
+    font-weight: 700;
+  }
+
+  /* ── Small KPI strip on cover ────────────────────────────── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 6px 0 16px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .kpi .kpi-val {
+    font-size: 22px; font-weight: 900;
+    background: var(--gradient);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1; margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+  .kpi .kpi-lbl {
+    font-size: 8.5px; color: var(--muted);
+    letter-spacing: 0.8px; text-transform: uppercase;
+    font-weight: 700; line-height: 1.3;
+  }
+
+  /* ── Print rules ────────────────────────────────────────── */
+  @media print {
+    body { background: white; }
+    .page {
+      margin: 0;
+      box-shadow: none;
+      padding: 16mm 16mm 14mm;
+    }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- ─── PAGE 1 — Features shipped ────────────────────────────────── -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <header class="masthead">
+    <div>
+      <span class="brand">EVOLV
+        <small>Monthly Recap</small>
+      </span>
+    </div>
+    <div class="date-stamp">
+      Reporting period
+      <span class="date-month">June 2026</span>
+    </div>
+  </header>
+
+  <h1>What we shipped &amp; what it <span class="accent">saves your customer</span>.</h1>
+  <p class="h1-sub">
+    Demo-prep recap. Each row = one feature, the benefit a CFO/CIO/Head of
+    QA latches onto, and the 30–90 second demo path. Hand this to your future
+    self walking into next week's demo.
+  </p>
+
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-val">3</div>
+      <div class="kpi-lbl">Sprints shipped</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">13</div>
+      <div class="kpi-lbl">Public API endpoints</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">3</div>
+      <div class="kpi-lbl">Newsletters published</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">5</div>
+      <div class="kpi-lbl">Personal tools built</div>
+    </div>
+  </div>
+
+  <h2>
+    <span class="h2-icon">🛠️</span>
+    Platform features shipped
+    <span class="h2-tag">Sprints 38 · 39 · 40</span>
+  </h2>
+
+  <table class="recap features">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>What</th>
+        <th>What it does</th>
+        <th>Money / effort it saves the customer</th>
+        <th>How to demo it (30–90 sec)</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <tr>
+        <td class="col-num">1</td>
+        <td>
+          <span class="badge badge-blue">Sprint 38</span>
+          <strong>Regulatory Drift Agent</strong><br/>
+          <em>Shipped Jun 9</em>
+        </td>
+        <td>
+          Watches every regulatory framework (GAMP 5, 21 CFR Part 11,
+          FDA CSA, EU Annex 11, ICH Q9) and auto-flags every UR in
+          the portfolio that cites a superseded version.
+        </td>
+        <td>
+          Avoids <strong>~$100K per averted FDA-483 finding</strong>
+          from outdated citations. Saves <strong>~200 hrs/year</strong>
+          of manual annual regulatory-review effort per portfolio.
+          Eliminates revalidation surprises during inspections.
+        </td>
+        <td>
+          Open <strong>RegulatoryWatch</strong> → click 🔎
+          <em>"Scan project for drift"</em> → 3 affected URs flagged
+          in &lt;2 sec with version deltas.<br/>
+          <em>"This used to be a 6-week consulting engagement done
+          once a year. Now it runs continuously."</em>
+        </td>
+      </tr>
+
+      <tr>
+        <td class="col-num">2</td>
+        <td>
+          <span class="badge badge-blue">Sprint 39</span>
+          <strong>AI Trustworthiness Report</strong><br/>
+          <em>Shipped Jun 13</em>
+        </td>
+        <td>
+          Auto-generates a ~25-page signed PDF mapping EVOLV to
+          <strong>NIST AI RMF + FDA GMLP + ISO 22989</strong> —
+          18 controls, every claim citing a verifiable artefact
+          (audit row hash, Agent Passport, Logic Archive).
+          5-signer Manifestation page.
+        </td>
+        <td>
+          Compresses vendor evaluation
+          <strong>from 6 months to 3 weeks</strong> — saves
+          ~$200K–$500K of delayed revenue per deal. Eliminates
+          80–200 hrs/customer of manual questionnaire response.
+          Pre-empts the AI Risk Committee meeting entirely.
+        </td>
+        <td>
+          <strong>POST /trustworthiness/pdf</strong> with Demo CDMO
+          COU → signed PDF in 4 sec.<br/>
+          <em>"Most AI vendors wait for the questionnaire. We
+          answered ours before any customer asked."</em>
+        </td>
+      </tr>
+
+      <tr>
+        <td class="col-num">3</td>
+        <td>
+          <span class="badge badge-blue">Sprint 40</span>
+          <strong>Bounded Autonomy Profile (BAP)</strong><br/>
+          <em>Shipped Jun 21</em>
+        </td>
+        <td>
+          3-layer diagnostic stack — Impact Class → Failure Envelope
+          → Control Sustainability — outputs a proportional tier
+          (BAP-0 to BAP-4) + 7-question Assurance Argument with
+          Fragility Markers. <strong>BAP-X exclusion refuses use
+          cases that shouldn't ship.</strong>
+        </td>
+        <td>
+          Prevents <strong>$500K–$2M of failed-pilot loss</strong>
+          by killing bad-shape deployments in 30 sec instead of
+          6 months. Cuts vendor-evaluation cycle by 50%. Gives the
+          customer a defensible Assurance Argument they couldn't
+          write themselves.
+        </td>
+        <td>
+          Open <strong>BAP</strong> tab → click 🧪
+          <em>"Load BAP-X sample"</em> → 🔍
+          <em>"Pre-flight check"</em> → red BAP-X badge + 21 CFR
+          Part 11 §11.50 rationale + re-scope path.<br/>
+          <em>"We're the only vendor that will tell you which of
+          your ideas shouldn't ship."</em>
+        </td>
+      </tr>
+
+      <tr>
+        <td class="col-num">4</td>
+        <td>
+          <span class="badge badge-lime">Tooling</span>
+          <strong>Personal productivity layer</strong><br/>
+          <em>Built Jun 8–24</em>
+        </td>
+        <td>
+          LinkedIn Post Factory (with ✨ Humanize + 📐 Structure
+          AI-tell strippers), Demo Planner, Sprint Planner,
+          Validation Edge hub, Academy standalone page.
+        </td>
+        <td>
+          Saves Sreejith <strong>~10 hrs/week</strong> on content +
+          demo prep + sprint docs. Each demo prep collapses from
+          4 hrs to 20 min using the Demo Planner.
+        </td>
+        <td>
+          Open <strong>tools/evolv_demo_planner.html</strong> →
+          📥 <em>"Load Piramal example"</em> → full agenda,
+          objection responses, ROI math, follow-up email
+          auto-fill.<br/>
+          <em>"This is how I prep every demo now."</em>
+        </td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span><strong>EVOLV — The Validation Factory</strong> · A WingstarTech Inc. Product</span>
+    <span class="conf">Internal · Demo-prep recap</span>
+    <span>Page 1 / 2</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- ─── PAGE 2 — Newsletters · demo sequence · CFO line ──────────── -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <header class="masthead">
+    <div>
+      <span class="brand">EVOLV
+        <small>Monthly Recap</small>
+      </span>
+    </div>
+    <div class="date-stamp">
+      Reporting period
+      <span class="date-month">June 2026</span>
+    </div>
+  </header>
+
+  <h2>
+    <span class="h2-icon">📰</span>
+    The Validation Edge — newsletters published in June
+    <span class="h2-tag">LinkedIn · Wednesday weekly</span>
+  </h2>
+
+  <table class="recap newsletters">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Published</th>
+        <th>Title</th>
+        <th>The angle</th>
+        <th>Why it matters for deals</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-num">4</td>
+        <td>
+          <span class="badge badge-amber">Wed</span><br/>
+          <strong>Jun 10</strong>
+        </td>
+        <td><em>Founder backstory issue</em></td>
+        <td>
+          The personal arc — why I built EVOLV after 20 years in
+          life-sciences technology.
+        </td>
+        <td>
+          Humanises the brand. Pharma buyers buy people, not products.
+          Founder-led trust is a moat smaller competitors can't fake.
+        </td>
+      </tr>
+      <tr>
+        <td class="col-num">5</td>
+        <td>
+          <span class="badge badge-amber">Wed</span><br/>
+          <strong>Jun 17</strong>
+        </td>
+        <td><em>Reach Validated State. Stay There.</em></td>
+        <td>
+          Every CSV platform helps you REACH validated state.
+          EVOLV is the first that helps you STAY there.
+        </td>
+        <td>
+          <strong>Single strongest positioning line we own.</strong>
+          Differentiates from ValGenesis / Kneat / Veeva instantly.
+          Quotable, screenshot-able, repeatable.
+        </td>
+      </tr>
+      <tr>
+        <td class="col-num">6</td>
+        <td>
+          <span class="badge badge-amber">Wed</span><br/>
+          <strong>Jun 24</strong>
+        </td>
+        <td><em>Trust. Before They Ask.</em></td>
+        <td>
+          We built the AI assurance dossier pharma is about to start
+          demanding. 10-question checklist for AI Risk Committees.
+        </td>
+        <td>
+          Pre-emptive trust posture. Directly answers the AI Risk
+          Committee question. Drives qualified inbound from
+          QA / IT / Risk leaders.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>
+    <span class="h2-icon">🎯</span>
+    The 3-feature demo sequence
+    <span class="h2-tag">~5 minutes total</span>
+  </h2>
+
+  <div class="demo-flow">
+
+    <div class="demo-step">
+      <div class="demo-num">1</div>
+      <div>
+        <p class="demo-q">"Are we still validated?"</p>
+        <p class="demo-action">
+          Open <strong>Living Traceability Matrix</strong> → click
+          🧠 <em>"Assess Validated State"</em> → tier badges +
+          aggregate score update live.
+        </p>
+        <p class="demo-punch">
+          You stop wondering. The platform tells you.
+        </p>
+      </div>
+    </div>
+
+    <div class="demo-step">
+      <div class="demo-num">2</div>
+      <div>
+        <p class="demo-q">"What if a regulation moves?"</p>
+        <p class="demo-action">
+          Open <strong>RegulatoryWatch</strong> → 🔎
+          <em>"Scan project for drift"</em> → affected URs surface
+          in &lt;2 seconds with version deltas.
+        </p>
+        <p class="demo-punch">
+          This used to be an annual consulting engagement. It now runs
+          continuously.
+        </p>
+      </div>
+    </div>
+
+    <div class="demo-step">
+      <div class="demo-num">3</div>
+      <div>
+        <p class="demo-q">"Can we trust your AI?"</p>
+        <p class="demo-action">
+          Open <strong>BAP tab</strong> → 🧪 BAP-X sample →
+          red badge + structured refusal with 21 CFR Part 11 §11.50
+          rationale + re-scope path.
+        </p>
+        <p class="demo-punch">
+          Every AI vendor in pharma will eventually answer this question.
+          We answered ours first — and we'll tell you which of your
+          ideas shouldn't ship.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <p style="font-size:11px; color:var(--muted); margin:10px 0 0;
+            line-height:1.55; font-style:italic;">
+    End every demo with:
+    <strong style="color:var(--text); font-style:normal;">
+      "Two signed PDFs ship from EVOLV in one zip — the Trustworthiness
+      Report and the Bounded Autonomy Profile. That's the new evidence
+      pair. We can send you a sample today."
+    </strong>
+  </p>
+
+  <h2 style="margin-top: 20px;">
+    <span class="h2-icon">💰</span>
+    The CFO one-liner
+    <span class="h2-tag">60-second close</span>
+  </h2>
+
+  <div class="cfo-callout">
+    <div class="cfo-callout-label">For a 30-system pharma portfolio</div>
+    <p class="cfo-callout-quote">
+      EVOLV avoids one 483 inspection finding (~$100K), prevents one
+      bad-shape AI pilot (~$500K), compresses two vendor-evaluation
+      cycles by 4 months each (~$300K), and saves 400+ hours of manual
+      regulatory and trust-report work. Payback under 90 days.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span><strong>EVOLV — The Validation Factory</strong> · A WingstarTech Inc. Product</span>
+    <span class="conf">Internal · Demo-prep recap</span>
+    <span>Page 2 / 2</span>
+  </div>
+</div>
+
+</body>
+</html>
