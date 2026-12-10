@@ -148,7 +148,7 @@ cols[4].metric("Notes queued", len(waiting))
 
 tabs = st.tabs(
     ["Today", "Pipeline", "Accounts", "LinkedIn", "Engage",
-     "Film", "Log"]
+     "Film", "Jobs", "Log"]
 )
 
 
@@ -680,9 +680,136 @@ with tabs[5]:
         )
 
 
-# -- Log -------------------------------------------------------------
+# -- Jobs ------------------------------------------------------------
 
 with tabs[6]:
+    sys.path.insert(0, str(ROOT / "jobs"))
+    import agent as ja
+
+    try:
+        jbrief = ja.search_brief()
+    except ja.ProfileMissingError as exc:
+        jbrief = None
+        st.subheader("Job search")
+        st.info(str(exc))
+
+    if jbrief is not None:
+        jstore = ja.open_store()
+
+        st.subheader(f"Job search - {jbrief['candidate']}")
+        st.caption(
+            "The 6am run searches his companies and boards, scores what "
+            "it finds against his profile, and emails the shortlist. "
+            "This tab is where he says what he did about it."
+        )
+        if jbrief["confidential"]:
+            st.info(
+                "Confidential search. He is employed at "
+                f"{', '.join(jbrief['exclude_companies'])}, so roles "
+                "there are filtered out and nobody is contacted on his "
+                "behalf."
+            )
+
+        sent_today = jstore.table("shortlists").get(today(), [])
+        seen_rows = jstore.table("seen")
+        jcols = st.columns(3)
+        jcols[0].metric("Sent today", len(sent_today))
+        jcols[1].metric("Roles sent in all", len(seen_rows))
+        jcols[2].metric("Applications", len(jstore.log("applied")))
+
+        st.divider()
+        st.subheader("Today's shortlist")
+        if not sent_today:
+            st.caption(
+                "Nothing sent yet today. The 6am run fills this in, or "
+                "run it by hand: python growth/jobs/agent.py rank "
+                "-f found.json --send"
+            )
+        for key in sent_today:
+            row = seen_rows.get(key) or {}
+            with st.container(border=True):
+                left, right = st.columns([4, 1])
+                title = row.get("title") or "role"
+                company = row.get("company") or "company"
+                left.markdown(f"**{title}** - {company}")
+                if row.get("url"):
+                    left.markdown(row["url"])
+                left.caption(f"match score {row.get('score', 0)}")
+                if right.button("Applied", key=f"gj_app_{key}",
+                                width="stretch"):
+                    ja.log_application(jstore, company, title,
+                                       row.get("url", ""))
+                    toast(f"Logged: {company}.")
+                    st.rerun()
+
+        st.divider()
+        st.subheader("Open applications")
+        open_apps = ja.open_applications(jstore)
+        if not open_apps:
+            st.caption("Nothing waiting on a reply.")
+        else:
+            chase = [a for a in open_apps if a["worth_chasing"]]
+            if chase:
+                st.warning(
+                    f"{len(chase)} application(s) have had no reply for "
+                    "10 days or more. Worth a follow-up."
+                )
+            st.dataframe(
+                pd.DataFrame([
+                    {"Days": a["age_days"], "Company": a["company"],
+                     "Role": a["title"], "Status": a["status"],
+                     "Chase": "yes" if a["worth_chasing"] else ""}
+                    for a in open_apps
+                ]),
+                width="stretch", hide_index=True,
+            )
+
+        with st.expander("Log an application by hand"):
+            ja_company = st.text_input("Company", key="gj_company")
+            ja_title = st.text_input("Role", key="gj_title")
+            ja_url = st.text_input("Link", key="gj_url")
+            ja_status = st.selectbox(
+                "Status",
+                ["applied", "interviewing", "offer", "rejected",
+                 "withdrawn"],
+                key="gj_status",
+            )
+            if st.button("Save", key="gj_save"):
+                if ja_company.strip() and ja_title.strip():
+                    ja.log_application(
+                        jstore, ja_company.strip(), ja_title.strip(),
+                        ja_url.strip(), ja_status,
+                    )
+                    toast("Saved.")
+                    st.rerun()
+                else:
+                    st.warning("Company and role are both needed.")
+
+        with st.expander(
+            f"Search him by hand ({jbrief['company_count']} companies "
+            "on his list)"
+        ):
+            st.caption(
+                "LinkedIn blocks automated readers, so the run never "
+                "reads it. Paste these into LinkedIn search yourself."
+            )
+            for q in jbrief["linkedin"]["hand_queries"]:
+                st.code(q, language=None)
+            st.caption("Companies, his named ones first:")
+            st.dataframe(
+                pd.DataFrame([
+                    {"Company": c["name"], "Tier": c["tier"],
+                     "Group": c["group"].replace("_", " "),
+                     "Why": c["note"]}
+                    for c in jbrief["companies"]
+                ]),
+                width="stretch", hide_index=True,
+            )
+
+
+# -- Log -------------------------------------------------------------
+
+with tabs[7]:
     st.subheader("Tell it what you did")
     st.caption(
         "Plain English, no format. This is the same as replying to "

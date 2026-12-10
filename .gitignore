@@ -71,3 +71,9 @@ website/assets/_review_*
 
 # skills installed via npx skills add (package dir, not source)
 .agents/
+
+# Job-search profile. Holds a real person's phone number, email
+# and the fact that they are looking while employed. This repo is
+# public, so the live profile stays local and only the example
+# shipped alongside it is tracked.
+growth/jobs/profile.yaml

@@ -1,0 +1,274 @@
+# Example job-search profile.
+#
+# The live profile lives next to this file as profile.yaml and is
+# gitignored, because it holds a real person's contact details and
+# the fact that they are looking while still employed. This repo
+# is public. Copy this file to profile.yaml and fill it in.
+#
+# Everything the matcher does is driven from here, so retune the
+# search by editing this file rather than agent.py:
+#
+#   target_titles   his own priority order, position means points
+#   also_accept     the same job under another name
+#   disqualifiers   words in a title that mean it is not his job
+#   domains         subject-matter weights
+#   locations       where he will work, and what elsewhere costs
+#   companies       tier a scores above tier b
+#
+# Run `python growth/jobs/agent.py brief` to see what the matcher
+# reads back out of it.
+
+candidate:
+  name: Firstname Lastname
+  email: candidate@example.com
+  phone: '"+00 0000000000"'
+  years_experience: 8
+  current_employer: Current Employer Ltd
+  confidential: true
+locations:
+  home: Hyderabad
+  cities:
+  - Hyderabad
+  - Bangalore
+  - Bengaluru
+  - Kochi
+  - Cochin
+  - Ernakulam
+  - Chennai
+  remote:
+  - remote
+  - work from home
+  - fully distributed
+  - anywhere in india
+  - hybrid
+  - wfh
+  india_other:
+  - Pune
+  - Gurgaon
+  - Gurugram
+  - Noida
+  - Delhi
+  - Mumbai
+  - Ahmedabad
+  - Coimbatore
+  - Trivandrum
+  - Thiruvananthapuram
+  - Kolkata
+  - Jaipur
+  - Indore
+  - Mysore
+  - Mysuru
+  - Chandigarh
+  - Nagpur
+  - Vadodara
+  - Surat
+  - Lucknow
+  - Bhubaneswar
+  - Visakhapatnam
+  - Madurai
+  - Nashik
+  - Goa
+  - Manesar
+  - Pimpri
+  - Hosur
+  - Sricity
+  - Bhopal
+  - Kanpur
+  overseas_of_interest:
+  - Saudi Arabia
+  - Riyadh
+  - UAE
+  - Dubai
+  - Abu Dhabi
+  - Qatar
+  - Doha
+  foreign_markers:
+  - united states
+  - usa
+  - u.s.
+  - canada
+  - germany
+  - berlin
+  - munich
+  - london
+  - united kingdom
+  - uk
+  - ireland
+  - dublin
+  - france
+  - paris
+  - netherlands
+  - amsterdam
+  - poland
+  - singapore
+  - australia
+  - japan
+  - tokyo
+  - china
+  - shanghai
+  - mexico
+  - brazil
+  - sweden
+  - spain
+  - italy
+  - romania
+  - philippines
+  - vietnam
+  - malaysia
+  - korea
+  - seoul
+target_titles:
+- Senior UX Designer
+- Lead UX Designer
+- Senior Automotive HMI Designer
+- UX Design Consultant
+- Product Designer
+- UX Architect
+- Design Lead - Digital Products
+- Healthcare UX Designer
+also_accept:
+- Principal UX Designer
+- Staff UX Designer
+- Senior Product Designer
+- Senior Interaction Designer
+- UX Lead
+- Design Lead
+- Design Manager
+- Senior Experience Designer
+- Experience Designer
+- HMI Designer
+- Senior UI UX Designer
+- UI UX Designer
+- UX UI Designer
+- UX Consultant
+- Senior Designer
+- UX Researcher
+disqualifiers:
+- intern
+- internship
+- trainee
+- fresher
+- graduate programme
+- graphic designer
+- visual designer only
+- motion graphics artist
+- 3d artist
+- game artist
+- frontend developer
+- ui developer
+- react developer
+- unpaid
+domains:
+  automotive_hmi:
+    weight: 22
+    keywords:
+    - hmi
+    - infotainment
+    - digital cockpit
+    - in-vehicle
+    - automotive
+    - instrument cluster
+    - adas
+    - telematics
+    - cockpit
+    - head unit
+    - ivi
+    - oem
+    - tier-1
+    - tier 1
+  healthcare:
+    weight: 16
+    keywords:
+    - healthcare
+    - lims
+    - laboratory information
+    - clinical
+    - patient
+    - medical device
+    - ehr
+    - emr
+    - pharma
+    - life sciences
+    - environmental monitoring
+    - traceability
+  enterprise_saas:
+    weight: 12
+    keywords:
+    - enterprise
+    - saas
+    - b2b
+    - dashboard
+    - data visualization
+    - data visualisation
+    - complex workflow
+    - platform
+    - admin console
+    - analytics
+  fintech:
+    weight: 9
+    keywords:
+    - fintech
+    - banking
+    - payments
+    - lending
+    - credit
+    - insurance
+    - wealth
+    - trading
+  craft:
+    weight: 8
+    keywords:
+    - design system
+    - component library
+    - accessibility
+    - wcag
+    - usability testing
+    - user research
+    - interaction design
+    - information architecture
+    - prototyping
+    - figma
+seniority:
+  wanted:
+  - senior
+  - lead
+  - principal
+  - staff
+  - architect
+  - manager
+  - head of design
+  - sr.
+  min_years: 3
+  max_years_demanded: 14
+companies:
+- name: Example Motors
+  tier: a
+  group: target_sector
+  note: why this one matters to the candidate
+- name: Example Consulting
+  tier: b
+  group: services
+  note: large design practice
+exclude_companies:
+- Current Employer Ltd
+sources:
+- name: Company career pages
+  how: Search '<company> careers UX designer' and read the company's own
+    jobs site. Trust this over any aggregator.
+- name: Naukri
+  how: site:naukri.com plus the title and location.
+- name: Indeed India
+  how: site:in.indeed.com plus the title and location.
+- name: Instahyre and Cutshort
+  how: Product and startup design roles that skip the big boards.
+- name: Behance and Dribbble job boards
+  how: Design-native boards, smaller volume, better fit.
+- name: Hirist and Foundit
+  how: India tech boards, useful for the IT services companies.
+linkedin:
+  automated_access: false
+  reason: LinkedIn blocks automated readers with HTTP 999.
+  hand_queries:
+  - '"Senior UX Designer" automotive HMI India'
+  - '"Lead UX Designer" Hyderabad OR Bangalore'
+  - '"UX Designer" infotainment OR cockpit'
