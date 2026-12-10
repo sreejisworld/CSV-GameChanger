@@ -69,6 +69,68 @@ LOCATION_POINTS = {
 FRESH_FULL_DAYS = 7
 FRESH_DEAD_DAYS = 45
 
+# A review of a live run found some listings already closed. These
+# three constants drive the "apply first" cut: a role posted inside
+# the last month, with fewer than a hundred applicants where the
+# source bothers to say, newest first.
+APPLY_FIRST_DAYS = 30
+APPLY_FIRST_APPLICANTS = 100
+
+# Phrases a closed posting uses about itself. Checked against the
+# status field and the description, because an aggregator often
+# leaves the copy up with this line bolted on top.
+CLOSED_PHRASES = (
+    "no longer accepting applications",
+    "no longer available",
+    "applications are closed",
+    "application closed",
+    "position closed",
+    "position has been filled",
+    "role has been filled",
+    "this job has expired",
+    "job expired",
+    "listing expired",
+    "posting expired",
+    "closed for applications",
+)
+
+# "expired" on its own is too loose: a live posting can talk about
+# expired certificates or expired batches, and a false positive
+# hides a good role silently, which is worse than letting a closed
+# one through where he can see it for himself. So the bare word is
+# only trusted in the status field, which is ours to set.
+CLOSED_STATUS_WORDS = ("expired", "closed", "filled", "withdrawn")
+
+# Hosts that are the employer, or the employer's own applicant
+# system. A listing here is the employer's own copy, so it is the
+# one to trust about whether the role is open.
+EMPLOYER_HOSTS = (
+    "smartrecruiters.com", "greenhouse.io", "lever.co",
+    "myworkdayjobs.com", "workday.com", "successfactors.com",
+    "icims.com", "taleo.net", "avature.net", "ashbyhq.com",
+    "workable.com", "recruitee.com", "eightfold.ai",
+    "oraclecloud.com", "brassring.com", "jobvite.com",
+)
+
+# Hosts that republish other people's listings. The trial run
+# found every stale copy on one of these, so they lose points.
+AGGREGATOR_HOSTS = (
+    "foundit.in", "naukri.com", "indeed.com", "careerjet",
+    "mncjobsindia.com", "getmereferred.com", "ziprecruiter",
+    "bayt.com", "apna.co", "talentmate.com", "weekday.works",
+    "qureos.com", "glassdoor", "linkedin.com", "monsterindia",
+    "shine.com", "timesjobs.com", "jobsearch.wisestep",
+    "simplyhired", "neuvoo", "jooble", "trabajo", "learn4good",
+    # Design and remote boards seen in real runs. Curated, often
+    # good, but still somebody else's copy of the listing.
+    "ixdf.org", "designproject.io", "arc.dev", "builtin.com",
+    "flexjobs.com", "uplers.com", "refresh.cv", "upwork.com",
+    "instahyre.com", "cutshort.io", "hirist.com", "foundit.com",
+    "wellfound.com", "angel.co", "dice.com", "jobgether",
+)
+
+SOURCE_POINTS = {"employer": 8, "aggregator": -6, "unknown": 0}
+
 DEFAULT: Dict[str, Any] = {
     "seen": {},
     "applied": [],
@@ -367,6 +429,131 @@ def freshness_points(posted: Optional[str]) -> Dict[str, Any]:
     return {"points": round(12 * left), "age_days": age}
 
 
+def looks_closed(job: Dict[str, Any]) -> str:
+    """The phrase saying this posting is shut, or an empty string.
+
+    A live run put roles on a shortlist that had already closed,
+    so the words a dead listing uses about itself are worth
+    reading. The title is left out: a live role can be called
+    "expired stock designer" and a title is too short to carry a
+    reliable signal.
+
+    :param job: A posting.
+    :return: The phrase found, or "" when it looks open.
+    :requirement: URS-56.13 - Keep closed listings off the list.
+    """
+    status = _norm(job.get("status"))
+    for word in CLOSED_STATUS_WORDS:
+        if word in status.split():
+            return f"status says {word}"
+
+    haystack = _norm(
+        f"{status} {job.get('description', '')}"
+    )
+    for phrase in CLOSED_PHRASES:
+        if phrase in haystack:
+            return phrase
+    return ""
+
+
+def source_kind(url: Optional[str]) -> str:
+    """Say whether a link is the employer's own or a republisher.
+
+    :param url: The posting's link.
+    :return: "employer", "aggregator" or "unknown".
+    :requirement: URS-56.14 - Prefer the employer's own listing.
+    """
+    low = str(url or "").lower()
+    if not low:
+        return "unknown"
+    for host in AGGREGATOR_HOSTS:
+        if host in low:
+            return "aggregator"
+    for host in EMPLOYER_HOSTS:
+        if host in low:
+            return "employer"
+    # A company's own domain carries no tell-tale host, so anything
+    # left that is not a known republisher is treated as direct.
+    return "employer"
+
+
+def applicants_of(job: Dict[str, Any]) -> Optional[int]:
+    """Read the applicant count a posting states, if it states one.
+
+    Most sources publish nothing. LinkedIn and some Indian boards
+    do, and the scheduled run copies the number across when it
+    sees one. A missing count is None, never zero, so nothing
+    downstream can mistake silence for an empty field.
+
+    :param job: A posting.
+    :return: The count, or None when the source did not say.
+    :requirement: URS-56.15 - Favour roles with few applicants.
+    """
+    raw = job.get("applicants")
+    if raw is None or isinstance(raw, bool):
+        return None
+    if isinstance(raw, int):
+        return raw if raw >= 0 else None
+    digits = re.sub(r"[^0-9]", "", str(raw))
+    if not digits:
+        return None
+    count = int(digits)
+    # "Over 100 applicants" and "100+" both mean at least a
+    # hundred, so read them as the threshold, not below it.
+    return count
+
+
+def apply_first(
+    jobs: List[Dict[str, Any]],
+    max_age: int = APPLY_FIRST_DAYS,
+    max_applicants: int = APPLY_FIRST_APPLICANTS,
+) -> Dict[str, Any]:
+    """Split a shortlist into what to apply to now and the rest.
+
+    A role qualifies when it was posted inside `max_age` days and
+    either states fewer than `max_applicants` applicants or states
+    none at all. Undated roles are held back rather than assumed
+    fresh: the point of this list is that he can trust it enough to
+    apply in the first hours, and an undated aggregator copy is
+    exactly what burned him.
+
+    Sorted newest first, because hours matter more than score once
+    a role is already a match.
+
+    :param jobs: Scored, unblocked postings.
+    :param max_age: Days since posting still counted as fresh.
+    :param max_applicants: Applicant count still counted as low.
+    :return: The urgent list, the held-back ones, and why.
+    :requirement: URS-56.16 - Surface the roles worth applying to today.
+    """
+    urgent: List[Dict[str, Any]] = []
+    rest: List[Dict[str, Any]] = []
+    for job in jobs:
+        age = job.get("age_days")
+        count = job.get("applicants")
+        if age is None:
+            job["held_back"] = "no posting date given"
+        elif age > max_age:
+            job["held_back"] = f"posted {age} days ago"
+        elif count is not None and count >= max_applicants:
+            job["held_back"] = f"{count} applicants already"
+        else:
+            job["held_back"] = ""
+        if job["held_back"]:
+            rest.append(job)
+        else:
+            urgent.append(job)
+
+    urgent.sort(key=lambda j: (j["age_days"], -j["score"]))
+    rest.sort(key=lambda j: -j["score"])
+    return {
+        "apply_first": urgent,
+        "rest": rest,
+        "max_age_days": max_age,
+        "max_applicants": max_applicants,
+    }
+
+
 def disqualified(job: Dict[str, Any], profile: Dict[str, Any]) -> str:
     """Why this posting is not his job, or an empty string.
 
@@ -424,6 +611,9 @@ def score_job(job: Dict[str, Any], profile: Dict[str, Any]) -> Dict[str, Any]:
     dom = domain_points(blob, profile)
     sen = seniority_points(blob, profile)
     fresh = freshness_points(job.get("posted"))
+    kind = source_kind(job.get("url"))
+    src = SOURCE_POINTS[kind]
+    count = applicants_of(job)
 
     why: List[str] = []
     if title["points"]:
@@ -447,9 +637,16 @@ def score_job(job: Dict[str, Any], profile: Dict[str, Any]) -> Dict[str, Any]:
         age = fresh["age_days"]
         when = f"{age} days old" if age is not None else "no date given"
         why.append(f"freshness, {when}: +{fresh['points']}")
+    if src:
+        label = ("the employer's own listing" if src > 0
+                 else "a republished listing, often stale")
+        why.append(f"{label}: {'+' if src > 0 else ''}{src}")
+    if count is not None:
+        why.append(f"{count} applicants so far")
 
     total = (title["points"] + comp["points"] + loc["points"]
-             + dom["points"] + sen["points"] + fresh["points"])
+             + dom["points"] + sen["points"] + fresh["points"]
+             + src)
 
     out.update({
         "key": job_key(job),
@@ -461,6 +658,9 @@ def score_job(job: Dict[str, Any], profile: Dict[str, Any]) -> Dict[str, Any]:
         "company_tier": comp["tier"],
         "location_band": loc["band"],
         "age_days": fresh["age_days"],
+        "source_kind": kind,
+        "applicants": count,
+        "closed_phrase": looks_closed(job),
     })
     return out
 
@@ -494,6 +694,8 @@ def shortlist(
     found: List[Dict[str, Any]],
     limit: int = DAILY_SHORTLIST,
     include_seen: bool = False,
+    max_age: int = APPLY_FIRST_DAYS,
+    max_applicants: int = APPLY_FIRST_APPLICANTS,
 ) -> Dict[str, Any]:
     """Turn a morning's findings into the list he should act on.
 
@@ -506,6 +708,8 @@ def shortlist(
     :param found: Postings the run found, as plain dicts.
     :param limit: How many to put in front of him.
     :param include_seen: Keep roles already sent, for a catch-up.
+    :param max_age: Days old a role may be and still be urgent.
+    :param max_applicants: Applicants a role may have and be urgent.
     :return: The shortlist plus everything filtered out and why.
     :requirement: URS-56.10 - Produce a daily shortlist he can act on.
     """
@@ -513,7 +717,13 @@ def shortlist(
     scored = [score_job(j, profile) for j in found]
 
     blocked = [j for j in scored if j["blocked"]]
-    live = [j for j in scored if not j["blocked"]]
+    open_roles = [j for j in scored if not j["blocked"]]
+
+    # A role that says of itself that it is shut never reaches the
+    # shortlist, however well it scores. It is reported separately
+    # so he can see it was found and ruled out, not missed.
+    shut = [j for j in open_roles if j["closed_phrase"]]
+    live = [j for j in open_roles if not j["closed_phrase"]]
 
     weak = [j for j in live if j["score"] < MIN_SCORE]
     strong = [j for j in live if j["score"] >= MIN_SCORE]
@@ -532,16 +742,24 @@ def shortlist(
 
     fresh.sort(key=lambda j: (-j["score"], _norm(j.get("company"))))
     picked = fresh[:limit]
+    split = apply_first(picked, max_age, max_applicants)
 
     return {
         "date": today(),
         "found": len(found),
         "shortlist": picked,
+        "apply_first": split["apply_first"],
+        "apply_later": split["rest"],
+        "apply_first_rule": {
+            "max_age_days": split["max_age_days"],
+            "max_applicants": split["max_applicants"],
+        },
         "also_matched": fresh[limit:],
         "already_sent": repeats,
         "below_threshold": sorted(
             weak, key=lambda j: -j["score"]
         ),
+        "closed": shut,
         "not_his_job": blocked,
         "min_score": MIN_SCORE,
     }
@@ -563,6 +781,15 @@ def record_sent(store, jobs: List[Dict[str, Any]]) -> int:
             "company": job.get("company", ""),
             "url": job.get("url", ""),
             "score": int(job.get("score", 0)),
+            # Kept so the dashboard can show the urgency without
+            # re-scoring, and so a later run can tell how old a
+            # role already was when it was first sent.
+            "posted": job.get("posted") or "",
+            "age_days": job.get("age_days"),
+            "applicants": job.get("applicants"),
+            "source_kind": job.get("source_kind", "unknown"),
+            "urgent": not job.get("held_back", ""),
+            "held_back": job.get("held_back", ""),
         }
     store.table("shortlists")[today()] = [
         j["key"] for j in jobs
@@ -696,7 +923,9 @@ def cmd_rank(args) -> None:
     """Score findings and print the shortlist."""
     store = open_store()
     found = _read_found(args.file)
-    result = shortlist(store, found, args.limit, args.include_seen)
+    result = shortlist(store, found, args.limit,
+                       args.include_seen, args.max_age,
+                       args.max_applicants)
     if args.send:
         record_sent(store, result["shortlist"])
         result["recorded_as_sent"] = len(result["shortlist"])
@@ -741,6 +970,14 @@ def build_parser() -> argparse.ArgumentParser:
                       help="mark the shortlist as sent")
     rank.add_argument("--include-seen", action="store_true",
                       help="keep roles already sent")
+    rank.add_argument("--max-age", type=int,
+                      default=APPLY_FIRST_DAYS,
+                      help="days old a role may be and still "
+                           "count as worth applying to today")
+    rank.add_argument("--max-applicants", type=int,
+                      default=APPLY_FIRST_APPLICANTS,
+                      help="applicants a role may have and still "
+                           "count as worth applying to today")
 
     app = subs.add_parser("applied", help="log an application")
     app.add_argument("company")

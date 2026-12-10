@@ -718,15 +718,8 @@ with tabs[6]:
         jcols[2].metric("Applications", len(jstore.log("applied")))
 
         st.divider()
-        st.subheader("Today's shortlist")
-        if not sent_today:
-            st.caption(
-                "Nothing sent yet today. The 6am run fills this in, or "
-                "run it by hand: python growth/jobs/agent.py rank "
-                "-f found.json --send"
-            )
-        for key in sent_today:
-            row = seen_rows.get(key) or {}
+        def job_card(key: str, row: dict) -> None:
+            """Render one role with an Applied button."""
             with st.container(border=True):
                 left, right = st.columns([4, 1])
                 title = row.get("title") or "role"
@@ -734,13 +727,65 @@ with tabs[6]:
                 left.markdown(f"**{title}** - {company}")
                 if row.get("url"):
                     left.markdown(row["url"])
-                left.caption(f"match score {row.get('score', 0)}")
+                bits = [f"match score {row.get('score', 0)}"]
+                age = row.get("age_days")
+                if age is not None:
+                    bits.append(f"posted {age} days ago")
+                else:
+                    bits.append("no posting date")
+                count = row.get("applicants")
+                if count is not None:
+                    bits.append(f"{count} applicants")
+                if row.get("source_kind") == "aggregator":
+                    bits.append("republished listing, may be stale")
+                left.caption(" - ".join(bits))
                 if right.button("Applied", key=f"gj_app_{key}",
                                 width="stretch"):
                     ja.log_application(jstore, company, title,
                                        row.get("url", ""))
                     toast(f"Logged: {company}.")
                     st.rerun()
+
+        rows_today = [(k, seen_rows.get(k) or {}) for k in sent_today]
+        urgent = [(k, r) for k, r in rows_today if r.get("urgent")]
+        later = [(k, r) for k, r in rows_today if not r.get("urgent")]
+        urgent.sort(key=lambda kr: kr[1].get("age_days") or 0)
+
+        st.subheader("Apply first")
+        st.caption(
+            f"Posted inside {ja.APPLY_FIRST_DAYS} days, and under "
+            f"{ja.APPLY_FIRST_APPLICANTS} applicants where the "
+            "source says. Newest first, because being early is "
+            "most of the advantage."
+        )
+        if not sent_today:
+            st.caption(
+                "Nothing sent yet today. The 5pm run fills this in, "
+                "or run it by hand: python growth/jobs/agent.py "
+                "rank -f found.json --send"
+            )
+        elif not urgent:
+            st.info(
+                "None of today's roles cleared the freshness bar. "
+                "They are all under Worth a look, with the reason "
+                "on each one."
+            )
+        for key, row in urgent:
+            job_card(key, row)
+
+        if later:
+            st.divider()
+            st.subheader(f"Worth a look ({len(later)})")
+            st.caption(
+                "Good matches that are older, already busy, or "
+                "undated. Still worth applying to, just not a race."
+            )
+            for key, row in later:
+                held = row.get("held_back") or (
+                    "the run that found this did not record a date"
+                )
+                st.caption(f"Held back: {held}")
+                job_card(key, row)
 
         st.divider()
         st.subheader("Open applications")
