@@ -8,11 +8,21 @@
 # Everything the matcher does is driven from here, so retune the
 # search by editing this file rather than agent.py:
 #
-#   target_titles   his own priority order, position means points
-#   also_accept     the same job under another name
-#   disqualifiers   words in a title that mean it is not his job
+#   target_titles   the candidate's own priority order; position
+#                   in the list is worth points
+#   also_accept     the same job under another name, scored lower.
+#                   Keep the plain forms ("UX Designer") in here:
+#                   a title matching nothing on either list is
+#                   dropped outright, which is what keeps an
+#                   admired employer's unrelated vacancies off the
+#                   shortlist, and it will drop real roles too if
+#                   this list is narrow.
+#   disqualifiers   words in a title that mean it is not the job.
+#                   Checked against the title only, never the
+#                   description, so a posting that merely mentions
+#                   mentoring juniors still gets through.
 #   domains         subject-matter weights
-#   locations       where he will work, and what elsewhere costs
+#   locations       where they will work, and what elsewhere costs
 #   companies       tier a scores above tier b
 #
 # Run `python growth/jobs/agent.py brief` to see what the matcher
@@ -21,7 +31,7 @@
 candidate:
   name: Firstname Lastname
   email: candidate@example.com
-  phone: '"+00 0000000000"'
+  phone: +00 0000000000
   years_experience: 8
   current_employer: Current Employer Ltd
   confidential: true
@@ -143,6 +153,11 @@ also_accept:
 - UX Consultant
 - Senior Designer
 - UX Researcher
+- UX Designer
+- User Experience Designer
+- Interaction Designer
+- Product Design Lead
+- Experience Design Lead
 disqualifiers:
 - intern
 - internship
@@ -158,6 +173,10 @@ disqualifiers:
 - ui developer
 - react developer
 - unpaid
+- junior
+- associate ux
+- entry level
+- apprentice
 domains:
   automotive_hmi:
     weight: 22
@@ -269,6 +288,5 @@ linkedin:
   automated_access: false
   reason: LinkedIn blocks automated readers with HTTP 999.
   hand_queries:
-  - '"Senior UX Designer" automotive HMI India'
-  - '"Lead UX Designer" Hyderabad OR Bangalore'
-  - '"UX Designer" infotainment OR cockpit'
+  - '"Senior UX Designer" <sector> <country>'
+  - '"Lead UX Designer" <city> OR <city>'
