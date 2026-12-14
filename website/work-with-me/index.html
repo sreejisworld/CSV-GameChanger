@@ -293,32 +293,38 @@
   </div>
 </div></footer>
 
+<script src="../assets/email-picker.js"></script>
 <script>
 /* Calls to action. BOOKING_URL: paste a Calendly or Cal.com link here and
    every "Book a 20-min call" button opens it. Left empty, the buttons open a
    pre-written email instead (same pattern as the rest of the site). */
 const BOOKING_URL = '';
-const EMAIL = 'sreejith@evolifeval.com';
-function mailto(subject, body){
-  return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject)
-    + '&body=' + encodeURIComponent(body);
+/* Each button opens the email chooser (assets/email-picker.js): Gmail,
+   Outlook, email app or copy. To you, CC your Gmail. */
+function wire(id, subject, body){
+  const a = document.getElementById(id);
+  if (BOOKING_URL && id.indexOf('cta-') !== 0) {
+    a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener'; return;
+  }
+  a.href = 'mailto:sreejith@evolifeval.com';
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    openEmailPicker({subject: subject, body: body});
+  });
 }
-const callHref = BOOKING_URL || mailto('20-minute call: AI in GxP',
-  'Hi Sreejith,\n\nI would like a 20-minute call.\n\n'
+const callBody = 'Hi Sreejith,\n\nI would like a 20-minute call.\n\n'
   + 'Company:\nMy role:\nTeam size:\n'
   + 'What is driving this (inspection, go-live, AI rollout, other):\n'
-  + 'Best times this week:\n\nThanks,\n');
+  + 'Best times this week:\n\nThanks,\n';
 ['nav-cta', 'hero-cta', 'final-cta'].forEach(function (id) {
-  const a = document.getElementById(id);
-  a.href = callHref;
-  if (BOOKING_URL) { a.target = '_blank'; a.rel = 'noopener'; }
+  wire(id, '20-minute call: AI in GxP', callBody);
 });
-document.getElementById('cta-train').href = mailto('Training enquiry: AI in GxP',
+wire('cta-train', 'Training enquiry: AI in GxP',
   'Hi Sreejith,\n\nI would like to plan AI in GxP training for my team.\n\n'
   + 'Company:\nMy role:\nWho would attend (roles, rough number):\n'
   + 'Format (leadership briefing, team workshop, train-the-trainer):\n'
   + 'On-site or remote:\nTiming:\n\nThanks,\n');
-document.getElementById('cta-help').href = mailto('Project enquiry: CSV / CSA help',
+wire('cta-help', 'Project enquiry: CSV / CSA help',
   'Hi Sreejith,\n\nI would like to talk about hands-on help.\n\n'
   + 'Company:\nMy role:\nThe system or project:\n'
   + 'What we need (CSV to CSA, test strategy, Veeva, other):\nTiming:\n\nThanks,\n');

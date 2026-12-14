@@ -278,6 +278,7 @@
   </div>
 </div></footer>
 
+<script src="../assets/email-picker.js"></script>
 <script>
 /* Email sign-up.
    KIT_FORM_ID: the number in your Kit (kit.com) form's embed URL. Set it and
@@ -306,11 +307,9 @@ form.addEventListener('submit', function (e) {
   const body = 'Hi Sreejith,\n\nPlease send me the free AI-in-GxP tools '
     + '(AI Use Sort, AI Draft Review Checklist, Test Script Assistant).\n\n'
     + 'Name: ' + name + '\nEmail: ' + mail + '\nArea: ' + area + '\n\nThanks,\n' + name;
-  window.location.href = 'mailto:' + EMAIL
-    + '?subject=' + encodeURIComponent('Free AI-in-GxP tools: please send')
-    + '&body=' + encodeURIComponent(body);
-  done.textContent = 'Your email app should open with the request ready to send. '
-    + 'Press send and the three tools will come back to ' + mail + '.';
+  openEmailPicker({subject: 'Free AI-in-GxP tools: please send', body: body});
+  done.textContent = 'Pick your email in the box, then press send. '
+    + 'The three tools will come back to ' + mail + '.';
   done.style.display = 'block';
 });
 </script>
