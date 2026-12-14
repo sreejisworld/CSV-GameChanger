@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Work with Sreejith | EVOLV | The Validation Factory</title>
+<meta name="description" content="Corporate training, assessments and hands-on CSV/CSA help for pharma and biotech quality teams adopting AI on GxP work. Sreejith Kanhirangadan: 20 years in life sciences, 10,000+ professionals trained.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Work with Sreejith Kanhirangadan">
+<meta property="og:description" content="Help your team use AI on GxP work and still pass inspection. Training, assessments and hands-on CSA help.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23161618'/><text x='16' y='22' font-size='17' font-family='monospace' font-weight='bold' fill='%230E9F6E' text-anchor='middle'>E</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F4F0; --paper2:#FBFBF9; --card:#FFFFFF;
+    --ink:#161618; --ink2:#3C3C40; --muted:#6E6E68; --faint:#94948C;
+    --line:#E4E4DE; --line2:#D6D6CE;
+    --accent:#0E9F6E; --accent-dk:#0A7D57;
+    --disp:'Space Grotesk',system-ui,sans-serif;
+    --sans:'Inter',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  ::selection{background:rgba(14,159,110,.22);}
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+  .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--faint);}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(244,244,240,.82);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+  .nav-in{display:flex;align-items:center;gap:24px;max-width:1120px;
+    margin:0 auto;padding:15px 28px;}
+  .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);}
+  .brand b{font-family:var(--disp);font-size:21px;font-weight:700;letter-spacing:.01em;}
+  .brand span{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--faint);}
+  .nav-links{display:flex;gap:22px;margin-left:auto;align-items:center;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;}
+  .nav-links a:hover,.nav-links a.on{color:var(--ink);}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;
+    border-radius:100px;font-size:15px;font-weight:600;text-decoration:none;
+    cursor:pointer;border:none;font-family:var(--sans);transition:all .18s;}
+  .btn-ink{background:var(--ink);color:#fff;}
+  .btn-ink:hover{background:#000;transform:translateY(-1px);
+    box-shadow:0 6px 20px rgba(22,22,24,.22);}
+  .btn-accent{background:var(--accent);color:#fff;}
+  .btn-accent:hover{background:var(--accent-dk);transform:translateY(-1px);}
+  .btn-out{background:transparent;color:var(--ink);border:1.5px solid var(--line2);}
+  .btn-out:hover{border-color:var(--ink);}
+  .btn-sm{padding:8px 18px;font-size:14px;}
+
+  .hero{padding:68px 0 54px;border-bottom:1px solid var(--line);}
+  .hero-grid{display:grid;grid-template-columns:1.4fr .8fr;gap:56px;align-items:center;}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:20px;}
+  .eyebrow::before{content:"";width:26px;height:1.5px;background:var(--accent);}
+  h1{font-family:var(--disp);font-size:clamp(34px,5vw,52px);font-weight:700;
+    line-height:1.08;letter-spacing:-.025em;max-width:20ch;}
+  h1 em{font-style:normal;color:var(--accent);}
+  .lede{margin-top:22px;font-size:18px;line-height:1.62;color:var(--ink2);max-width:58ch;}
+  .cta-row{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px;align-items:center;}
+  .portrait{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;}
+  .portrait img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;
+    background:var(--paper2);}
+  .portrait .cap{padding:14px 6px 4px;}
+  .portrait .nm{font-family:var(--disp);font-weight:600;font-size:18px;letter-spacing:-.01em;}
+  .portrait .rl{font-size:13.5px;color:var(--muted);}
+
+  .proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;
+    border-bottom:1px solid var(--line);background:var(--paper2);}
+  .proof div{padding:26px 24px;border-right:1px solid var(--line);}
+  .proof div:last-child{border-right:none;}
+  .proof b{display:block;font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1;}
+  .proof span{font-size:13.5px;color:var(--muted);}
+
+  section{padding:56px 0;border-bottom:1px solid var(--line);}
+  h2{font-family:var(--disp);font-size:27px;font-weight:600;letter-spacing:-.015em;margin-bottom:8px;}
+  .sub{color:var(--muted);font-size:15.5px;margin-bottom:30px;max-width:62ch;}
+
+  .offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:stretch;}
+  .offer{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:28px 26px 24px;display:flex;flex-direction:column;}
+  .offer.feat{border:1.5px solid var(--ink);box-shadow:0 8px 30px rgba(22,22,24,.07);}
+  .offer .n{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.14em;margin-bottom:10px;}
+  .offer h3{font-family:var(--disp);font-size:20px;font-weight:600;letter-spacing:-.012em;margin-bottom:8px;}
+  .offer p{font-size:14.8px;color:var(--muted);line-height:1.6;margin-bottom:14px;}
+  .offer ul{list-style:none;margin-bottom:18px;}
+  .offer li{position:relative;padding-left:20px;font-size:14.5px;color:var(--ink2);margin-bottom:7px;line-height:1.5;}
+  .offer li::before{content:"\2192";position:absolute;left:0;color:var(--accent);font-weight:600;}
+  .offer .meta{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.04em;
+    border-top:1px solid var(--line);padding-top:12px;margin-top:auto;margin-bottom:16px;}
+  .offer .btn{align-self:flex-start;}
+
+  .topics{width:100%;border-collapse:collapse;}
+  .topics td{padding:16px 0;border-bottom:1px solid var(--line);vertical-align:top;
+    font-size:15px;color:var(--ink2);line-height:1.55;}
+  .topics td:first-child{font-family:var(--mono);color:var(--accent);width:44px;font-size:13px;}
+  .topics td:nth-child(2){width:34%;padding-right:24px;}
+  .topics td b{color:var(--ink);font-weight:600;}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;}
+  .step .n{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.14em;margin-bottom:10px;}
+  .step h3{font-family:var(--disp);font-size:17px;font-weight:600;margin-bottom:6px;}
+  .step p{font-size:14.5px;color:var(--muted);line-height:1.55;}
+
+  .honest{background:var(--ink);color:#EDEDE9;border-radius:16px;padding:44px 46px;
+    display:flex;gap:44px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
+  .honest .t{flex:1 1 380px;}
+  .honest h2{color:#fff;margin-bottom:12px;}
+  .honest p{color:#B4B4AE;font-size:15.5px;line-height:1.65;max-width:56ch;}
+  .honest .side{display:flex;flex-direction:column;gap:12px;}
+  .honest .side .alt{font-family:var(--mono);font-size:13px;color:var(--accent);text-decoration:none;}
+  .honest .side .alt:hover{text-decoration:underline;}
+
+  footer{padding:34px 0;}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);}
+  .foot-links{display:flex;gap:20px;flex-wrap:wrap;}
+  .foot-links a{text-decoration:none;color:var(--muted);}
+  .foot-links a:hover{color:var(--ink);}
+
+  @media(max-width:860px){
+    .hero-grid{grid-template-columns:1fr;gap:34px;}
+    .portrait{max-width:340px;}
+  }
+  @media(max-width:720px){
+    .nav-links a:not(.btn){display:none;}
+    .honest{padding:32px 26px;}
+    .topics td:nth-child(2){width:auto;}
+    .proof div{border-right:none;border-bottom:1px solid var(--line);}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="nav-in">
+  <a class="brand" href="../index.html"><b>EVOLV</b><span>The Validation Factory</span></a>
+  <div class="nav-links">
+    <a href="../index.html#product">Platform</a>
+    <a href="../assessment.html">Assessment</a>
+    <a href="../insights/index.html">Insights</a>
+    <a href="../free/index.html">Free tools</a>
+    <a class="on" href="index.html">Work with me</a>
+    <a class="btn btn-ink btn-sm" id="nav-cta" href="#">Book a 20-min call</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap hero-grid">
+  <div>
+    <div class="eyebrow">Work with Sreejith</div>
+    <h1>Your team, using AI on GxP work. <em>And still passing inspection.</em></h1>
+    <p class="lede">
+      I help pharma and biotech quality teams adopt AI and risk-based
+      validation without creating inspection findings. Training for whole
+      teams, a clear decision for leaders, and hands-on help when the plan is
+      bigger than your capacity.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-ink" id="hero-cta" href="#">Book a 20-min call &rarr;</a>
+      <a class="btn btn-out" href="#training">See training options</a>
+    </div>
+  </div>
+  <div class="portrait">
+    <img src="../assets/sree.jpg" alt="Sreejith Kanhirangadan">
+    <div class="cap"><div class="nm">Sreejith Kanhirangadan</div>
+      <div class="rl">CSV, CSA and AI in GxP &middot; Founder, EVOLV</div></div>
+  </div>
+</div></header>
+
+<div class="proof">
+  <div><b>20 years</b><span>in pharma and biotech, from startups to large companies</span></div>
+  <div><b>10,000+</b><span>professionals trained across 11 online courses</span></div>
+  <div><b>100+</b><span>people led in a validation and testing team for 15 years</span></div>
+  <div><b>3 countries</b><span>USA, Germany and India</span></div>
+  <div><b>2 companies</b><span>moved from CSV to CSA with a risk-based approach</span></div>
+</div>
+
+<section id="training"><div class="wrap">
+  <h2>How I can help</h2>
+  <p class="sub">Every engagement keeps one rule: AI drafts, a human revises,
+     someone reviews, and it is recorded. That is what an inspector will look for.</p>
+  <div class="offers">
+
+    <div class="offer feat">
+      <div class="n">01 &middot; CORPORATE TRAINING</div>
+      <h3>AI in GxP for quality and validation teams</h3>
+      <p>Hands-on training on your own document types, so the team leaves
+         with rules and tools they use the next day.</p>
+      <ul>
+        <li>Leadership briefing: half a day for QA and validation heads</li>
+        <li>Team workshop: 1 to 2 days, hands-on with your SOPs and test scripts</li>
+        <li>Train-the-trainer, plus a prompt and review library built for your SOPs</li>
+      </ul>
+      <div class="meta">On-site or remote &middot; scoped per team</div>
+      <a class="btn btn-ink btn-sm" id="cta-train" href="#">Plan a training</a>
+    </div>
+
+    <div class="offer">
+      <div class="n">02 &middot; ASSESSMENT</div>
+      <h3>AI GxP Assurance Assessment</h3>
+      <p>A decision on every AI use case in your quality systems: proceed,
+         proceed with controls, validate, or refuse. Plus a gap register and
+         a 90-day remediation plan.</p>
+      <ul>
+        <li>Start with a 90-minute diagnostic on one system</li>
+        <li>Full assessment: 3 weeks, up to 5 systems</li>
+      </ul>
+      <div class="meta">Fixed fee &middot; details and pricing on the assessment page</div>
+      <a class="btn btn-out btn-sm" href="../assessment.html">See the assessment</a>
+    </div>
+
+    <div class="offer">
+      <div class="n">03 &middot; HANDS-ON HELP</div>
+      <h3>CSV to CSA, test strategy and Veeva quality systems</h3>
+      <p>When the work is bigger than your team's capacity, I work alongside
+         you as a business lead or a technical lead.</p>
+      <ul>
+        <li>Moving from CSV to CSA with risk-based testing</li>
+        <li>Test strategy, scripts and review that pass QA the first time</li>
+        <li>Validation for Veeva Vault QMS and QualityDocs</li>
+      </ul>
+      <div class="meta">Project-based or fractional</div>
+      <a class="btn btn-out btn-sm" id="cta-help" href="#">Talk about a project</a>
+    </div>
+
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>What teams learn</h2>
+  <p class="sub">Each topic is built around a real inspection risk and ends with a
+     tool the team keeps.</p>
+  <table class="topics">
+    <tr><td>01</td><td><b>AI use rules your team will follow</b></td>
+      <td>Sort every weekly task green, amber or red, and agree what needs review and a record.</td></tr>
+    <tr><td>02</td><td><b>Reviewing AI-drafted documents</b></td>
+      <td>What FDA's April 2026 warning letter means for SOPs, specifications and records drafted with AI.</td></tr>
+    <tr><td>03</td><td><b>Test scripts with AI</b></td>
+      <td>Faster first drafts that still meet your SOP and your reviewers' expectations.</td></tr>
+    <tr><td>04</td><td><b>CSA in practice</b></td>
+      <td>Risk-based testing that cuts effort where risk is low and keeps rigour where it matters.</td></tr>
+    <tr><td>05</td><td><b>The regulations, in plain language</b></td>
+      <td>Annex 11, Annex 22 and the FDA and EMA AI principles: what a quality team does now.</td></tr>
+    <tr><td>06</td><td><b>Vendor AI agents</b></td>
+      <td>The questions to ask before you accept an AI feature your QMS vendor switches on.</td></tr>
+  </table>
+</div></section>
+
+<section><div class="wrap">
+  <h2>How it starts</h2>
+  <div class="steps">
+    <div class="step"><div class="n">STEP 01</div><h3>A 20-minute call</h3>
+      <p>You tell me where your team is with AI and what is driving it: an
+         inspection, a go-live or a rollout.</p></div>
+    <div class="step"><div class="n">STEP 02</div><h3>A written scope</h3>
+      <p>Format, audience, outcomes and a fixed price, so there are no
+         surprises.</p></div>
+    <div class="step"><div class="n">STEP 03</div><h3>Delivered your way</h3>
+      <p>On-site or remote, built on your own document types, with the tools
+         your team keeps afterwards.</p></div>
+  </div>
+</div></section>
+
+<section style="border-bottom:none"><div class="wrap">
+  <div class="honest">
+    <div class="t">
+      <h2>Start with a 20-minute call.</h2>
+      <p>No pitch deck. Bring one AI question your team is stuck on and you
+         will leave with a next step, whether or not we work together.</p>
+    </div>
+    <div class="side">
+      <a class="btn btn-accent" id="final-cta" href="#">Book a 20-min call &rarr;</a>
+      <a class="alt" href="../free/index.html">Not ready? Get the free tools &rarr;</a>
+      <a class="alt" href="https://linkedin.com/in/sreejith-kanhirangadan-csv-advisor" target="_blank" rel="noopener">Connect on LinkedIn &rarr;</a>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap foot">
+  <div>Powered by EVOLV | A WingstarTech Inc. Product &middot; &copy; 2026</div>
+  <div class="foot-links">
+    <a href="mailto:sreejith@evolifeval.com">sreejith@evolifeval.com</a>
+    <a href="../free/index.html">Free tools</a>
+    <a href="../assessment.html">Assessment</a>
+    <a href="https://linkedin.com/in/sreejith-kanhirangadan-csv-advisor" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</div></footer>
+
+<script>
+/* Calls to action. BOOKING_URL: paste a Calendly or Cal.com link here and
+   every "Book a 20-min call" button opens it. Left empty, the buttons open a
+   pre-written email instead (same pattern as the rest of the site). */
+const BOOKING_URL = '';
+const EMAIL = 'sreejith@evolifeval.com';
+function mailto(subject, body){
+  return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject)
+    + '&body=' + encodeURIComponent(body);
+}
+const callHref = BOOKING_URL || mailto('20-minute call: AI in GxP',
+  'Hi Sreejith,\n\nI would like a 20-minute call.\n\n'
+  + 'Company:\nMy role:\nTeam size:\n'
+  + 'What is driving this (inspection, go-live, AI rollout, other):\n'
+  + 'Best times this week:\n\nThanks,\n');
+['nav-cta', 'hero-cta', 'final-cta'].forEach(function (id) {
+  const a = document.getElementById(id);
+  a.href = callHref;
+  if (BOOKING_URL) { a.target = '_blank'; a.rel = 'noopener'; }
+});
+document.getElementById('cta-train').href = mailto('Training enquiry: AI in GxP',
+  'Hi Sreejith,\n\nI would like to plan AI in GxP training for my team.\n\n'
+  + 'Company:\nMy role:\nWho would attend (roles, rough number):\n'
+  + 'Format (leadership briefing, team workshop, train-the-trainer):\n'
+  + 'On-site or remote:\nTiming:\n\nThanks,\n');
+document.getElementById('cta-help').href = mailto('Project enquiry: CSV / CSA help',
+  'Hi Sreejith,\n\nI would like to talk about hands-on help.\n\n'
+  + 'Company:\nMy role:\nThe system or project:\n'
+  + 'What we need (CSV to CSA, test strategy, Veeva, other):\nTiming:\n\nThanks,\n');
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aea1b00c4fd9441d83e317be4adc97be"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

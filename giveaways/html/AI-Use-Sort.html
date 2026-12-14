@@ -1,0 +1,130 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>AI Use Sort</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', Arial, sans-serif; color: #161618;
+  font-size: 10.6pt; line-height: 1.45; -webkit-print-color-adjust: exact;
+  print-color-adjust: exact; }
+.page { width: 8.5in; height: 11in; padding: .62in .7in .55in;
+  position: relative; page-break-after: always; overflow: hidden; }
+.page:last-child { page-break-after: auto; }
+.top { display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1.5px solid #161618; padding-bottom: 7px; margin-bottom: 20px; }
+.top b { font-family: 'Space Grotesk', Arial; font-size: 12pt; letter-spacing: .02em; }
+.top span { font-family: 'IBM Plex Mono', monospace; font-size: 7.5pt;
+  letter-spacing: .14em; text-transform: uppercase; color: #6E6E68; }
+.kick { font-family: 'IBM Plex Mono', monospace; font-size: 8pt;
+  letter-spacing: .16em; text-transform: uppercase; color: #0E9F6E; margin-bottom: 6px; }
+h1 { font-family: 'Space Grotesk', Arial; font-size: 25pt; line-height: 1.08;
+  letter-spacing: -.02em; margin-bottom: 8px; }
+h2 { font-family: 'Space Grotesk', Arial; font-size: 14pt; margin: 18px 0 8px;
+  letter-spacing: -.01em; }
+h3 { font-family: 'Space Grotesk', Arial; font-size: 11pt; margin: 12px 0 4px; }
+.lede { font-size: 11.2pt; color: #3C3C40; max-width: 6.4in; margin-bottom: 14px; }
+p { margin-bottom: 7px; }
+.muted { color: #6E6E68; }
+table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
+th { text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 7.5pt;
+  letter-spacing: .12em; text-transform: uppercase; color: #6E6E68;
+  border-bottom: 1px solid #161618; padding: 5px 6px; }
+td { border-bottom: 1px solid #E4E4DE; padding: 5px 6px; vertical-align: top; }
+td.n { font-family: 'IBM Plex Mono', monospace; color: #94948C; width: 22px; }
+.chip { display: inline-block; font-family: 'IBM Plex Mono', monospace;
+  font-size: 7.5pt; font-weight: 600; letter-spacing: .08em; padding: 2px 7px;
+  border-radius: 20px; color: #fff; }
+.g { background: #16A34A; } .a { background: #D97706; } .r { background: #DC2626; }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 14px; }
+.rule { border: 1px solid #E4E4DE; border-top: 4px solid; border-radius: 6px;
+  padding: 10px 11px; font-size: 9.4pt; }
+.rule b { display: block; font-family: 'Space Grotesk', Arial; font-size: 11pt; margin-bottom: 3px; }
+.rule.g { border-top-color: #16A34A; background: #F3FBF5; color: #161618; }
+.rule.a { border-top-color: #D97706; background: #FFF8EE; color: #161618; }
+.rule.r { border-top-color: #DC2626; background: #FEF3F2; color: #161618; }
+.note { border: 1.5px solid #0E9F6E; background: #F1FAF6; border-radius: 8px;
+  padding: 12px 15px; margin: 4px 0 14px; font-size: 10pt; }
+.note b { font-family: 'Space Grotesk', Arial; }
+.ink { background: #161618; color: #EDEDE9; border-radius: 8px; padding: 12px 15px;
+  margin: 8px 0 14px; font-size: 9.8pt; }
+.ink b { color: #fff; }
+ol.steps { list-style: none; counter-reset: s; }
+ol.steps li { counter-increment: s; position: relative; padding: 0 0 9px 34px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0;
+  width: 22px; height: 22px; border-radius: 50%; background: #161618; color: #fff;
+  font: 600 9pt 'Space Grotesk', Arial; display: flex; align-items: center;
+  justify-content: center; }
+ol.steps li b { font-family: 'Space Grotesk', Arial; font-size: 10.6pt; }
+ol.steps li span { display: block; color: #3C3C40; font-size: 9.7pt; }
+ul.chk { list-style: none; }
+ul.chk li { position: relative; padding: 0 0 5px 22px; font-size: 9.7pt; }
+ul.chk li::before { content: ""; position: absolute; left: 0; top: 2px; width: 11px;
+  height: 11px; border: 1.4px solid #0E9F6E; border-radius: 2px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+.tpl { font-family: 'IBM Plex Mono', monospace; font-size: 7.6pt; line-height: 1.4;
+  background: #FBFBF9; border: 1px solid #E4E4DE; border-radius: 6px;
+  padding: 10px 12px; white-space: pre-wrap; }
+.tpl em { font-style: normal; color: #0A7D57; font-weight: 600; }
+.blank td { height: 27px; }
+.foot { position: absolute; left: .7in; right: .7in; bottom: .32in;
+  display: flex; justify-content: space-between; font-size: 7.6pt; color: #94948C;
+  border-top: 1px solid #E4E4DE; padding-top: 6px; }
+</style></head><body><section class="page">
+<div class="top"><b>EVOLV</b><span>AI Use Sort &middot; free tool</span></div>
+<div class="kick">15-minute team exercise</div>
+<h1>AI Use Sort</h1>
+<p class="lede">List every task your team does in a week. Sort each one into
+three colours. Your team gets rules they will actually follow, and you get a
+one-page answer when your VP or an inspector asks how you control AI.</p>
+<div class="rules">
+<div class="rule g"><b>Green: use freely</b>No GxP decision and no GxP record.
+Use AI in an IT-approved tool.</div>
+<div class="rule a"><b>Amber: draft only</b>AI may draft. The author revises,
+someone reviews, and you record that AI helped.</div>
+<div class="rule r"><b>Red: not allowed</b>AI makes a GxP decision, or company
+documents go into a tool IT has not approved.</div></div>
+<h2>How to run it at your next team meeting</h2>
+<ol class="steps">
+<li><b>5 minutes: list.</b><span>Everyone writes the tasks they did last week, one per sticky note or row.</span></li>
+<li><b>7 minutes: sort.</b><span>Place each task green, amber or red. Disagreement is useful: it shows where the rule is unclear.</span></li>
+<li><b>3 minutes: agree.</b><span>Read the amber list aloud and agree who reviews and how "AI helped" is recorded.</span></li>
+</ol>
+<p class="muted">Page 2 is my sorted example of 20 common quality and validation tasks.</p>
+<div class="foot"><span>evolifeval.com/free &middot; Educational example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 1/4</span></div>
+</section><section class="page">
+<div class="top"><b>EVOLV</b><span>AI Use Sort &middot; free tool</span></div>
+<div class="kick">Example</div>
+<h1 style="font-size:20pt">20 quality and validation tasks, sorted</h1>
+<table><tr><th></th><th>Task</th><th>Colour</th><th>Condition</th></tr><tr><td class='n'>01</td><td>Drafting routine emails and meeting invites</td><td><span class='chip g'>GREEN</span></td><td class='muted'>No GxP content</td></tr><tr><td class='n'>02</td><td>Summarising internal meeting notes</td><td><span class='chip g'>GREEN</span></td><td class='muted'>No GxP data or decisions</td></tr><tr><td class='n'>03</td><td>Writing training quiz questions on public regulations</td><td><span class='chip g'>GREEN</span></td><td class='muted'>Trainer checks answers</td></tr><tr><td class='n'>04</td><td>Explaining a public regulation or guidance in plain language</td><td><span class='chip g'>GREEN</span></td><td class='muted'>Check against the source text</td></tr><tr><td class='n'>05</td><td>Rewording slides for an internal, non-GxP presentation</td><td><span class='chip g'>GREEN</span></td><td class='muted'></td></tr><tr><td class='n'>06</td><td>Brainstorming an agenda for a team workshop</td><td><span class='chip g'>GREEN</span></td><td class='muted'></td></tr><tr><td class='n'>07</td><td>First draft of a test script from approved requirements</td><td><span class='chip a'>AMBER</span></td><td class='muted'>Author revises, peer reviews</td></tr><tr><td class='n'>08</td><td>First draft of an SOP or work instruction</td><td><span class='chip a'>AMBER</span></td><td class='muted'>Normal document review and approval</td></tr><tr><td class='n'>09</td><td>Drafting deviation description text</td><td><span class='chip a'>AMBER</span></td><td class='muted'>Facts come from the investigation, not the AI</td></tr><tr><td class='n'>10</td><td>Wording a CAPA plan</td><td><span class='chip a'>AMBER</span></td><td class='muted'>Owner decides the actions</td></tr><tr><td class='n'>11</td><td>Summarising a change request for the impact assessment</td><td><span class='chip a'>AMBER</span></td><td class='muted'>Assessor checks every affected item</td></tr><tr><td class='n'>12</td><td>Drafting requirement statements (URS)</td><td><span class='chip a'>AMBER</span></td><td class='muted'>SME and QA review</td></tr><tr><td class='n'>13</td><td>First pass of a risk assessment</td><td><span class='chip a'>AMBER</span></td><td class='muted'>A person sets the final risk scores</td></tr><tr><td class='n'>14</td><td>Translating a controlled document</td><td><span class='chip a'>AMBER</span></td><td class='muted'>Verified by a fluent reviewer</td></tr><tr><td class='n'>15</td><td>Checking a test script against your SOP format</td><td><span class='chip a'>AMBER</span></td><td class='muted'>The reviewer still does the review</td></tr><tr><td class='n'>16</td><td>Approving or signing any GxP record</td><td><span class='chip r'>RED</span></td><td class='muted'>Always a person</td></tr><tr><td class='n'>17</td><td>Deciding batch disposition or release</td><td><span class='chip r'>RED</span></td><td class='muted'>Quality unit only</td></tr><tr><td class='n'>18</td><td>AI making the final GxP impact or risk decision</td><td><span class='chip r'>RED</span></td><td class='muted'></td></tr><tr><td class='n'>19</td><td>Closing a deviation or CAPA on an AI conclusion</td><td><span class='chip r'>RED</span></td><td class='muted'></td></tr><tr><td class='n'>20</td><td>Pasting company or patient data into a tool IT has not approved</td><td><span class='chip r'>RED</span></td><td class='muted'>Applies to every colour</td></tr></table>
+<div class="foot"><span>evolifeval.com/free &middot; Educational example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 2/4</span></div>
+</section><section class="page">
+<div class="top"><b>EVOLV</b><span>AI Use Sort &middot; free tool</span></div>
+<div class="kick">Make it your own</div>
+<h1 style="font-size:20pt">Build your team's sort</h1>
+<div class="note"><b>This is my example, not your rulebook.</b>
+In GxP there is no one size that fits all. My sort comes from the teams I have
+worked with. Your SOPs, your risk approach, your company size and your
+approved tools decide what yours looks like. Use this structure, then build
+your own with the steps below.</div>
+<ol class="steps">
+<li><b>Review your procedures first.</b><span>Pull your SOPs on document control, computerized systems and data integrity, plus any IT acceptable-use or AI policy. Note what they already say about tools, review and records. Your sort must not contradict them.</span></li>
+<li><b>List your real tasks.</b><span>Use what your team actually did last week, not my list. Aim for 20 to 40 tasks across every role in the team.</span></li>
+<li><b>Apply your own risk categorization.</b><span>Use the method you already have: ICH Q9 impact, GAMP 5 categories or your CSA risk levels. Any task that touches a record with product quality, patient safety or data integrity impact cannot be green.</span></li>
+<li><b>Write your do's and don'ts.</b><span>For each colour, one line on what is allowed and one on what is not, in the words your SOPs use.</span></li>
+<li><b>Decide how "AI helped" is recorded.</b><span>A field in the document, a line in the change history or a short log. Pick what fits your document system so it actually gets done.</span></li>
+<li><b>Size it to your company.</b><span>A small team can run it as a QA-approved team agreement. A larger company routes it through AI governance and IT approval, and updates the SOP.</span></li>
+<li><b>Approve, train and review.</b><span>QA approves it, the team is trained and the training is recorded. Review it every quarter and whenever a new AI tool arrives.</span></li>
+</ol>
+<div class="foot"><span>evolifeval.com/free &middot; Educational example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 3/4</span></div>
+</section><section class="page">
+<div class="top"><b>EVOLV</b><span>AI Use Sort &middot; free tool</span></div>
+<div class="kick">Your worksheet</div>
+<h1 style="font-size:20pt">Our team's AI Use Sort</h1>
+<p class="muted">Team: ____________________ &nbsp; Approved by (QA): ____________________ &nbsp; Date: __________</p>
+<table class="blank"><tr><th></th><th style="width:44%">Task</th>
+<th style="width:14%">G / A / R</th><th>Condition / who reviews</th></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr><tr><td class='n'></td><td></td><td></td><td></td></tr></table>
+<div class="foot"><span>evolifeval.com/free &middot; Educational example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 4/4</span></div>
+</section></body></html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>AI Draft Review Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', Arial, sans-serif; color: #161618;
+  font-size: 10.6pt; line-height: 1.45; -webkit-print-color-adjust: exact;
+  print-color-adjust: exact; }
+.page { width: 8.5in; height: 11in; padding: .62in .7in .55in;
+  position: relative; page-break-after: always; overflow: hidden; }
+.page:last-child { page-break-after: auto; }
+.top { display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1.5px solid #161618; padding-bottom: 7px; margin-bottom: 20px; }
+.top b { font-family: 'Space Grotesk', Arial; font-size: 12pt; letter-spacing: .02em; }
+.top span { font-family: 'IBM Plex Mono', monospace; font-size: 7.5pt;
+  letter-spacing: .14em; text-transform: uppercase; color: #6E6E68; }
+.kick { font-family: 'IBM Plex Mono', monospace; font-size: 8pt;
+  letter-spacing: .16em; text-transform: uppercase; color: #0E9F6E; margin-bottom: 6px; }
+h1 { font-family: 'Space Grotesk', Arial; font-size: 25pt; line-height: 1.08;
+  letter-spacing: -.02em; margin-bottom: 8px; }
+h2 { font-family: 'Space Grotesk', Arial; font-size: 14pt; margin: 18px 0 8px;
+  letter-spacing: -.01em; }
+h3 { font-family: 'Space Grotesk', Arial; font-size: 11pt; margin: 12px 0 4px; }
+.lede { font-size: 11.2pt; color: #3C3C40; max-width: 6.4in; margin-bottom: 14px; }
+p { margin-bottom: 7px; }
+.muted { color: #6E6E68; }
+table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
+th { text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 7.5pt;
+  letter-spacing: .12em; text-transform: uppercase; color: #6E6E68;
+  border-bottom: 1px solid #161618; padding: 5px 6px; }
+td { border-bottom: 1px solid #E4E4DE; padding: 5px 6px; vertical-align: top; }
+td.n { font-family: 'IBM Plex Mono', monospace; color: #94948C; width: 22px; }
+.chip { display: inline-block; font-family: 'IBM Plex Mono', monospace;
+  font-size: 7.5pt; font-weight: 600; letter-spacing: .08em; padding: 2px 7px;
+  border-radius: 20px; color: #fff; }
+.g { background: #16A34A; } .a { background: #D97706; } .r { background: #DC2626; }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 14px; }
+.rule { border: 1px solid #E4E4DE; border-top: 4px solid; border-radius: 6px;
+  padding: 10px 11px; font-size: 9.4pt; }
+.rule b { display: block; font-family: 'Space Grotesk', Arial; font-size: 11pt; margin-bottom: 3px; }
+.rule.g { border-top-color: #16A34A; background: #F3FBF5; color: #161618; }
+.rule.a { border-top-color: #D97706; background: #FFF8EE; color: #161618; }
+.rule.r { border-top-color: #DC2626; background: #FEF3F2; color: #161618; }
+.note { border: 1.5px solid #0E9F6E; background: #F1FAF6; border-radius: 8px;
+  padding: 12px 15px; margin: 4px 0 14px; font-size: 10pt; }
+.note b { font-family: 'Space Grotesk', Arial; }
+.ink { background: #161618; color: #EDEDE9; border-radius: 8px; padding: 12px 15px;
+  margin: 8px 0 14px; font-size: 9.8pt; }
+.ink b { color: #fff; }
+ol.steps { list-style: none; counter-reset: s; }
+ol.steps li { counter-increment: s; position: relative; padding: 0 0 9px 34px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0;
+  width: 22px; height: 22px; border-radius: 50%; background: #161618; color: #fff;
+  font: 600 9pt 'Space Grotesk', Arial; display: flex; align-items: center;
+  justify-content: center; }
+ol.steps li b { font-family: 'Space Grotesk', Arial; font-size: 10.6pt; }
+ol.steps li span { display: block; color: #3C3C40; font-size: 9.7pt; }
+ul.chk { list-style: none; }
+ul.chk li { position: relative; padding: 0 0 5px 22px; font-size: 9.7pt; }
+ul.chk li::before { content: ""; position: absolute; left: 0; top: 2px; width: 11px;
+  height: 11px; border: 1.4px solid #0E9F6E; border-radius: 2px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+.tpl { font-family: 'IBM Plex Mono', monospace; font-size: 7.6pt; line-height: 1.4;
+  background: #FBFBF9; border: 1px solid #E4E4DE; border-radius: 6px;
+  padding: 10px 12px; white-space: pre-wrap; }
+.tpl em { font-style: normal; color: #0A7D57; font-weight: 600; }
+.blank td { height: 27px; }
+.foot { position: absolute; left: .7in; right: .7in; bottom: .32in;
+  display: flex; justify-content: space-between; font-size: 7.6pt; color: #94948C;
+  border-top: 1px solid #E4E4DE; padding-top: 6px; }
+</style></head><body><section class="page">
+<div class="top"><b>EVOLV</b><span>AI Draft Review Checklist &middot; free tool</span></div>
+<div class="kick">One-page checklist</div>
+<h1>AI Draft Review Checklist</h1>
+<p class="lede">Run it on any AI-drafted GxP document before it goes for
+approval: specifications, SOPs, master records, test scripts, protocols.</p>
+<div class="ink"><b>Why it matters:</b> on April 2, 2026, FDA issued a warning
+letter to a firm that used AI agents to write specifications, SOPs and master
+production records that quality did not properly review. FDA cited
+21 CFR 211.22(c): the quality unit is responsible for approving procedures and
+specifications. If AI helps create a document, it must be reviewed for
+accuracy and CGMP compliance.</div>
+<div class="rules">
+<div class="rule g"><b>Rule 1</b>The AI draft is never used as-is. The author revises it.</div>
+<div class="rule a"><b>Rule 2</b>A peer reviews it, so nobody treats AI output as final.</div>
+<div class="rule r"><b>Rule 3</b>Keep a short record of where AI helped.</div></div>
+<div class="cols">
+<div><h3>1. Tool and inputs</h3><ul class="chk">
+<li>The AI tool is approved by IT for this kind of content.</li>
+<li>Only permitted data went into it (no patient data, no confidential data outside approved tools).</li>
+<li>The source documents the AI used are named and current.</li></ul>
+<h3>2. Accuracy</h3><ul class="chk">
+<li>Every number, limit, unit and range checked against the source.</li>
+<li>No invented requirements, steps, fields or references.</li>
+<li>Every regulation or SOP citation exists and says what the draft claims.</li>
+<li>Nothing important from the source was left out.</li></ul></div>
+<div><h3>3. Compliance</h3><ul class="chk">
+<li>Follows your document template and terminology.</li>
+<li>Consistent with approved specifications and current procedures.</li>
+<li>Responsibilities and approvals match your SOPs.</li></ul>
+<h3>4. Ownership and record</h3><ul class="chk">
+<li>The author revised it and can explain every line.</li>
+<li>A peer other than the author reviewed it.</li>
+<li>Quality unit approval obtained where required.</li>
+<li>AI use is recorded in the document or its history.</li>
+<li>Review evidence is retained with the record.</li></ul></div></div>
+<p class="muted" style="margin-top:8px">Letter: fda.gov, warning letters, dated April 2, 2026 (cites 21 CFR 211.22(c)).</p>
+<div class="foot"><span>evolifeval.com/free &middot; Educational example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 1/2</span></div>
+</section><section class="page">
+<div class="top"><b>EVOLV</b><span>AI Draft Review Checklist &middot; free tool</span></div>
+<div class="kick">Make it your own</div>
+<h1 style="font-size:20pt">Build your own review checklist</h1>
+<div class="note"><b>This is my example, not your rulebook.</b>
+In GxP there is no one size that fits all. This checklist comes from the teams I have
+worked with. Your SOPs, your risk approach, your company size and your
+approved tools decide what yours looks like. Use this structure, then build
+your own with the steps below.</div>
+<ol class="steps">
+<li><b>Review your SOPs.</b><span>Start with document control, review and approval, and data integrity. Note who must review which document type today. AI does not change those responsibilities; your checklist adds to them.</span></li>
+<li><b>Set the scope with your risk categorization.</b><span>Decide which document types it applies to, using your own risk method. High-impact documents (specifications, master records, release-related procedures) may need every item; low-impact ones fewer.</span></li>
+<li><b>Identify your do's and don'ts.</b><span>Add the errors your reviewers actually find in AI drafts, such as invented references or changed units. Remove items that never apply to your documents.</span></li>
+<li><b>Decide where it lives.</b><span>A form attached to the review, a section in the document, or fields in your eDMS workflow. The best place is the one your reviewers already open.</span></li>
+<li><b>Size it to your company.</b><span>A small company may keep one page for all documents. A larger one may need a version per document type and an SOP update through change control.</span></li>
+<li><b>Pilot, approve and train.</b><span>Try it on 5 recent AI-assisted documents, adjust, get QA approval, train reviewers and record the training.</span></li>
+<li><b>Review it regularly.</b><span>Revisit it after inspections, audit findings or a new AI tool, and when regulators publish new guidance.</span></li>
+</ol>
+<div class="foot"><span>evolifeval.com/free &middot; Educational example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 2/2</span></div>
+</section></body></html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free AI-in-GxP tools | EVOLV | The Validation Factory</title>
+<meta name="description" content="Free one-page tools for QA, validation, QC and manufacturing teams using AI on GxP work: the AI Use Sort worksheet, the AI Draft Review Checklist and the Test Script Assistant template.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Free AI-in-GxP tools for quality teams">
+<meta property="og:description" content="Use AI on GxP work and still pass inspection. Three free one-page tools from Sreejith Kanhirangadan.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23161618'/><text x='16' y='22' font-size='17' font-family='monospace' font-weight='bold' fill='%230E9F6E' text-anchor='middle'>E</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F4F0; --paper2:#FBFBF9; --card:#FFFFFF;
+    --ink:#161618; --ink2:#3C3C40; --muted:#6E6E68; --faint:#94948C;
+    --line:#E4E4DE; --line2:#D6D6CE;
+    --accent:#0E9F6E; --accent-dk:#0A7D57;
+    --green:#16A34A; --amber:#D97706; --red:#DC2626;
+    --disp:'Space Grotesk',system-ui,sans-serif;
+    --sans:'Inter',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  ::selection{background:rgba(14,159,110,.22);}
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+  .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--faint);}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(244,244,240,.82);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+  .nav-in{display:flex;align-items:center;gap:24px;max-width:1120px;
+    margin:0 auto;padding:15px 28px;}
+  .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);}
+  .brand b{font-family:var(--disp);font-size:21px;font-weight:700;letter-spacing:.01em;}
+  .brand span{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--faint);}
+  .nav-links{display:flex;gap:22px;margin-left:auto;align-items:center;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;}
+  .nav-links a:hover,.nav-links a.on{color:var(--ink);}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;
+    border-radius:100px;font-size:15px;font-weight:600;text-decoration:none;
+    cursor:pointer;border:none;font-family:var(--sans);transition:all .18s;}
+  .btn-ink{background:var(--ink);color:#fff;}
+  .btn-ink:hover{background:#000;transform:translateY(-1px);
+    box-shadow:0 6px 20px rgba(22,22,24,.22);}
+  .btn-accent{background:var(--accent);color:#fff;}
+  .btn-accent:hover{background:var(--accent-dk);transform:translateY(-1px);}
+  .btn-out{background:transparent;color:var(--ink);border:1.5px solid var(--line2);}
+  .btn-out:hover{border-color:var(--ink);}
+  .btn-sm{padding:8px 18px;font-size:14px;}
+
+  .hero{padding:72px 0 50px;border-bottom:1px solid var(--line);}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:20px;}
+  .eyebrow::before{content:"";width:26px;height:1.5px;background:var(--accent);}
+  h1{font-family:var(--disp);font-size:clamp(34px,5.2vw,54px);font-weight:700;
+    line-height:1.08;letter-spacing:-.025em;max-width:20ch;}
+  h1 em{font-style:normal;color:var(--accent);}
+  .lede{margin-top:22px;font-size:18px;line-height:1.62;color:var(--ink2);max-width:60ch;}
+  .cta-row{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px;align-items:center;}
+  .cta-note{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em;}
+
+  section{padding:56px 0;border-bottom:1px solid var(--line);}
+  h2{font-family:var(--disp);font-size:27px;font-weight:600;letter-spacing:-.015em;margin-bottom:8px;}
+  .sub{color:var(--muted);font-size:15.5px;margin-bottom:30px;max-width:62ch;}
+
+  .adapt{background:#F1FAF6;border:1.5px solid var(--accent);border-radius:12px;
+    padding:16px 20px;margin:-8px 0 26px;font-size:15px;color:var(--ink2);max-width:80ch;}
+  .adapt b{color:var(--ink);}
+  /* gifts */
+  .gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;}
+  .gift{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:0 0 24px;display:flex;flex-direction:column;overflow:hidden;}
+  .thumb{height:170px;background:var(--paper2);border-bottom:1px solid var(--line);
+    position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
+  .sheet{width:62%;height:150px;background:#fff;border:1px solid var(--line2);border-bottom:none;
+    border-radius:8px 8px 0 0;box-shadow:0 -6px 24px rgba(22,22,24,.07);padding:16px 18px;}
+  .sheet .t{font-family:var(--disp);font-weight:600;font-size:14px;margin-bottom:10px;letter-spacing:-.01em;}
+  .sheet i{display:flex;align-items:center;gap:8px;height:13px;margin-bottom:9px;}
+  .sheet i::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dot,#D6D6CE);flex:none;}
+  .sheet i::after{content:"";height:6px;border-radius:3px;background:#E7E7E1;width:var(--w,80%);}
+  .sheet i.box::before{border-radius:2px;background:none;border:1.5px solid var(--accent);}
+  .gift .body{padding:22px 24px 0;display:flex;flex-direction:column;flex:1;}
+  .gift .n{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.14em;margin-bottom:8px;}
+  .gift h3{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.012em;margin-bottom:8px;}
+  .gift p{font-size:14.5px;color:var(--muted);line-height:1.58;margin-bottom:14px;}
+  .gift .from{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.04em;
+    border-top:1px solid var(--line);padding-top:12px;margin-top:auto;}
+
+  /* signup */
+  .signup{background:var(--ink);color:#EDEDE9;border-radius:18px;padding:46px;
+    display:grid;grid-template-columns:1.05fr 1fr;gap:46px;align-items:start;}
+  .signup h2{color:#fff;font-size:30px;margin-bottom:12px;}
+  .signup p{color:#B4B4AE;font-size:15.5px;line-height:1.65;}
+  .signup ul{list-style:none;margin-top:20px;}
+  .signup li{position:relative;padding-left:26px;margin-bottom:10px;color:#D9D9D3;font-size:15px;}
+  .signup li::before{content:"\2713";position:absolute;left:0;color:var(--accent);font-weight:700;}
+  form{display:flex;flex-direction:column;gap:14px;}
+  label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#94948C;}
+  input,select{width:100%;margin-top:6px;padding:13px 15px;border-radius:10px;border:1px solid #3A3A3E;
+    background:#202023;color:#fff;font:500 15px var(--sans);}
+  input:focus,select:focus{outline:none;border-color:var(--accent);}
+  form .btn{justify-content:center;margin-top:6px;}
+  .fine{font-size:12.5px;color:#8E8E88;line-height:1.55;}
+  .fine a{color:#B4B4AE;}
+  .done{display:none;background:#202023;border:1px solid var(--accent);border-radius:12px;padding:22px;
+    color:#EDEDE9;font-size:15px;line-height:1.6;}
+
+  .bridge{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 32px;}
+  .bridge h3{font-family:var(--disp);font-size:21px;font-weight:600;letter-spacing:-.012em;margin-bottom:4px;}
+  .bridge p{color:var(--muted);font-size:15px;max-width:60ch;}
+
+  footer{padding:34px 0;}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);}
+  .foot-links{display:flex;gap:20px;flex-wrap:wrap;}
+  .foot-links a{text-decoration:none;color:var(--muted);}
+  .foot-links a:hover{color:var(--ink);}
+
+  @media(max-width:820px){
+    .signup{grid-template-columns:1fr;padding:34px 26px;gap:30px;}
+  }
+  @media(max-width:720px){
+    .nav-links a:not(.btn){display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="nav-in">
+  <a class="brand" href="../index.html"><b>EVOLV</b><span>The Validation Factory</span></a>
+  <div class="nav-links">
+    <a href="../index.html#product">Platform</a>
+    <a href="../assessment.html">Assessment</a>
+    <a href="../insights/index.html">Insights</a>
+    <a class="on" href="index.html">Free tools</a>
+    <a href="../work-with-me/index.html">Work with me</a>
+    <a class="btn btn-ink btn-sm" href="#get">Get the free tools</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Free tools</div>
+  <h1>Use AI on GxP work. <em>Still pass inspection.</em></h1>
+  <p class="lede">
+    One-page tools from my videos, built for QA, validation, QC lab,
+    manufacturing and regulatory teams. No theory and no slides: things your
+    team can use at Monday's meeting.
+  </p>
+  <div class="cta-row">
+    <a class="btn btn-ink" href="#get">Get all three free &rarr;</a>
+    <span class="cta-note">Sent by email &middot; free &middot; unsubscribe anytime</span>
+  </div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What you get</h2>
+  <p class="sub">Each one keeps the same rule: AI drafts, a human revises,
+     someone reviews, and it is recorded.</p>
+  <div class="adapt"><b>An example, not a rulebook.</b> In GxP there is no one
+     size that fits all. Each tool shows how I do it, then ends with a
+     <b>Make it your own</b> page: step-by-step, how to rebuild it around your
+     own SOPs, your risk categorization and your company's size.</div>
+  <div class="gifts">
+
+    <div class="gift">
+      <div class="thumb"><div class="sheet"><div class="t">AI Use Sort</div>
+        <i style="--dot:var(--green);--w:70%"></i><i style="--dot:var(--green);--w:55%"></i>
+        <i style="--dot:var(--amber);--w:78%"></i><i style="--dot:var(--amber);--w:62%"></i>
+        <i style="--dot:var(--red);--w:72%"></i></div></div>
+      <div class="body">
+        <div class="n">01 &middot; TEAM EXERCISE</div>
+        <h3>AI Use Sort: the 15-minute team exercise</h3>
+        <p>List your team's weekly tasks and sort them green, amber or red.
+           20 common quality and validation tasks come already sorted, so you
+           can set AI rules your team will actually follow.</p>
+        <div class="from">From the video: "Your GxP team is already using ChatGPT"</div>
+      </div>
+    </div>
+
+    <div class="gift">
+      <div class="thumb"><div class="sheet"><div class="t">AI Draft Review</div>
+        <i class="box" style="--w:76%"></i><i class="box" style="--w:64%"></i>
+        <i class="box" style="--w:70%"></i><i class="box" style="--w:58%"></i>
+        <i class="box" style="--w:68%"></i></div></div>
+      <div class="body">
+        <div class="n">02 &middot; CHECKLIST</div>
+        <h3>AI Draft Review Checklist for GxP documents</h3>
+        <p>One page to run on any AI-drafted SOP, specification or record
+           before it goes for approval. Built around what FDA cited in its
+           April 2026 warning letter: 21 CFR 211.22(c).</p>
+        <div class="from">From the video: "FDA's first warning letter about AI"</div>
+      </div>
+    </div>
+
+    <div class="gift">
+      <div class="thumb"><div class="sheet"><div class="t">Test Script Assistant</div>
+        <i style="--w:82%"></i><i style="--w:66%"></i><i style="--w:74%"></i>
+        <i style="--w:58%"></i><i style="--w:70%"></i></div></div>
+      <div class="body">
+        <div class="n">03 &middot; INSTRUCTION TEMPLATE</div>
+        <h3>Test Script Assistant: instruction template</h3>
+        <p>The instruction set behind cutting a test script first draft from
+           two days to two hours. Add your SOP rules and your reviewers'
+           expectations, and keep the human review step.</p>
+        <div class="from">From the video: "Test scripts, 2 days to 2 hours"</div>
+      </div>
+    </div>
+
+  </div>
+</div></section>
+
+<section id="get"><div class="wrap">
+  <div class="signup">
+    <div>
+      <h2>Get all three by email.</h2>
+      <p>Sign up once. You get the three tools now and each new one as I
+         release it, about one a week.</p>
+      <ul>
+        <li>Three one-page tools, ready to use</li>
+        <li>A new tool with each weekly video</li>
+        <li>What changed in AI regulation for GxP teams, in plain language</li>
+      </ul>
+    </div>
+    <div>
+      <form id="signup" method="post" novalidate>
+        <div><label for="fname">First name</label>
+          <input id="fname" name="fields[first_name]" autocomplete="given-name" required></div>
+        <div><label for="email">Work email</label>
+          <input id="email" name="email_address" type="email" autocomplete="email" required></div>
+        <div><label for="role">Your area</label>
+          <select id="role" name="fields[area]">
+            <option value="">Choose one</option>
+            <option>Quality assurance</option>
+            <option>CSV / validation</option>
+            <option>QC lab</option>
+            <option>Manufacturing</option>
+            <option>Clinical / regulatory</option>
+            <option>IT compliance</option>
+            <option>Other</option>
+          </select></div>
+        <button class="btn btn-accent" type="submit">Send me the free tools &rarr;</button>
+        <p class="fine">I never share your email. Unsubscribe with one click.
+          Prefer LinkedIn? Follow
+          <a href="https://www.linkedin.com/newsletters/the-validation-edge-7135749272163004416/" target="_blank" rel="noopener">The Validation Edge</a>.</p>
+      </form>
+      <div class="done" id="done"></div>
+    </div>
+  </div>
+</div></section>
+
+<section style="border-bottom:none"><div class="wrap">
+  <div class="bridge">
+    <div>
+      <h3>Want this rolled out across your whole team?</h3>
+      <p>I train quality and validation teams to use AI on GxP work, and I
+         help leaders decide what is safe to deploy before an inspector asks.</p>
+    </div>
+    <a class="btn btn-ink" href="../work-with-me/index.html">Work with me &rarr;</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap foot">
+  <div>Powered by EVOLV | A WingstarTech Inc. Product &middot; &copy; 2026</div>
+  <div class="foot-links">
+    <a href="mailto:sreejith@evolifeval.com">sreejith@evolifeval.com</a>
+    <a href="../work-with-me/index.html">Work with me</a>
+    <a href="../insights/index.html">Insights</a>
+    <a href="https://linkedin.com/in/sreejith-kanhirangadan-csv-advisor" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</div></footer>
+
+<script>
+/* Email sign-up.
+   KIT_FORM_ID: the number in your Kit (kit.com) form's embed URL. Set it and
+   sign-ups go straight to your Kit list, which emails the tools automatically.
+   Left empty, the form opens a pre-written email to Sreejith instead, so no
+   request is lost before the email service is connected. */
+const KIT_FORM_ID = '';
+const EMAIL = 'sreejith@evolifeval.com';
+
+const form = document.getElementById('signup');
+const done = document.getElementById('done');
+if (KIT_FORM_ID) {
+  form.action = 'https://app.kit.com/forms/' + KIT_FORM_ID + '/subscriptions';
+}
+form.addEventListener('submit', function (e) {
+  const name = form.fname.value.trim();
+  const mail = form.email.value.trim();
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
+    e.preventDefault();
+    (name ? form.email : form.fname).focus();
+    return;
+  }
+  if (KIT_FORM_ID) return;          /* normal post to Kit */
+  e.preventDefault();
+  const area = form.role.value || 'not given';
+  const body = 'Hi Sreejith,\n\nPlease send me the free AI-in-GxP tools '
+    + '(AI Use Sort, AI Draft Review Checklist, Test Script Assistant).\n\n'
+    + 'Name: ' + name + '\nEmail: ' + mail + '\nArea: ' + area + '\n\nThanks,\n' + name;
+  window.location.href = 'mailto:' + EMAIL
+    + '?subject=' + encodeURIComponent('Free AI-in-GxP tools: please send')
+    + '&body=' + encodeURIComponent(body);
+  done.textContent = 'Your email app should open with the request ready to send. '
+    + 'Press send and the three tools will come back to ' + mail + '.';
+  done.style.display = 'block';
+});
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aea1b00c4fd9441d83e317be4adc97be"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
