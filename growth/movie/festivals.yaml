@@ -95,6 +95,10 @@ festivals:
     categories: [short]
     prize: unknown
     source: aggregator listing, extended deadline
+    note: 2026-12-09 check - FilmFreeway (filmfreeway.com/AIBerlin)
+      returns 403 to automated fetch. Aggregators agree on Dec 31
+      deadline and a Feb 9 2027 event, but give fees of $10-25 or
+      $10-40 by tier. Paid entry either way. Not verified.
 
   - id: napoli_ai
     name: Napoli AI Film Festival
@@ -111,6 +115,10 @@ festivals:
       had. Not read on the festival's own listing page yet.
     note: Assume 20 Dec. Fee unknown, so it is out under the
       free-first rule until the fee is confirmed as zero.
+      2026-12-09 check - FilmFreeway returns 403 to automated fetch.
+      FilmDaily reports Festhome tiers Dec 20 standard, Jan 10 late,
+      Jan 15 extended, EUR 15 at the final tier - a paid entry, so
+      still out under free-first. Not verified on the official page.
 
   - id: rain_film_fest
     name: "+RAIN Film Festival (Universitat Pompeu Fabra)"
