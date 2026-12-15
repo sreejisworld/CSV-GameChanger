@@ -113,6 +113,16 @@
   .fine a{color:#B4B4AE;}
   .done{display:none;background:#202023;border:1px solid var(--accent);border-radius:12px;padding:22px;
     color:#EDEDE9;font-size:15px;line-height:1.6;}
+  .done h3{font-family:var(--disp);color:#fff;font-size:20px;margin-bottom:6px;}
+  .dl{display:flex;flex-direction:column;gap:10px;margin:16px 0 12px;}
+  .dl a{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    background:var(--accent);color:#fff;text-decoration:none;font-weight:600;
+    padding:13px 18px;border-radius:10px;}
+  .dl a:hover{background:var(--accent-dk);}
+  .dl a span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;opacity:.85;}
+  .gift .get{margin-top:4px;margin-bottom:14px;font-family:var(--mono);font-size:12px;
+    letter-spacing:.06em;color:var(--muted);text-decoration:none;}
+  .gift .get.open{color:var(--accent);font-weight:600;}
 
   .bridge{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:center;
     background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 32px;}
@@ -157,7 +167,7 @@
   </p>
   <div class="cta-row">
     <a class="btn btn-ink" href="#get">Get all three free &rarr;</a>
-    <span class="cta-note">Sent by email &middot; free &middot; unsubscribe anytime</span>
+    <span class="cta-note">Enter your email &middot; download instantly &middot; free</span>
   </div>
 </div></header>
 
@@ -182,6 +192,7 @@
         <p>List your team's weekly tasks and sort them green, amber or red.
            20 common quality and validation tasks come already sorted, so you
            can set AI rules your team will actually follow.</p>
+        <a class="get" href="#get" data-pdf="AI-Use-Sort.pdf">&#128274; Enter your email to download</a>
         <div class="from">From the video: "Your GxP team is already using ChatGPT"</div>
       </div>
     </div>
@@ -197,6 +208,7 @@
         <p>One page to run on any AI-drafted SOP, specification or record
            before it goes for approval. Built around what FDA cited in its
            April 2026 warning letter: 21 CFR 211.22(c).</p>
+        <a class="get" href="#get" data-pdf="AI-Draft-Review-Checklist.pdf">&#128274; Enter your email to download</a>
         <div class="from">From the video: "FDA's first warning letter about AI"</div>
       </div>
     </div>
@@ -211,6 +223,7 @@
         <p>The instruction set behind cutting a test script first draft from
            two days to two hours. Add your SOP rules and your reviewers'
            expectations, and keep the human review step.</p>
+        <a class="get" href="#get" data-pdf="Test-Script-Assistant-Template.pdf">&#128274; Enter your email to download</a>
         <div class="from">From the video: "Test scripts, 2 days to 2 hours"</div>
       </div>
     </div>
@@ -221,23 +234,24 @@
 <section id="get"><div class="wrap">
   <div class="signup">
     <div>
-      <h2>Get all three by email.</h2>
-      <p>Sign up once. You get the three tools now and each new one as I
-         release it, about one a week.</p>
+      <h2>Get all three now.</h2>
+      <p>Enter your email and the download buttons appear right here. No
+         waiting for an email. You also get each new tool as I release it,
+         about one a week.</p>
       <ul>
-        <li>Three one-page tools, ready to use</li>
+        <li>Three one-page PDFs, download instantly</li>
         <li>A new tool with each weekly video</li>
         <li>What changed in AI regulation for GxP teams, in plain language</li>
       </ul>
     </div>
     <div>
       <form id="signup" method="post" novalidate>
-        <div><label for="fname">First name</label>
-          <input id="fname" name="fields[first_name]" autocomplete="given-name" required></div>
         <div><label for="email">Work email</label>
-          <input id="email" name="email_address" type="email" autocomplete="email" required></div>
+          <input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div><label for="fname">First name <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
+          <input id="fname" name="name" autocomplete="given-name"></div>
         <div><label for="role">Your area</label>
-          <select id="role" name="fields[area]">
+          <select id="role" name="area">
             <option value="">Choose one</option>
             <option>Quality assurance</option>
             <option>CSV / validation</option>
@@ -247,8 +261,18 @@
             <option>IT compliance</option>
             <option>Other</option>
           </select></div>
-        <button class="btn btn-accent" type="submit">Send me the free tools &rarr;</button>
-        <p class="fine">I never share your email. Unsubscribe with one click.
+        <div><label for="level">Your level</label>
+          <select id="level" name="level">
+            <option value="">Choose one</option>
+            <option>Head / Director / VP</option>
+            <option>Manager / Lead</option>
+            <option>Specialist / Engineer</option>
+            <option>Consultant</option>
+            <option>Other</option>
+          </select></div>
+        <button class="btn btn-accent" type="submit">Unlock the free tools &rarr;</button>
+        <p class="fine">I never share your email. You will also get my weekly
+          AI-in-GxP note; unsubscribe with one click.
           Prefer LinkedIn? Follow
           <a href="https://www.linkedin.com/newsletters/the-validation-edge-7135749272163004416/" target="_blank" rel="noopener">The Validation Edge</a>.</p>
       </form>
@@ -278,39 +302,75 @@
   </div>
 </div></footer>
 
-<script src="../assets/email-picker.js"></script>
 <script>
-/* Email sign-up.
-   KIT_FORM_ID: the number in your Kit (kit.com) form's embed URL. Set it and
-   sign-ups go straight to your Kit list, which emails the tools automatically.
-   Left empty, the form opens a pre-written email to Sreejith instead, so no
-   request is lost before the email service is connected. */
-const KIT_FORM_ID = '';
-const EMAIL = 'sreejith@evolifeval.com';
+/* Instant unlock.
+   The visitor enters an email; the download buttons appear at once, and the
+   details are saved to Sreejith's private Google Sheet (and a copy of the
+   links is emailed to the visitor) by the Apps Script web app at SHEET_URL.
+   Set up: docs/free-tools-signup/README.md. Until SHEET_URL is set, sign-ups
+   still unlock the page but are not saved. */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyWIJQQsJal0uyIgfpqXk8ItZxAUqrFhYX9eej9JnBivC8rUS8nZ6VOeU_qqbZ_eKZg/exec';
+const PDFS = [
+  ['AI-Use-Sort.pdf', 'AI Use Sort'],
+  ['AI-Draft-Review-Checklist.pdf', 'AI Draft Review Checklist'],
+  ['Test-Script-Assistant-Template.pdf', 'Test Script Assistant']
+];
+const KEY = 'evolv_free_unlocked';
 
 const form = document.getElementById('signup');
 const done = document.getElementById('done');
-if (KIT_FORM_ID) {
-  form.action = 'https://app.kit.com/forms/' + KIT_FORM_ID + '/subscriptions';
+
+function unlock(mail) {
+  form.style.display = 'none';
+  done.innerHTML = '<h3>Unlocked. Download below.</h3>'
+    + '<p>All three are yours.' + (SHEET_URL
+      ? ' A copy of these links is on its way to <b></b> too.' : '')
+    + '</p><div class="dl">'
+    + PDFS.map(function (p) {
+        return '<a href="' + p[0] + '" download>' + p[1]
+          + ' <span>PDF &darr;</span></a>';
+      }).join('')
+    + '</div><p class="fine">Each tool ends with a Make it your own page. '
+    + 'Next: <a href="../work-with-me/index.html">roll it out across your team</a>.</p>';
+  if (done.querySelector('b')) done.querySelector('b').textContent = mail;
+  done.style.display = 'block';
+  document.querySelectorAll('.gift .get').forEach(function (a) {
+    a.href = a.dataset.pdf;
+    a.setAttribute('download', '');
+    a.classList.add('open');
+    a.textContent = 'Download PDF \u2193';
+  });
 }
+
+try {
+  const saved = localStorage.getItem(KEY);
+  if (saved) unlock(saved);
+} catch (err) { /* private mode: just show the form */ }
+
 form.addEventListener('submit', function (e) {
-  const name = form.fname.value.trim();
+  e.preventDefault();
   const mail = form.email.value.trim();
-  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
-    e.preventDefault();
-    (name ? form.email : form.fname).focus();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
+    form.email.focus();
     return;
   }
-  if (KIT_FORM_ID) return;          /* normal post to Kit */
-  e.preventDefault();
-  const area = form.role.value || 'not given';
-  const body = 'Hi Sreejith,\n\nPlease send me the free AI-in-GxP tools '
-    + '(AI Use Sort, AI Draft Review Checklist, Test Script Assistant).\n\n'
-    + 'Name: ' + name + '\nEmail: ' + mail + '\nArea: ' + area + '\n\nThanks,\n' + name;
-  openEmailPicker({subject: 'Free AI-in-GxP tools: please send', body: body});
-  done.textContent = 'Pick your email in the box, then press send. '
-    + 'The three tools will come back to ' + mail + '.';
-  done.style.display = 'block';
+  const q = new URLSearchParams(location.search);
+  const data = new URLSearchParams({
+    email: mail,
+    name: form.fname.value.trim(),
+    area: form.role.value,
+    level: form.level.value,
+    source: q.get('src') || q.get('utm_source') || '',
+    referrer: document.referrer || '',
+    page: location.pathname
+  });
+  if (SHEET_URL) {
+    fetch(SHEET_URL, {method: 'POST', mode: 'no-cors', body: data})
+      .catch(function () { /* never block the download */ });
+  }
+  try { localStorage.setItem(KEY, mail); } catch (err) {}
+  unlock(mail);
+  done.scrollIntoView({behavior: 'smooth', block: 'center'});
 });
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aea1b00c4fd9441d83e317be4adc97be"}'></script><!-- End Cloudflare Web Analytics -->
