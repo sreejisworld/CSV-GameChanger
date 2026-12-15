@@ -13,6 +13,8 @@
    sreejith@evolifeval.com is working, then set it to that address. */
 const OWNER = Session.getEffectiveUser().getEmail();
 const REPLY_TO = '';
+/* Every email the script sends is also copied (blind) to this address. */
+const COPY_TO = 'sreejisworld@gmail.com';
 const SITE = 'https://evolifeval.com/free/';
 const SEND_VISITOR_EMAIL = true;
 const ALERT_ON_HEADS = true;
@@ -49,6 +51,7 @@ function doPost(e) {
     MailApp.sendEmail({
       to: email,
       replyTo: REPLY_TO || OWNER,
+      bcc: COPY_TO,
       name: 'Sreejith Kanhirangadan',
       subject: 'Your free AI-in-GxP tools',
       body: hi + '\n\nHere are your three one-page tools:\n\n'
@@ -57,15 +60,18 @@ function doPost(e) {
         + 'Test Script Assistant: ' + SITE + 'Test-Script-Assistant-Template.pdf\n\n'
         + 'Each one ends with a "Make it your own" page, so you can fit it '
         + 'to your SOPs and your risk approach.\n\n'
+        + 'For more tools like these and what I am learning about AI in GxP, '
+        + 'follow me on LinkedIn: '
+        + 'https://www.linkedin.com/in/sreejith-kanhirangadan-csv-advisor/\n\n'
         + 'Reply to this email if you have a question. I read every one.\n\n'
         + 'Sreejith\nevolifeval.com'
     });
   }
 
   if (ALERT_ON_HEADS && /head|director|vp/i.test(clean(p.level))) {
-    MailApp.sendEmail(OWNER, 'Free tools sign-up: ' + clean(p.level),
-      email + '\n' + clean(p.name) + '\n' + clean(p.area) + '\n'
-      + company + '\nsource: ' + clean(p.source) + '\nreferrer: ' + clean(p.referrer));
+    MailApp.sendEmail({to: OWNER, cc: COPY_TO === OWNER ? '' : COPY_TO,
+      subject: 'Free tools sign-up: ' + clean(p.level), body: email + '\n' + clean(p.name) + '\n' + clean(p.area) + '\n'
+      + company + '\nsource: ' + clean(p.source) + '\nreferrer: ' + clean(p.referrer)});
   }
   } catch (err) {
     /* daily email quota reached: the row is already saved */

@@ -80,6 +80,19 @@ ul.chk li::before { content: ""; position: absolute; left: 0; top: 2px; width: 1
   padding: 10px 12px; white-space: pre-wrap; }
 .tpl em { font-style: normal; color: #0A7D57; font-weight: 600; }
 .blank td { height: 27px; }
+.follow { margin-top: .5in; border: 1.5px solid #161618; border-radius: 12px;
+  padding: 30px 34px; }
+.follow h1 { font-size: 24pt; }
+.follow .lede { margin: 6px 0 18px; }
+.btn { display: inline-block; background: #0A66C2; color: #fff; text-decoration: none;
+  font: 600 12pt 'Space Grotesk', Arial; padding: 12px 22px; border-radius: 30px; }
+.url { font-family: 'IBM Plex Mono', monospace; font-size: 9pt; color: #0A66C2;
+  margin-top: 10px; display: block; text-decoration: none; }
+.sig { margin-top: 26px; padding-top: 16px; border-top: 1px solid #E4E4DE; }
+.sig b { font-family: 'Space Grotesk', Arial; font-size: 14pt; display: block; }
+.sig span { color: #6E6E68; font-size: 10pt; }
+.foot a { color: #0A66C2; text-decoration: none; }
+.foot span { white-space: nowrap; }
 .foot { position: absolute; left: .7in; right: .7in; bottom: .32in;
   display: flex; justify-content: space-between; font-size: 7.6pt; color: #94948C;
   border-top: 1px solid #E4E4DE; padding-top: 6px; }
@@ -90,12 +103,29 @@ HEAD = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title
 <style>{css}</style></head><body>"""
 
 
+LINKEDIN = ("https://www.linkedin.com/in/"
+            "sreejith-kanhirangadan-csv-advisor/")
+
+FOLLOW = f"""<div class="kick">Want more like this?</div>
+<div class="follow">
+<h1>Follow me on LinkedIn</h1>
+<p class="lede">To get more tools like this one, plus updated material and
+what I am learning about AI in GxP, CSV and CSA as it happens, follow me on
+LinkedIn. A new one-page tool comes out with each weekly video.</p>
+<a class="btn" href="{LINKEDIN}">Follow on LinkedIn &rarr;</a>
+<a class="url" href="{LINKEDIN}">linkedin.com/in/sreejith-kanhirangadan-csv-advisor</a>
+<div class="sig"><b>Sreejith Kanhirangadan</b>
+<span>CSV / CSA advisor &middot; evolifeval.com &middot;
+More free tools: evolifeval.com/free</span></div>
+</div>"""
+
+
 def page(n, total, gift, body):
     """Wrap one Letter page with the shared header and footer."""
     return f"""<section class="page">
 <div class="top"><b>EVOLV</b><span>{gift} &middot; free tool</span></div>
 {body}
-<div class="foot"><span>evolifeval.com/free &middot; Educational example, not regulatory advice</span>
+<div class="foot"><span><a href="{LINKEDIN}">Follow on LinkedIn</a> &middot; evolifeval.com/free &middot; Example, not regulatory advice</span>
 <span>Powered by EVOLV | A WingstarTech Inc. Product &middot; {n}/{total}</span></div>
 </section>"""
 
@@ -329,6 +359,7 @@ def main():
     HTML.mkdir(exist_ok=True)
     for name, fn in GIFTS.items():
         title, pages = fn()
+        pages = pages + [FOLLOW]
         body = "".join(page(i, len(pages), title, p)
                        for i, p in enumerate(pages, 1))
         src = HTML / name.replace(".pdf", ".html")
