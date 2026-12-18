@@ -4,7 +4,7 @@
  * Paste this into Extensions > Apps Script of a private Google Sheet and
  * deploy it as a web app (see README.md). Each sign-up:
  *   1. adds a row to the "Signups" tab of the Sheet (private to you),
- *   2. emails the visitor the three download links,
+ *   2. emails the visitor the five download links,
  *   3. emails you when the visitor says they are a Head / Director / VP.
  */
 
@@ -54,10 +54,12 @@ function doPost(e) {
       bcc: COPY_TO,
       name: 'Sreejith Kanhirangadan',
       subject: 'Your free AI-in-GxP tools',
-      body: hi + '\n\nHere are your three one-page tools:\n\n'
+      body: hi + '\n\nHere are your five free tools:\n\n'
         + 'AI Use Sort: ' + SITE + 'AI-Use-Sort.pdf\n'
         + 'AI Draft Review Checklist: ' + SITE + 'AI-Draft-Review-Checklist.pdf\n'
-        + 'Test Script Assistant: ' + SITE + 'Test-Script-Assistant-Template.pdf\n\n'
+        + 'Test Script Assistant: ' + SITE + 'Test-Script-Assistant-Template.pdf\n'
+        + 'Risk Sorting Sheet: ' + SITE + 'Risk-Sorting-Sheet.pdf\n'
+        + 'Test Script Evidence Rules: ' + SITE + 'Test-Script-Evidence-Rules.pdf\n\n'
         + 'Each one ends with a "Make it your own" page, so you can fit it '
         + 'to your SOPs and your risk approach.\n\n'
         + 'For more tools like these and what I am learning about AI in GxP, '

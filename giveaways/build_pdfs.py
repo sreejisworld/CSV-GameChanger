@@ -347,17 +347,214 @@ accuracy and CGMP compliance.</div>
     return "AI Draft Review Checklist", [p1, p2]
 
 
+# ---------------------------------------------------------------- gift 4
+RISK_EXAMPLE = [
+    ("Electronic signature on CAPA closure", "Yes", "H",
+     "Positive + negative + edge", "Approves a GxP record (21 CFR Part 11)"),
+    ("Audit trail captures every change to a deviation", "Yes", "H",
+     "Positive + negative + edge", "Data integrity of the investigation"),
+    ("Only QA role can approve controlled documents", "Yes", "H",
+     "Positive + negative + edge", "Wrong approver = invalid procedure"),
+    ("Effective date controls when an SOP is visible", "Yes", "H",
+     "Positive + negative + edge", "Users could work to the wrong version"),
+    ("Deviation risk score calculation", "Yes", "H",
+     "Positive + negative + edge", "Drives investigation priority"),
+    ("Training record links to the SOP version", "Indirect", "M",
+     "One positive test", "Training review catches a wrong link"),
+    ("Open deviations dashboard by site", "Indirect", "M",
+     "One positive test", "Reporting only; source records are tested"),
+    ("CAPA due-date reminder email", "No", "L",
+     "Unscripted check", "Convenience; overdue CAPAs show in the list"),
+    ("Export a report to PDF", "No", "L",
+     "Unscripted check", "Copy of data already verified at source"),
+    ("User changes display language", "No", "L",
+     "Vendor evidence", "Out-of-the-box, no GxP impact"),
+]
+
+
+def gift_risk():
+    """Risk Sorting Sheet: method, worked example, worksheet, own it."""
+    lab = {"H": "r", "M": "a", "L": "g"}
+    name = {"H": "HIGH", "M": "MEDIUM", "L": "LOW"}
+    rows = "".join(
+        f"<tr><td class='n'>{i:02d}</td><td>{r}</td><td>{q}</td>"
+        f"<td><span class='chip {lab[k]}'>{name[k]}</span></td>"
+        f"<td>{t}</td><td class='muted'>{why}</td></tr>"
+        for i, (r, q, k, t, why) in enumerate(RISK_EXAMPLE, 1))
+    p1 = """<div class="kick">15-minute exercise</div>
+<h1>Risk Sorting Sheet</h1>
+<p class="lede">Sort your requirements by impact before you write a single
+test. One question per requirement, one line of rationale, and you can
+explain to any auditor why you tested what you tested.</p>
+<div class="ink"><b>The one question:</b> if this requirement failed, could
+it affect product quality, patient safety or data integrity?</div>
+<div class="rules">
+<div class="rule r"><b>High: yes, directly</b>Scripted test: positive,
+negative and edge cases.</div>
+<div class="rule a"><b>Medium: indirectly</b>Another control would catch it.
+One positive scripted test.</div>
+<div class="rule g"><b>Low: no</b>Unscripted check or the vendor's
+evidence. Record the outcome.</div></div>
+<h2>The 3 steps</h2>
+<ol class="steps">
+<li><b>Sort by impact first.</b><span>Ask the one question for every
+requirement. Answer yes, indirect or no. Do not think about tests yet.</span></li>
+<li><b>Match the test to the risk.</b><span>This is where most teams go
+wrong: they sort by risk, then script everything anyway. Only High gets the
+full set.</span></li>
+<li><b>Write down why.</b><span>One line per requirement: the risk, the test
+type and the reason. That line is what an auditor asks for.</span></li>
+</ol>
+<div class="note"><b>From a real project.</b> In phase one, 100 requirements
+became 400 scripts: two positive and two negative for every requirement,
+whatever the risk. In phase two, only high risk got the full set; medium and
+low got a positive test. Round two found over 50% more issues than round
+one.</div>"""
+    p2 = f"""<div class="kick">Example</div>
+<h1 style="font-size:20pt">A quality management system, 10 requirements sorted</h1>
+<p class="muted">Illustrative requirements, not from any real system.</p>
+<table><tr><th></th><th>Requirement</th><th>Affects quality, safety or data
+integrity?</th><th>Risk</th><th>Test</th><th>Why (one line)</th></tr>{rows}</table>
+<p class="muted" style="margin-top:10px">On a full set of 100, expect roughly
+a quarter to land High. Your number will differ; the point is that most
+requirements do not need the full scripted set.</p>"""
+    blank = "".join(
+        "<tr><td class='n'>" + f"{i:02d}" + "</td><td></td><td></td><td></td>"
+        "<td></td><td></td></tr>" for i in range(1, 11))
+    p3 = f"""<div class="kick">Your worksheet</div>
+<h1 style="font-size:20pt">This week: your first 10 requirements</h1>
+<p class="muted">Module: ____________________ &nbsp; Sorted by: ____________ &nbsp; Reviewed by (QA): ____________ &nbsp; Date: ________</p>
+<table class="blank" style="margin-top:8px"><tr><th></th>
+<th style="width:30%">Requirement</th><th style="width:13%">Impact? Y / I / N</th>
+<th style="width:10%">Risk H/M/L</th><th style="width:15%">Test</th>
+<th>Why (one line)</th></tr>{blank}</table>
+<p class="muted" style="margin-top:10px">Tip: if two people sort the same
+requirement differently, that is the requirement to discuss with QA first.</p>"""
+    p4 = f"""<div class="kick">Make it your own</div>
+<h1 style="font-size:20pt">Build your team's risk sort</h1>
+{EXAMPLE_NOTE.format(what="My sort")}
+<ol class="steps">
+<li><b>Start from the method you already have.</b><span>Your validation plan
+or CSA procedure may already define risk levels (ICH Q9 thinking, GAMP 5
+categories, your own matrix). Use those names and levels, not mine.</span></li>
+<li><b>Define test depth per level, in writing.</b><span>Put the High / Medium
+/ Low test rules in the validation plan so the sort is not argued again on
+every requirement.</span></li>
+<li><b>Agree it with QA up front.</b><span>Sort a sample together before
+scripting starts. Agreement before testing is cheaper than a debate after
+it.</span></li>
+<li><b>Use the vendor's evidence where it is valid.</b><span>For
+out-of-the-box, low-risk functions, assess the vendor's testing instead of
+repeating it, as your supplier assessment allows.</span></li>
+<li><b>Keep the "why" where auditors look.</b><span>One column in the
+traceability matrix or the risk assessment is enough. It must exist before
+execution, not be written afterwards.</span></li>
+<li><b>Size it to your company.</b><span>A small team can sort in one
+meeting. A large program may need a facilitated risk workshop per
+module.</span></li>
+<li><b>Re-sort on change.</b><span>When a requirement changes, ask the
+question again. A Low can become a High.</span></li>
+</ol>"""
+    return "Risk Sorting Sheet", [p1, p2, p3, p4]
+
+
+# ---------------------------------------------------------------- gift 5
+EVIDENCE_TPL = TEMPLATE.replace("""<em>OUTPUT</em>""", """<em>EVIDENCE RULES</em>  (agree these with QA before execution)
+- Ask for evidence only where an expected result must be proven.
+  No screenshots of navigation steps.
+- Evidence = a full-screen capture showing date, time and time zone.
+- Name files [script ID]_[step #]_[date].
+- On a failed step: capture the failure and record a defect reference.
+
+<em>OUTPUT</em>""")
+
+
+def gift_evidence():
+    """Test Script Assistant with evidence rules: template, rules, own it."""
+    p1 = f"""<div class="kick">Instruction template, evidence edition</div>
+<h1 style="font-size:22pt">Test Script Assistant + Evidence Rules</h1>
+<p class="lede" style="margin-bottom:8px">Paste it into an IT-approved AI
+tool. It drafts scripts that already say what evidence to capture, so QA
+does not send them back for a missing timestamp.</p>
+<div class="ink" style="margin:4px 0 8px"><b>The rule that keeps it
+compliant:</b> the AI draft is never final. The author revises it, a peer
+reviews it, and the script records that AI produced the first draft.</div>
+<div class="tpl" style="font-size:7.1pt">{EVIDENCE_TPL}</div>"""
+    p2 = """<div class="kick">One-page evidence rules</div>
+<h1 style="font-size:20pt">Set this up before step one</h1>
+<div class="note"><b>Why it matters.</b> A tester in one country and a QA
+reviewer in another. The screenshots show no clock, or a clock in a time zone
+nobody wrote down. QA raises a discrepancy and the test gets re-run. Good
+evidence is decided before execution, not argued about after it.</div>
+<h2>Before execution</h2>
+<ul class="chk">
+<li>The screenshot tool captures the full screen, every time.</li>
+<li>Every capture shows date, time and time zone. Agree with IT how: a clock
+setting, a screen overlay or the application's own timestamp.</li>
+<li>Write the time zone on the script header, for example 9:30 AM IST.</li>
+<li>Agree with QA which steps need evidence and which do not.</li></ul>
+<h2>During execution</h2>
+<ul class="chk">
+<li>Capture evidence where the expected result must be proven, mostly in high
+risk steps.</li>
+<li>Skip screenshots of navigation and routine clicks.</li>
+<li>Found a defect? Capture more, not less: the failure and the steps that
+led to it.</li>
+<li>Name and store files the same way every time.</li></ul>
+<h2>If a timestamp is still missing</h2>
+<ul class="chk">
+<li>Do not re-run by default. In many systems the audit trail and the file's
+properties can show when the step happened.</li>
+<li>Record the justification the way your QA agreed up front.</li></ul>"""
+    p3 = f"""<div class="kick">Make it your own</div>
+<h1 style="font-size:20pt">Build your own evidence rules</h1>
+{EXAMPLE_NOTE.format(what="This template")}
+<ol class="steps">
+<li><b>Read your test execution SOP.</b><span>Copy its evidence, naming and
+good documentation rules into the template. Where your SOP and mine differ,
+your SOP wins.</span></li>
+<li><b>Tie evidence to your risk levels.</b><span>Decide which risk levels
+need captured evidence and which need only a pass or fail record. Effort
+should follow risk.</span></li>
+<li><b>Agree the timestamp method with IT and QA.</b><span>Pick one way
+every tester shows date, time and time zone, and test it on the real test
+environment before execution.</span></li>
+<li><b>Agree the fallback.</b><span>Write down what counts as acceptable
+proof when a capture is incomplete, such as audit trail entries, so nobody
+improvises during a review.</span></li>
+<li><b>Pilot it.</b><span>Run it on one script with a tester and a reviewer
+in different locations. Fix anything they read differently.</span></li>
+<li><b>Approve and train.</b><span>Use an IT-approved tool, get QA approval
+for the rules and train testers before the next execution cycle.</span></li>
+</ol>"""
+    return "Test Script Assistant + Evidence Rules", [p1, p2, p3]
+
+
 GIFTS = {
     "AI-Use-Sort.pdf": gift_sort,
     "Test-Script-Assistant-Template.pdf": gift_script,
     "AI-Draft-Review-Checklist.pdf": gift_review,
+    "Risk-Sorting-Sheet.pdf": gift_risk,
+    "Test-Script-Evidence-Rules.pdf": gift_evidence,
 }
 
 
 def main():
-    """Render every gift to HTML, then print it to PDF."""
+    """Render gifts to HTML, then print to PDF.
+
+    python build_pdfs.py                -> all gifts into website/free
+    python build_pdfs.py --draft A.pdf  -> named gifts into giveaways/drafts
+    """
+    import sys
+    args = sys.argv[1:]
+    out_dir = OUT
+    if "--draft" in args:
+        out_dir = ROOT / "drafts"
+        out_dir.mkdir(exist_ok=True)
+    names = [a for a in args if a.endswith(".pdf")] or list(GIFTS)
     HTML.mkdir(exist_ok=True)
-    for name, fn in GIFTS.items():
+    for name in names:
+        fn = GIFTS[name]
         title, pages = fn()
         pages = pages + [FOLLOW]
         body = "".join(page(i, len(pages), title, p)
@@ -365,7 +562,7 @@ def main():
         src = HTML / name.replace(".pdf", ".html")
         src.write_text(HEAD.format(title=title, css=CSS) + body
                        + "</body></html>", encoding="utf-8")
-        out = OUT / name
+        out = out_dir / name
         subprocess.run([CHROME, "--headless=new", "--disable-gpu",
                         "--no-pdf-header-footer",
                         "--virtual-time-budget=8000",

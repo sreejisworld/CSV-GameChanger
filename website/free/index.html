@@ -7,7 +7,7 @@
 <meta name="description" content="Free one-page tools for QA, validation, QC and manufacturing teams using AI on GxP work: the AI Use Sort worksheet, the AI Draft Review Checklist and the Test Script Assistant template.">
 <meta name="robots" content="index,follow">
 <meta property="og:title" content="Free AI-in-GxP tools for quality teams">
-<meta property="og:description" content="Use AI on GxP work and still pass inspection. Three free one-page tools from Sreejith Kanhirangadan.">
+<meta property="og:description" content="Use AI on GxP work and still pass inspection. Five free tools from Sreejith Kanhirangadan.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23161618'/><text x='16' y='22' font-size='17' font-family='monospace' font-weight='bold' fill='%230E9F6E' text-anchor='middle'>E</text></svg>">
 <!-- gifts v2: LinkedIn follow page -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -167,7 +167,7 @@
     team can use at Monday's meeting.
   </p>
   <div class="cta-row">
-    <a class="btn btn-ink" href="#get">Get all three free &rarr;</a>
+    <a class="btn btn-ink" href="#get">Get all five free &rarr;</a>
     <span class="cta-note">Enter your email &middot; download instantly &middot; free</span>
   </div>
 </div></header>
@@ -229,18 +229,52 @@
       </div>
     </div>
 
+    <div class="gift">
+      <div class="thumb"><div class="sheet"><div class="t">Risk Sorting Sheet</div>
+        <i style="--dot:var(--red);--w:74%"></i><i style="--dot:var(--amber);--w:62%"></i>
+        <i style="--dot:var(--green);--w:70%"></i><i style="--dot:var(--amber);--w:56%"></i>
+        <i style="--dot:var(--green);--w:66%"></i></div></div>
+      <div class="body">
+        <div class="n">04 &middot; WORKSHEET</div>
+        <h3>Risk Sorting Sheet: test what matters</h3>
+        <p>One question per requirement sorts it high, medium or low before you
+           write a single test. Includes 10 worked examples and a blank
+           worksheet, so you can explain to any auditor why you tested what
+           you tested.</p>
+        <a class="get" href="#get" data-pdf="Risk-Sorting-Sheet.pdf">&#128274; Enter your email to download</a>
+        <div class="from">From the video: "Risk-based validation in 3 steps"</div>
+      </div>
+    </div>
+
+    <div class="gift">
+      <div class="thumb"><div class="sheet"><div class="t">Evidence Rules</div>
+        <i class="box" style="--w:78%"></i><i class="box" style="--w:60%"></i>
+        <i class="box" style="--w:72%"></i><i class="box" style="--w:66%"></i>
+        <i class="box" style="--w:58%"></i></div></div>
+      <div class="body">
+        <div class="n">05 &middot; TEMPLATE + RULES</div>
+        <h3>Test Script Assistant + Evidence Rules</h3>
+        <p>The test script instruction template, now with evidence rules
+           built in: what to capture, when, and what to do if a timestamp is
+           missing. So QA does not send scripts back for a missing
+           screenshot.</p>
+        <a class="get" href="#get" data-pdf="Test-Script-Evidence-Rules.pdf">&#128274; Enter your email to download</a>
+        <div class="from">From the video: "The screenshot mistake that costs a re-test"</div>
+      </div>
+    </div>
+
   </div>
 </div></section>
 
 <section id="get"><div class="wrap">
   <div class="signup">
     <div>
-      <h2>Get all three now.</h2>
+      <h2>Get all five now.</h2>
       <p>Enter your email and the download buttons appear right here. No
          waiting for an email. You also get each new tool as I release it,
          about one a week.</p>
       <ul>
-        <li>Three one-page PDFs, download instantly</li>
+        <li>Five short PDFs, download instantly</li>
         <li>A new tool with each weekly video</li>
         <li>What changed in AI regulation for GxP teams, in plain language</li>
       </ul>
@@ -314,7 +348,9 @@ const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyWIJQQsJal0uyIgfpqXk
 const PDFS = [
   ['AI-Use-Sort.pdf', 'AI Use Sort'],
   ['AI-Draft-Review-Checklist.pdf', 'AI Draft Review Checklist'],
-  ['Test-Script-Assistant-Template.pdf', 'Test Script Assistant']
+  ['Test-Script-Assistant-Template.pdf', 'Test Script Assistant'],
+  ['Risk-Sorting-Sheet.pdf', 'Risk Sorting Sheet'],
+  ['Test-Script-Evidence-Rules.pdf', 'Test Script Evidence Rules']
 ];
 const KEY = 'evolv_free_unlocked';
 
@@ -324,7 +360,7 @@ const done = document.getElementById('done');
 function unlock(mail) {
   form.style.display = 'none';
   done.innerHTML = '<h3>Unlocked. Download below.</h3>'
-    + '<p>All three are yours.' + (SHEET_URL
+    + '<p>All five are yours.' + (SHEET_URL
       ? ' A copy of these links is on its way to <b></b> too.' : '')
     + '</p><div class="dl">'
     + PDFS.map(function (p) {

@@ -1,0 +1,214 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Test Script Assistant + Evidence Rules</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', Arial, sans-serif; color: #161618;
+  font-size: 10.6pt; line-height: 1.45; -webkit-print-color-adjust: exact;
+  print-color-adjust: exact; }
+.page { width: 8.5in; height: 11in; padding: .62in .7in .55in;
+  position: relative; page-break-after: always; overflow: hidden; }
+.page:last-child { page-break-after: auto; }
+.top { display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1.5px solid #161618; padding-bottom: 7px; margin-bottom: 20px; }
+.top b { font-family: 'Space Grotesk', Arial; font-size: 12pt; letter-spacing: .02em; }
+.top span { font-family: 'IBM Plex Mono', monospace; font-size: 7.5pt;
+  letter-spacing: .14em; text-transform: uppercase; color: #6E6E68; }
+.kick { font-family: 'IBM Plex Mono', monospace; font-size: 8pt;
+  letter-spacing: .16em; text-transform: uppercase; color: #0E9F6E; margin-bottom: 6px; }
+h1 { font-family: 'Space Grotesk', Arial; font-size: 25pt; line-height: 1.08;
+  letter-spacing: -.02em; margin-bottom: 8px; }
+h2 { font-family: 'Space Grotesk', Arial; font-size: 14pt; margin: 18px 0 8px;
+  letter-spacing: -.01em; }
+h3 { font-family: 'Space Grotesk', Arial; font-size: 11pt; margin: 12px 0 4px; }
+.lede { font-size: 11.2pt; color: #3C3C40; max-width: 6.4in; margin-bottom: 14px; }
+p { margin-bottom: 7px; }
+.muted { color: #6E6E68; }
+table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
+th { text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 7.5pt;
+  letter-spacing: .12em; text-transform: uppercase; color: #6E6E68;
+  border-bottom: 1px solid #161618; padding: 5px 6px; }
+td { border-bottom: 1px solid #E4E4DE; padding: 5px 6px; vertical-align: top; }
+td.n { font-family: 'IBM Plex Mono', monospace; color: #94948C; width: 22px; }
+.chip { display: inline-block; font-family: 'IBM Plex Mono', monospace;
+  font-size: 7.5pt; font-weight: 600; letter-spacing: .08em; padding: 2px 7px;
+  border-radius: 20px; color: #fff; }
+.g { background: #16A34A; } .a { background: #D97706; } .r { background: #DC2626; }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 14px; }
+.rule { border: 1px solid #E4E4DE; border-top: 4px solid; border-radius: 6px;
+  padding: 10px 11px; font-size: 9.4pt; }
+.rule b { display: block; font-family: 'Space Grotesk', Arial; font-size: 11pt; margin-bottom: 3px; }
+.rule.g { border-top-color: #16A34A; background: #F3FBF5; color: #161618; }
+.rule.a { border-top-color: #D97706; background: #FFF8EE; color: #161618; }
+.rule.r { border-top-color: #DC2626; background: #FEF3F2; color: #161618; }
+.note { border: 1.5px solid #0E9F6E; background: #F1FAF6; border-radius: 8px;
+  padding: 12px 15px; margin: 4px 0 14px; font-size: 10pt; }
+.note b { font-family: 'Space Grotesk', Arial; }
+.ink { background: #161618; color: #EDEDE9; border-radius: 8px; padding: 12px 15px;
+  margin: 8px 0 14px; font-size: 9.8pt; }
+.ink b { color: #fff; }
+ol.steps { list-style: none; counter-reset: s; }
+ol.steps li { counter-increment: s; position: relative; padding: 0 0 9px 34px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0;
+  width: 22px; height: 22px; border-radius: 50%; background: #161618; color: #fff;
+  font: 600 9pt 'Space Grotesk', Arial; display: flex; align-items: center;
+  justify-content: center; }
+ol.steps li b { font-family: 'Space Grotesk', Arial; font-size: 10.6pt; }
+ol.steps li span { display: block; color: #3C3C40; font-size: 9.7pt; }
+ul.chk { list-style: none; }
+ul.chk li { position: relative; padding: 0 0 5px 22px; font-size: 9.7pt; }
+ul.chk li::before { content: ""; position: absolute; left: 0; top: 2px; width: 11px;
+  height: 11px; border: 1.4px solid #0E9F6E; border-radius: 2px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+.tpl { font-family: 'IBM Plex Mono', monospace; font-size: 7.6pt; line-height: 1.4;
+  background: #FBFBF9; border: 1px solid #E4E4DE; border-radius: 6px;
+  padding: 10px 12px; white-space: pre-wrap; }
+.tpl em { font-style: normal; color: #0A7D57; font-weight: 600; }
+.blank td { height: 27px; }
+.follow { margin-top: .5in; border: 1.5px solid #161618; border-radius: 12px;
+  padding: 30px 34px; }
+.follow h1 { font-size: 24pt; }
+.follow .lede { margin: 6px 0 18px; }
+.btn { display: inline-block; background: #0A66C2; color: #fff; text-decoration: none;
+  font: 600 12pt 'Space Grotesk', Arial; padding: 12px 22px; border-radius: 30px; }
+.url { font-family: 'IBM Plex Mono', monospace; font-size: 9pt; color: #0A66C2;
+  margin-top: 10px; display: block; text-decoration: none; }
+.sig { margin-top: 26px; padding-top: 16px; border-top: 1px solid #E4E4DE; }
+.sig b { font-family: 'Space Grotesk', Arial; font-size: 14pt; display: block; }
+.sig span { color: #6E6E68; font-size: 10pt; }
+.foot a { color: #0A66C2; text-decoration: none; }
+.foot span { white-space: nowrap; }
+.foot { position: absolute; left: .7in; right: .7in; bottom: .32in;
+  display: flex; justify-content: space-between; font-size: 7.6pt; color: #94948C;
+  border-top: 1px solid #E4E4DE; padding-top: 6px; }
+</style></head><body><section class="page">
+<div class="top"><b>EVOLV</b><span>Test Script Assistant + Evidence Rules &middot; free tool</span></div>
+<div class="kick">Instruction template, evidence edition</div>
+<h1 style="font-size:22pt">Test Script Assistant + Evidence Rules</h1>
+<p class="lede" style="margin-bottom:8px">Paste it into an IT-approved AI
+tool. It drafts scripts that already say what evidence to capture, so QA
+does not send them back for a missing timestamp.</p>
+<div class="ink" style="margin:4px 0 8px"><b>The rule that keeps it
+compliant:</b> the AI draft is never final. The author revises it, a peer
+reviews it, and the script records that AI produced the first draft.</div>
+<div class="tpl" style="font-size:7.1pt"><em>ROLE</em>
+You are a test script drafting assistant for a GxP-regulated team. You draft;
+you never approve. A human author revises every draft and a peer reviews it.
+
+<em>INPUTS YOU ACCEPT</em>
+- Approved requirement(s): [paste UR / FR IDs and text]
+- Risk level of each requirement: [High / Medium / Low, from your risk assessment]
+- System and environment: [system name, version, test environment]
+
+<em>RULES FROM OUR SOP</em>  (replace with your own)
+- Script structure: [header fields, pre-requisites, steps, expected results, sign-off]
+- Every execution step has one action and one observable expected result.
+- Every step traces to a requirement ID.
+- Use only these terms: [your glossary, e.g. "verify", never "check that"]
+
+<em>DO</em>
+- [the 5 to 10 comments your QA reviewers write most often, turned into rules]
+- Separate setup steps from execution steps.
+- Write expected results a tester can see on screen or in a report.
+
+<em>DON'T</em>
+- Invent requirements, screens, fields or acceptance criteria.
+- Combine several verifications in one step.
+- Cite a regulation or SOP section unless I provided it.
+
+<em>TEST DEPTH BY RISK</em>  (GAMP 5 / CSA thinking: effort follows risk)
+- High: scripted, positive + negative + boundary cases.
+- Medium: scripted positive cases, or a structured exploratory charter.
+- Low: unscripted / exploratory charter, record the outcome.
+
+<em>EVIDENCE RULES</em>  (agree these with QA before execution)
+- Ask for evidence only where an expected result must be proven.
+  No screenshots of navigation steps.
+- Evidence = a full-screen capture showing date, time and time zone.
+- Name files [script ID]_[step #]_[date].
+- On a failed step: capture the failure and record a defect reference.
+
+<em>OUTPUT</em>
+A table: Step # | Type (Setup / Execution) | Instruction | Expected result |
+Requirement ref. Then a list of anything you were unsure about, for the author.
+
+<em>WHEN UNSURE</em>
+Say what is missing and ask. Never fill a gap with an assumption.</div>
+<div class="foot"><span><a href="https://www.linkedin.com/in/sreejith-kanhirangadan-csv-advisor/">Follow on LinkedIn</a> &middot; evolifeval.com/free &middot; Example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 1/4</span></div>
+</section><section class="page">
+<div class="top"><b>EVOLV</b><span>Test Script Assistant + Evidence Rules &middot; free tool</span></div>
+<div class="kick">One-page evidence rules</div>
+<h1 style="font-size:20pt">Set this up before step one</h1>
+<div class="note"><b>Why it matters.</b> A tester in one country and a QA
+reviewer in another. The screenshots show no clock, or a clock in a time zone
+nobody wrote down. QA raises a discrepancy and the test gets re-run. Good
+evidence is decided before execution, not argued about after it.</div>
+<h2>Before execution</h2>
+<ul class="chk">
+<li>The screenshot tool captures the full screen, every time.</li>
+<li>Every capture shows date, time and time zone. Agree with IT how: a clock
+setting, a screen overlay or the application's own timestamp.</li>
+<li>Write the time zone on the script header, for example 9:30 AM IST.</li>
+<li>Agree with QA which steps need evidence and which do not.</li></ul>
+<h2>During execution</h2>
+<ul class="chk">
+<li>Capture evidence where the expected result must be proven, mostly in high
+risk steps.</li>
+<li>Skip screenshots of navigation and routine clicks.</li>
+<li>Found a defect? Capture more, not less: the failure and the steps that
+led to it.</li>
+<li>Name and store files the same way every time.</li></ul>
+<h2>If a timestamp is still missing</h2>
+<ul class="chk">
+<li>Do not re-run by default. In many systems the audit trail and the file's
+properties can show when the step happened.</li>
+<li>Record the justification the way your QA agreed up front.</li></ul>
+<div class="foot"><span><a href="https://www.linkedin.com/in/sreejith-kanhirangadan-csv-advisor/">Follow on LinkedIn</a> &middot; evolifeval.com/free &middot; Example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 2/4</span></div>
+</section><section class="page">
+<div class="top"><b>EVOLV</b><span>Test Script Assistant + Evidence Rules &middot; free tool</span></div>
+<div class="kick">Make it your own</div>
+<h1 style="font-size:20pt">Build your own evidence rules</h1>
+<div class="note"><b>This is my example, not your rulebook.</b>
+In GxP there is no one size that fits all. This template comes from the teams I have
+worked with. Your SOPs, your risk approach, your company size and your
+approved tools decide what yours looks like. Use this structure, then build
+your own with the steps below.</div>
+<ol class="steps">
+<li><b>Read your test execution SOP.</b><span>Copy its evidence, naming and
+good documentation rules into the template. Where your SOP and mine differ,
+your SOP wins.</span></li>
+<li><b>Tie evidence to your risk levels.</b><span>Decide which risk levels
+need captured evidence and which need only a pass or fail record. Effort
+should follow risk.</span></li>
+<li><b>Agree the timestamp method with IT and QA.</b><span>Pick one way
+every tester shows date, time and time zone, and test it on the real test
+environment before execution.</span></li>
+<li><b>Agree the fallback.</b><span>Write down what counts as acceptable
+proof when a capture is incomplete, such as audit trail entries, so nobody
+improvises during a review.</span></li>
+<li><b>Pilot it.</b><span>Run it on one script with a tester and a reviewer
+in different locations. Fix anything they read differently.</span></li>
+<li><b>Approve and train.</b><span>Use an IT-approved tool, get QA approval
+for the rules and train testers before the next execution cycle.</span></li>
+</ol>
+<div class="foot"><span><a href="https://www.linkedin.com/in/sreejith-kanhirangadan-csv-advisor/">Follow on LinkedIn</a> &middot; evolifeval.com/free &middot; Example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 3/4</span></div>
+</section><section class="page">
+<div class="top"><b>EVOLV</b><span>Test Script Assistant + Evidence Rules &middot; free tool</span></div>
+<div class="kick">Want more like this?</div>
+<div class="follow">
+<h1>Follow me on LinkedIn</h1>
+<p class="lede">To get more tools like this one, plus updated material and
+what I am learning about AI in GxP, CSV and CSA as it happens, follow me on
+LinkedIn. A new one-page tool comes out with each weekly video.</p>
+<a class="btn" href="https://www.linkedin.com/in/sreejith-kanhirangadan-csv-advisor/">Follow on LinkedIn &rarr;</a>
+<a class="url" href="https://www.linkedin.com/in/sreejith-kanhirangadan-csv-advisor/">linkedin.com/in/sreejith-kanhirangadan-csv-advisor</a>
+<div class="sig"><b>Sreejith Kanhirangadan</b>
+<span>CSV / CSA advisor &middot; evolifeval.com &middot;
+More free tools: evolifeval.com/free</span></div>
+</div>
+<div class="foot"><span><a href="https://www.linkedin.com/in/sreejith-kanhirangadan-csv-advisor/">Follow on LinkedIn</a> &middot; evolifeval.com/free &middot; Example, not regulatory advice</span>
+<span>Powered by EVOLV | A WingstarTech Inc. Product &middot; 4/4</span></div>
+</section></body></html>
